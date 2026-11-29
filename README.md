@@ -1,6 +1,20 @@
 # Akoizo
 
+[![Akoizo. Free Science Olympiad prep for Divisions A, B, and C.](documents/readme/banner.png)](https://akoizo.app)
+
 A free Science Olympiad study space with separate student and instructor accounts, a chrome-and-pixel visual identity, and Ako the animated lab rat.
+
+[Open Akoizo](https://akoizo.app) · [Browse study tools](https://akoizo.app/study-tools)
+
+## Contents
+
+- [Working pages](#working-pages)
+- [Run locally](#run-locally)
+- [Verification](#verification)
+- [Events](#events)
+- [Structure](#structure)
+- [Ako pixel companion](#ako-pixel-companion)
+- [Event attendance](#event-attendance)
 
 ## Working pages
 
@@ -81,6 +95,8 @@ The Next.js application is ready for standard server deployment. It has not been
 Akoizo is independent and is not affiliated with Science Olympiad, Inc.
 
 ## Ako pixel companion
+
+<img src="documents/readme/ako-companion.png" alt="Ako the pixel-art lab rat beside a speech bubble that reads Ask Ako" width="660">
 
 Ako is original code-drawn, 48×48 pixel artwork, shared by the page mascots and the roaming companion. Animation design references [PerfectPixel Studio](https://github.com/gykim80/perfectpixel-studio), especially its `internal/sprite/presets.go` motion catalog and fixed-frame, shared-palette, stable-anchor approach. No external generation service or API key is required.
 
