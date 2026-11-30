@@ -412,19 +412,20 @@ test('each campus password joins only its shared roster and instructors cannot a
     'test-avm-join',
     'test-rcsa-join',
     'test-sihs-join',
+    'test-lawrence-join',
   ];
+  const campusInvitations: Partial<Record<(typeof schoolCommunities)[number]['id'], string>> = {
+    'rcsa-high': 'test-rcsa-invite',
+    sihs: 'test-sihs-invite',
+    'lawrence-academy': 'test-lawrence-invite',
+  };
   const instructors: Profile[] = [];
   const learners: Profile[] = [];
   for (const [index, campus] of schoolCommunities.entries()) {
     const data = {
       ...teacherData,
       schoolCommunityId: campus.id,
-      instructorInvitePassword:
-        campus.id === 'rcsa-high'
-          ? 'test-rcsa-invite'
-          : campus.id === 'sihs'
-            ? 'test-sihs-invite'
-            : 'test-invitation',
+      instructorInvitePassword: campusInvitations[campus.id] ?? 'test-invitation',
     };
     const first = await registerMember(db, identity(`teacher-${index}`), data, 'test-invitation');
     const second = await registerMember(

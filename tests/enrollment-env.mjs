@@ -7,3 +7,5 @@ process.env.RCSA_STUDENT_JOIN_PASSWORD = 'test-rcsa-join';
 process.env.RCSA_INSTRUCTOR_INVITE_PASSWORD = 'test-rcsa-invite';
 process.env.SIHS_STUDENT_JOIN_PASSWORD = 'test-sihs-join';
 process.env.SIHS_INSTRUCTOR_INVITE_PASSWORD = 'test-sihs-invite';
+process.env.LAWRENCE_ACADEMY_STUDENT_JOIN_PASSWORD = 'test-lawrence-join';
+process.env.LAWRENCE_ACADEMY_INSTRUCTOR_INVITE_PASSWORD = 'test-lawrence-invite';
