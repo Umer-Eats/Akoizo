@@ -9,5 +9,7 @@ process.env.SIHS_STUDENT_JOIN_PASSWORD = 'test-sihs-join';
 process.env.SIHS_INSTRUCTOR_INVITE_PASSWORD = 'test-sihs-invite';
 process.env.LAWRENCE_ACADEMY_STUDENT_JOIN_PASSWORD = 'test-lawrence-join';
 process.env.LAWRENCE_ACADEMY_INSTRUCTOR_INVITE_PASSWORD = 'test-lawrence-invite';
+process.env.TIMBERLINE_MS_STUDENT_JOIN_PASSWORD = 'test-timberline-join';
+process.env.TIMBERLINE_MS_INSTRUCTOR_INVITE_PASSWORD = 'test-timberline-invite';
 process.env.CETA_STUDENT_JOIN_PASSWORD = 'test-ceta-join';
 process.env.CETA_INSTRUCTOR_INVITE_PASSWORD = 'test-ceta-invite';

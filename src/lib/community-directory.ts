@@ -32,4 +32,8 @@ export const schoolCommunities = [
     id: 'ceta',
     name: 'High School for Construction Trades, Engineering, and Architecture',
   },
+  {
+    id: 'timberline-ms',
+    name: 'Timberline Middle School',
+  },
 ] as const;

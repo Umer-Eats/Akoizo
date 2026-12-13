@@ -414,11 +414,13 @@ test('each campus password joins only its shared roster and instructors cannot a
     'test-sihs-join',
     'test-lawrence-join',
     'test-ceta-join',
+    'test-timberline-join',
   ];
   const campusInvitations: Partial<Record<(typeof schoolCommunities)[number]['id'], string>> = {
     'rcsa-high': 'test-rcsa-invite',
     sihs: 'test-sihs-invite',
     'lawrence-academy': 'test-lawrence-invite',
+    'timberline-ms': 'test-timberline-invite',
     ceta: 'test-ceta-invite',
   };
   const instructors: Profile[] = [];
