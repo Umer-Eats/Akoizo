@@ -28,4 +28,8 @@ export const schoolCommunities = [
     id: 'lawrence-academy',
     name: 'Lawrence Academy',
   },
+  {
+    id: 'ceta',
+    name: 'High School for Construction Trades, Engineering, and Architecture',
+  },
 ] as const;

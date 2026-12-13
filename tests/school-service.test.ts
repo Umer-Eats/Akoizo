@@ -413,11 +413,13 @@ test('each campus password joins only its shared roster and instructors cannot a
     'test-rcsa-join',
     'test-sihs-join',
     'test-lawrence-join',
+    'test-ceta-join',
   ];
   const campusInvitations: Partial<Record<(typeof schoolCommunities)[number]['id'], string>> = {
     'rcsa-high': 'test-rcsa-invite',
     sihs: 'test-sihs-invite',
     'lawrence-academy': 'test-lawrence-invite',
+    ceta: 'test-ceta-invite',
   };
   const instructors: Profile[] = [];
   const learners: Profile[] = [];
@@ -443,7 +445,7 @@ test('each campus password joins only its shared roster and instructors cannot a
       {
         role: 'student',
         displayName: 'Student',
-        division: 'B',
+        division: campus.id === 'ceta' ? 'C' : 'B',
         schoolPassword: passwords[index],
       },
       undefined,
