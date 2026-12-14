@@ -44,6 +44,18 @@ export const publicPages = [
     description:
       'Explore Akoizo’s learner and school study rankings across Science Olympiad divisions. Follow earned points in the Akoizo study community.',
   },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy',
+    description:
+      'How Akoizo, a free and non-commercial study site, collects, uses and protects student information under GDPR, FERPA, COPPA, CCPA and other privacy laws, and how to download or delete it.',
+  },
+  {
+    path: '/credits',
+    title: 'Sources, Credits and Licenses',
+    description:
+      'The openly licensed figures, simulations, textbooks, tournament tests, rules, fonts and software that Akoizo uses, with authors and licenses.',
+  },
 ] as const;
 
 export function pageMetadata(path: (typeof publicPages)[number]['path']): Metadata {

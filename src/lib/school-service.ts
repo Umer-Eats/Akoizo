@@ -602,7 +602,7 @@ export async function publicRankings(db: Database) {
     await db.all(`SELECT u.id,u.display_name,u.division,s.id AS school_id,s.name AS school,
       (SELECT sc.community_id FROM school_communities sc WHERE sc.school_id=s.id) AS community_id,SUM(p.points) AS points
       FROM users u JOIN schools s ON s.id=u.school_id JOIN points_ledger p ON p.student_id=u.id
-      WHERE u.role='student' AND u.id NOT IN (SELECT user_id FROM departed_members) AND s.id NOT IN (SELECT school_id FROM closed_communities)
+      WHERE u.role='student' AND u.public_profile=1 AND u.id NOT IN (SELECT user_id FROM departed_members) AND s.id NOT IN (SELECT school_id FROM closed_communities)
       GROUP BY u.id,u.display_name,u.division,s.id,s.name HAVING SUM(p.points)>0
       ORDER BY points DESC,u.id LIMIT 500`);
   const schools = await db.all(`SELECT s.id AS school_id,s.name AS school,

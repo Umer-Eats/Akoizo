@@ -6,6 +6,7 @@ import { useAuth, authMessage } from './auth-context';
 import { useSettings } from './providers';
 import { SchoolPanel } from './dashboard';
 import { NameEditor } from './name-editor';
+import { PrivacySettings } from './privacy-settings';
 import type { Student } from '@/lib/domain';
 
 export function AccountSettings() {
@@ -150,6 +151,7 @@ export function AccountSettings() {
           </section>
         </>
       )}
+      <PrivacySettings />
       <section className="settings-card settings-danger">
         <span className="eyebrow">COMMUNITY MEMBERSHIP</span>
         <h2>{student ? 'Leave this community' : 'Delete this community'}</h2>
@@ -159,8 +161,8 @@ export function AccountSettings() {
         </p>
         <p>
           {student
-            ? 'Leaving removes you from this roster and clears its assignments. Your sign-in account and personal study progress are kept. You can join again with a community password.'
-            : 'Deleting this campus community revokes access for all of its students and instructors and clears its assignments. Sign-in accounts and personal study progress are kept. Other campuses are unaffected.'}
+            ? 'Leaving removes you from this roster and clears its assignments. Your sign-in account and personal study progress are kept so you can join again with a community password. To erase them, use Delete my account above.'
+            : 'Deleting this campus community revokes access for all of its students and instructors and clears its assignments. Sign-in accounts and personal study progress are kept; each member can erase theirs with Delete my account. Other campuses are unaffected.'}
         </p>
         {!confirming ? (
           <button className="button button-glass" onClick={() => setConfirming(true)}>

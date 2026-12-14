@@ -24,7 +24,7 @@ async function requireActiveMember(db: Database, member: Profile) {
 }
 async function roster(db: Database) {
   const users =
-    await db.all(`SELECT u.id,u.display_name,u.division,u.school_id,s.name AS school,sc.community_id
+    await db.all(`SELECT u.id,u.display_name,u.division,u.school_id,u.public_profile,s.name AS school,sc.community_id
     FROM users u JOIN schools s ON s.id=u.school_id LEFT JOIN school_communities sc ON sc.school_id=s.id
     WHERE u.role='student' AND u.id NOT IN (SELECT user_id FROM departed_members)
     AND u.school_id NOT IN (SELECT school_id FROM closed_communities)`);
@@ -80,6 +80,7 @@ async function roster(db: Database) {
         schoolId: String(u.school_id),
         community: getSchoolCommunity(u.community_id)?.name ?? String(u.school),
         division: u.division as Division,
+        visible: Number(u.public_profile) === 1,
         points: rank.history.reduce((sum, a) => sum + a.points, 0),
         tests: mine.length,
         accuracy: mine.length
@@ -93,6 +94,13 @@ async function roster(db: Database) {
       };
     }),
   );
+}
+/**
+ * Classmates in the viewer's own school community always see each other. Other schools see a
+ * student only once that student has chosen to be visible (users.public_profile).
+ */
+function canSee(viewer: Profile, s: { schoolId: string; visible: boolean }) {
+  return s.visible || s.schoolId === viewer.schoolId;
 }
 function card(s: Awaited<ReturnType<typeof roster>>[number]): StudentCard {
   const { history: _history, mmr: _mmr, ...rank } = s.rank;
@@ -114,7 +122,7 @@ export async function studentDirectory(
   params: URLSearchParams,
 ): Promise<StudentDirectory> {
   await requireActiveMember(db, member);
-  const students = await roster(db);
+  const students = (await roster(db)).filter((s) => canSee(member, s));
   const search = (params.get('q') ?? '').trim().toLowerCase().slice(0, 100);
   const school = params.get('school');
   const division = params.get('division');
@@ -144,7 +152,7 @@ export async function studentRankedProfile(
 ): Promise<StudentRankedProfile> {
   await requireActiveMember(db, member);
   const s = (await roster(db)).find((s) => s.id === id);
-  if (!s) throw new AppError(404, 'Student profile not found.');
+  if (!s || !canSee(member, s)) throw new AppError(404, 'Student profile not found.');
   const history = s.rank.history.map((h) => ({
     id: h.id,
     date: h.completedAt,

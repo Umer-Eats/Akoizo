@@ -26,6 +26,8 @@ function fixture() {
         'INSERT INTO users(id,firebase_uid,email,display_name,role,school_id,division) VALUES (?,?,?,?,?,?,?)',
       )
       .run(id, id, `${id}@private.test`, name, role, school, 'C');
+  // Ben (another school) has chosen to be visible to other schools; Amy keeps the default.
+  raw.prepare('UPDATE users SET public_profile=1 WHERE id=?').run('b');
   const db = {
     all: async (sql: string, ...args: string[]) => raw.prepare(sql).all(...args),
     get: async (sql: string, ...args: string[]) => raw.prepare(sql).get(...args),
@@ -135,6 +137,24 @@ test('unreleased and pending scores stay hidden; releasing, correcting and reope
   assert.equal((await studentRankedProfile(db, member, 'b')).tests, 0);
   raw.prepare('UPDATE ranked_assignments SET released_at=NULL,submitted_at=NULL').run();
   assert.equal((await studentRankedProfile(db, member, 'b')).tests, 0);
+  raw.close();
+});
+test('students hidden by default are invisible to other schools but not to classmates', async () => {
+  const { raw, db, member } = fixture();
+  raw.prepare('UPDATE users SET public_profile=0 WHERE id=?').run('b');
+  // Amy (school one) cannot find or open Ben (school two) until Ben opts in.
+  assert.equal((await studentDirectory(db, member, new URLSearchParams())).total, 1);
+  await assert.rejects(studentRankedProfile(db, member, 'b'), { status: 404 });
+  // Amy is hidden too, but always visible to herself and her own community.
+  assert.equal((await studentRankedProfile(db, member, 'a')).name, 'Amy C.');
+  const classmate: Profile = { ...member, id: 'b', schoolId: 'two' };
+  const seen = await studentDirectory(db, classmate, new URLSearchParams());
+  assert.deepEqual(
+    seen.students.map((s) => s.id),
+    ['b'],
+  );
+  raw.prepare('UPDATE users SET public_profile=1 WHERE id=?').run('b');
+  assert.equal((await studentDirectory(db, member, new URLSearchParams())).total, 2);
   raw.close();
 });
 test('departed students, closed communities and instructors have no student profiles', async () => {

@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 Umer Qureshi and Akoizo contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party material is NOT covered by this license
+-------------------------------------------------------------------------------
+
+The MIT License above applies to Akoizo's own source code and original content.
+It does not apply to, and does not relicense, material created by others that
+Akoizo uses under its own terms, including:
+
+- Figures from Wikimedia Commons, OpenStax, LibreTexts, RCSB PDB-101 and other
+  sources (Creative Commons and other licenses, credited with each figure).
+- PhET Interactive Simulations, University of Colorado Boulder (CC BY-NC 4.0).
+- Science Olympiad rules manuals and event names (copyright and trademarks of
+  Science Olympiad, Inc.; Akoizo is not affiliated with Science Olympiad, Inc.).
+- Practice tests adapted from Science Olympiad tournaments (copyright of their
+  respective tournaments and test writers).
+- U.S. government works (NASA, NOAA, USGS, CDC, NIH, NIST and others), used
+  under their public-domain and reuse policies.
+- Fonts (SIL Open Font License 1.1) and npm dependencies (their own licenses).
+- Map data (c) OpenStreetMap contributors, under the Open Database License.
+
+Each item keeps its original license. The full list, with authors and licenses,
+is at https://akoizo.app/credits and in src/app/credits/page.tsx.

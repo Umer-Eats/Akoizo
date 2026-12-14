@@ -305,6 +305,8 @@ export function LandingFooter() {
         <div className="lx-footer-legal">
           <span>© {new Date().getFullYear()} Akoizo · An independent learning project.</span>
           <span>Not affiliated with Science Olympiad, Inc.</span>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/credits">Credits &amp; licenses</Link>
           <button className="lx-nav-text" onClick={toggleMotion}>
             {motion ? <Pause size={13} /> : <Play size={13} />} Motion {motion ? 'on' : 'off'}
           </button>

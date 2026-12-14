@@ -759,6 +759,9 @@ test('public rankings show first name, last initial, and the registered school',
   );
   award.run('p1', b.id, 90, 'ranked');
   award.run('p2', outsider.id, 40, 'ranked');
+  // Privacy by default: nobody is on the public leaderboard until they opt in.
+  assert.deepEqual((await publicRankings(db)).rankings, []);
+  raw.prepare('UPDATE users SET public_profile=1 WHERE id IN (?,?)').run(b.id, outsider.id);
   const result = await publicRankings(db);
   assert.deepEqual(result.rankings, [
     {

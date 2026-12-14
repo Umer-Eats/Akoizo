@@ -6,6 +6,9 @@ import { eventKey } from './domain.ts';
 export const divisionMigrations = [
   "ALTER TABLE binders ADD COLUMN division TEXT NOT NULL DEFAULT 'C'",
   "ALTER TABLE cheat_sheets ADD COLUMN division TEXT NOT NULL DEFAULT 'C'",
+  // Privacy by default: a student appears to other schools and on the public leaderboard only
+  // after choosing to in Settings. Existing students start hidden.
+  'ALTER TABLE users ADD COLUMN public_profile INTEGER NOT NULL DEFAULT 0',
 ];
 export const divisionIndexes = [
   'CREATE INDEX IF NOT EXISTS idx_binders_division ON binders(division,status,event_id,generated_at,id)',
@@ -66,7 +69,7 @@ export const schema = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, firebase_uid TEXT NOT NULL UNIQUE, email TEXT NOT NULL,
     display_name TEXT, role TEXT NOT NULL CHECK(role IN ('student','instructor')),
     school_id TEXT NOT NULL REFERENCES schools(id), division TEXT CHECK(division IN ('A','B','C')),
-    created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), public_profile INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, name TEXT NOT NULL, division TEXT NOT NULL CHECK(division IN ('A','B','C')),
     category TEXT NOT NULL, type TEXT NOT NULL, season TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS assignments (id TEXT PRIMARY KEY, student_id TEXT NOT NULL REFERENCES users(id),

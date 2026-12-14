@@ -52,6 +52,7 @@ try {
       schoolCommunityId: 'ppchs',
       division: role === 'student' ? 'B' : null,
     };
+    let publicProfile = false;
     let roster = [
       {
         ...profile,
@@ -128,6 +129,18 @@ try {
           return route.fulfill({ json: { success: true } });
         }
       }
+      if (url.pathname === '/api/account') {
+        if (method === 'GET' && url.searchParams.get('export') === '1')
+          return route.fulfill({
+            headers: { 'Content-Disposition': 'attachment; filename="akoizo-my-data.json"' },
+            json: { account: { email: 'qa@example.test' }, records: {} },
+          });
+        if (method === 'GET') return route.fulfill({ json: { publicProfile } });
+        if (method === 'PATCH') {
+          publicProfile = route.request().postDataJSON().publicProfile;
+          return route.fulfill({ json: { publicProfile } });
+        }
+      }
       if (url.pathname === '/api/school/password')
         return route.fulfill({
           json: { schoolName: 'School-QA', joiningPassword: 'QA-ONLY-JOINING-PASSWORD' },
@@ -157,7 +170,8 @@ try {
       await expect(p.getByRole('heading', { name: 'Ada Renamed’s progress.' })).toBeVisible();
       await p.screenshot({ path: 'documents/qa/progress-rename-desktop.png', fullPage: true });
     }
-    await p.getByRole('link', { name: 'Settings', exact: true }).click();
+    // The nav's Settings link is an "extra" item hidden at some widths; open the page directly.
+    await p.goto(base + '/settings/' + role);
     await expect(p).toHaveURL(new RegExp('/settings/' + role + '$'));
     if (role === 'student') {
       await p.getByLabel('Full name', { exact: true }).fill('Ada Lovelace');
@@ -177,6 +191,33 @@ try {
       await p.getByRole('button', { name: 'Save name' }).click();
       await expect(p.getByText('Name saved.', { exact: true })).toBeVisible();
     }
+    // Privacy & your data: students start hidden from other schools and can opt in.
+    if (role === 'student') {
+      const visibility = p.getByRole('checkbox', { name: /Show me to other schools/ });
+      await expect(visibility).not.toBeChecked();
+      await visibility.check();
+      await expect.poll(() => publicProfile).toBe(true);
+    } else {
+      await expect(p.getByRole('checkbox', { name: /Show me to other schools/ })).toHaveCount(0);
+    }
+    const download = p.waitForEvent('download');
+    await p.getByRole('button', { name: 'Download my data' }).click();
+    if ((await download).suggestedFilename() !== 'akoizo-my-data.json')
+      throw Error('Data export did not download');
+    await p.getByRole('button', { name: 'Delete my account', exact: true }).click();
+    const erase = p.getByRole('button', { name: 'Permanently delete my account' });
+    await expect(erase).toBeDisabled();
+    await p.locator('#confirm-account-delete').fill('DELETE');
+    await expect(erase).toBeEnabled();
+    await p
+      .locator('#confirm-account-delete')
+      .locator('xpath=..')
+      .getByRole('button', { name: 'Cancel' })
+      .click();
+    await expect(p.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
     await p.screenshot({ path: `documents/qa/settings-${role}-desktop.png`, fullPage: true });
     await p.setViewportSize({ width: 390, height: 844 });
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth))
