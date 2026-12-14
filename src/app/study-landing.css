@@ -193,7 +193,7 @@
     position: absolute;
     z-index: 0;
     inset: -70px -40px;
-    background: radial-gradient(ellipse, #ffffff06, transparent 68%);
+    background: none;
     pointer-events: none;
   }
   .lx-preview-caption {

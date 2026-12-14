@@ -152,7 +152,7 @@ try {
   // The Notes tab sits in the top bar.
   await page.locator('.lx-nav').getByRole('link', { name: 'Notes' }).click();
   await expect(page).toHaveURL(/\/notes/);
-  await expect(page.getByRole('heading', { name: /Write it in your words/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your notebooks', exact: true })).toBeVisible();
   await page.screenshot({ path: `${shots}/welcome.png` });
 
   // Auto-build: Astronomy's lessons become a notebook.
@@ -262,6 +262,7 @@ try {
 
   // Beside a lesson: the Notes tab opens the lesson's own page; selected text clips into it.
   await page.goto(`${base}/dashboard/student/events/astronomy/lessons`);
+  await page.locator('.course-overview summary').click();
   await page.locator('.nb-dock-tab').click();
   const dock = page.locator('.nb-dock');
   await expect(dock.locator('.nb-dock-book')).toContainText('Astronomy');
@@ -269,7 +270,7 @@ try {
   const before = await dock.locator('.nb-content blockquote').count();
   const clipped = await page.evaluate(() => {
     const paragraph = [...document.querySelectorAll('#main p')].find(
-      (p) => !p.closest('.nb-dock') && p.textContent.trim().length > 60,
+      (p) => p.getClientRects().length && !p.closest('.nb-dock') && p.textContent.trim().length > 60,
     );
     const range = document.createRange();
     range.selectNodeContents(paragraph);
@@ -289,7 +290,7 @@ try {
   await expect(page.getByRole('heading', { name: 'Practice tests', level: 1 })).toBeVisible({ timeout: 30000 });
   await page.screenshot({ path: `${shots}/practice-tests.png` });
   await expect(page.locator('.nb-dock .nb-dock-book')).toContainText('Astronomy', { timeout: 15000 });
-  await expect(page.locator('.nb-dock select')).toContainText('● Practice Tests');
+  await expect(page.locator('.nb-dock select option:checked')).toHaveText('Practice Tests');
   await page.setViewportSize({ width: 390, height: 860 });
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${shots}/dock-mobile.png` });

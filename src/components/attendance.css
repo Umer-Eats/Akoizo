@@ -293,11 +293,7 @@
 .att-detail-hero {
   position: relative;
   padding: 25px;
-  background: linear-gradient(
-    130deg,
-    color-mix(in srgb, var(--att-accent) 10%, var(--surface)),
-    var(--surface)
-  );
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .att-detail-hero > .att-badge {

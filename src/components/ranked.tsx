@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from './event-tile';
+import { Friend } from './science-friends';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -657,9 +659,8 @@ export function RankedTestView({ eventId, testId }: { eventId: string; testId: s
         <ChevronLeft size={16} /> Ranked tests
       </Link>
       <header className="practice-heading">
-        <p className="eyebrow">
-          {event?.name} / DIVISION {test.division} / RANKED TEST
-        </p>
+        <Friend kind="sun" />
+        <EventTile division={test.division} id={eventId} />
         <h1>{test.title}</h1>
         <p>
           {test.questionCount} questions · {test.maxScore} points · {test.minutes} minutes · Due{' '}

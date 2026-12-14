@@ -395,7 +395,7 @@ export function NotesDock() {
                       <optgroup key={section || 'root'} label={section || data.notebook.title}>
                         {inSection.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.id === data.note.id ? `● ${p.title}` : p.title}
+                            {p.title}
                           </option>
                         ))}
                       </optgroup>

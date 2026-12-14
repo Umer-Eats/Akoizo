@@ -1,6 +1,7 @@
 'use client';
 // The Notes workspace: a vault-style window with notebooks and sections on the left, open pages
 // as tabs, the editor in the middle and the page's outline, local graph and backlinks on the right.
+import { Friend } from './science-friends';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import {
@@ -1464,15 +1465,16 @@ function Welcome({
 }) {
   return (
     <div className="nb-welcome">
-      <p className="vx-crumb">akoizo / notes</p>
-      <h1 className="nb-heading">
-        Write it in <em>your</em> words.
-      </h1>
-      <p className="nb-muted">
-        Notebooks for every event, with sections and pages. Highlight, paste screenshots and
-        diagrams, tick off checklists, and link ideas with <kbd>[[</kbd>. Open a lesson, practice
-        test or lab and the Notes tab on the right keeps a page for it.
-      </p>
+      <header className="notebook-title">
+        <div>
+          <h1 className="nb-heading">Your notebooks</h1>
+          <p className="nb-muted">
+            Start a page for an event, paste a diagram or type <kbd>[[</kbd> to link two ideas. Open
+            Notes during a lesson, test or lab to write beside your work.
+          </p>
+        </div>
+        <Friend kind="mushroom" />
+      </header>
       <div className="nb-welcome-actions">
         <button type="button" className="vx-btn" onClick={onPage}>
           <FilePlus2 size={16} /> New page
@@ -1489,7 +1491,7 @@ function Welcome({
       {hasNotes ? (
         <>
           <p className="nb-side-title">
-            <Clock3 size={12} /> Pick up where you left off
+            <Clock3 size={12} /> Recent pages
           </p>
           <div className="nb-cards">
             {recent.map((n) => (

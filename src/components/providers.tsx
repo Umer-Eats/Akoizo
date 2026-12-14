@@ -13,7 +13,7 @@ type Settings = {
 const SettingsContext = createContext<Settings | null>(null);
 
 function SettingsProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light');
   const [motion, setMotion] = useState(true);
   const [ako, setAko] = useState({ anchored: false, muted: false, visible: true });
   const updateAko = (patch: Partial<Settings['ako']>) => {
@@ -27,7 +27,7 @@ function SettingsProvider({ children }: { children: ReactNode }) {
     });
   };
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme || 'dark');
+    setTheme(document.documentElement.dataset.theme || 'light');
     setMotion(document.documentElement.dataset.motion !== 'off');
     try {
       const saved = JSON.parse(localStorage.getItem('ako-preferences') || '{}');

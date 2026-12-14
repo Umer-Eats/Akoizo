@@ -55,9 +55,8 @@ export function StudentDirectory() {
     <section className="student-directory" aria-label="Students across communities">
       <div className="dashboard-section-title">
         <div>
-          <p className="eyebrow">CURIOSITY HAS NO BORDERS</p>
-          <h2>Meet the Akoizo community.</h2>
-          <p>Explore student cards and follow their ranked journey.</p>
+          <h2>Student directory</h2>
+          <p>Search public profiles by name, school or division.</p>
         </div>
       </div>
       <div className="student-filters">
@@ -132,7 +131,7 @@ export function StudentDirectory() {
       ) : (
         <>
           <p className="source-note">
-            {data.total} students · Ordered by ranked rating · Updates every 30 seconds
+            {data.total} students sorted by ranked rating. Updated every 30 seconds.
           </p>
           <div className="student-card-grid">
             {data.students.map((s) => (
@@ -143,13 +142,13 @@ export function StudentDirectory() {
               >
                 <div className="student-card-top">
                   <span className="student-avatar">{s.name.slice(0, 2).toUpperCase()}</span>
-                  <span className="tag">DIVISION {s.division}</span>
+                  <span>Division {s.division}</span>
                   <ArrowUpRight size={18} />
                 </div>
                 <h3>{s.name}</h3>
                 <p>{s.community}</p>
                 <div className="student-card-rank">
-                  <RankBadge rank={s.rank} size={64} />
+                  <RankBadge rank={s.rank} size={46} />
                   <div>
                     <strong>{rankLabel(s.rank)}</strong>
                     <span>

@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from './event-tile';
+import { Friend } from './science-friends';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -512,9 +514,8 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
       ) : (
         <>
           <header className="practice-heading">
-            <p className="eyebrow">
-              {event?.name} / DIVISION {paper.division}
-            </p>
+            <Friend kind="drop" />
+            <EventTile division={paper.division} id={eventId} />
             <h1>{practiceTitle(paper)}</h1>
             <p>
               {paper.questionCount} answer fields · {paper.maxScore} points · {paper.minutes}{' '}

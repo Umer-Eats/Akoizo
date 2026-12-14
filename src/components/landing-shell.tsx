@@ -1,9 +1,10 @@
 'use client';
+import { Valley } from './science-friends';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowRight, LayoutDashboard, Users, Library, GraduationCap, Files, Settings, Trophy, LogOut,
   CalendarCheck2,
   Menu,
   Moon,
@@ -68,7 +69,7 @@ export function LandingNav() {
   const current = (href: string) =>
     path === href || (href === '/support' && path === '/donate') ? 'page' : undefined;
   return (
-    <header className="lx-nav">
+    <> <header className="lx-nav">
       <MemberPresence />
       <div className="lx-nav-bar">
         <Link href="/" className="lx-brand" aria-label="Akoizo home">
@@ -261,6 +262,22 @@ export function LandingNav() {
         </p>
       )}
     </header>
+{profile?.role==='student' && isWorkspace && <aside className="orbit-rail">
+<Link href="/" className="lx-brand" aria-label="Akoizo home"><span className="lx-brand-mark" aria-hidden="true"/>akoizo</Link>
+<button onClick={openCommandPalette}><Search size={17}/>Search <kbd>Ctrl K</kbd></button>
+<nav aria-label="Student tools">{([
+['/dashboard/student','My dashboard',LayoutDashboard],
+['/attendance','Attendance',CalendarCheck2],
+['/notes','Notes',NotebookPen],
+['/community','Community',Users],
+['/dashboard/binders','Binders',Library],
+['/dashboard/courses','Courses',GraduationCap],
+['/dashboard/cheatsheets','Cheat sheets',Files],
+['/rankings','Rankings',Trophy],
+['/settings/student','Settings',Settings]
+] as const).map(([href,label,Icon])=><Link key={href} href={href} aria-current={current(href)}><Icon size={17}/>{label}</Link>)}</nav>
+<div className="orbit-account"><button onClick={toggleTheme}><Moon size={16}/>Switch theme</button><strong>{profile.displayName}</strong><small>{profile.schoolName}</small><button onClick={logout}><LogOut size={16}/>Sign out</button></div>
+</aside>}</>
   );
 }
 
@@ -286,24 +303,21 @@ export function LandingFooter() {
               <span className="lx-brand-mark" aria-hidden="true" />
               akoizo
             </Link>
-            <p>Free Science Olympiad study tools. Free to learn, room to grow.</p>
+            <p>Free Science Olympiad lessons, labs and past tests for your team.</p>
           </div>
           <nav aria-label="Site index">
-            <p className="lx-mono">Index</p>
+            <h2>Explore Akoizo</h2>
             <ul className="lx-index">
-              {index.map((item, i) => (
+              {index.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href}>
-                    {item.label}
-                    <b>{String(i + 1).padStart(2, '0')}</b>
-                  </Link>
+                  <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
         </div>
         <div className="lx-footer-legal">
-          <span>© {new Date().getFullYear()} Akoizo · An independent learning project.</span>
+          <span>© {new Date().getFullYear()} Akoizo. An independent learning project.</span>
           <span>Not affiliated with Science Olympiad, Inc.</span>
           <Link href="/privacy">Privacy</Link>
           <Link href="/credits">Credits &amp; licenses</Link>
@@ -312,6 +326,7 @@ export function LandingFooter() {
           </button>
         </div>
       </div>
+      <Valley />
     </footer>
   );
 }

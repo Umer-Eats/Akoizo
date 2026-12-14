@@ -491,7 +491,7 @@
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-strong) 70%, #ffffff 100%);
+  background: var(--accent);
   box-shadow:
     0 0 10px var(--accent),
     0 0 2px var(--accent-strong);

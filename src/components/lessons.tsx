@@ -1,4 +1,5 @@
 'use client';
+import { Friend } from './science-friends';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, FlaskConical, RotateCcw } from 'lucide-react';
 import type { EventLessons, Lesson, LessonSim } from '@/lib/lessons';
@@ -703,10 +704,10 @@ function LessonDetail({
       aria-labelledby="current-lesson-title"
     >
       <header className="lesson-title-block lf-header">
-        <p className="eyebrow">
-          <BookOpen size={16} aria-hidden="true" /> UNIT {unitNumber} · {lesson.sections.length}{' '}
-          TOPICS · ~{lesson.durationMin} MIN
-          {lesson.extension ? ' · EXTENSION' : ''}
+        <Friend kind="planet" />
+        <p className="lesson-meta">
+          Unit {unitNumber}, {lesson.sections.length} topics, about {lesson.durationMin} minutes
+          {lesson.extension ? ' (extension)' : ''}
         </p>
         <h2 id="current-lesson-title" tabIndex={-1}>
           {lesson.title}
@@ -1246,27 +1247,27 @@ export function LessonsView({ course, studentId }: { course: EventLessons; stude
       aria-label={`${course.eventName} lessons`}
     >
       <div className="lessons-intro">
-        <p className="eyebrow">
-          <span className="lesson-slot-dot" /> DIVISION {course.division}
-          {slot ? ` · ${eventSlotLabel(slot).toUpperCase()}` : ' · LESSONS'}
-        </p>
-        <h2>{course.eventName}</h2>
-        <p>{course.intro}</p>
-        <div className="course-facts">
-          <span>{course.units.length} units</span>
-          <span>{course.lessons.length} in-depth lessons</span>
-          <span>Interactive labs + practice</span>
+        <div className="course-summary">
+          <h2>{course.eventName}</h2>
+          <div className="course-progress">
+            <label htmlFor="course-progress">
+              {completed} of {course.lessons.length} lessons complete
+            </label>
+            <progress id="course-progress" value={completed} max={course.lessons.length} />
+          </div>
         </div>
-        <div className="course-progress">
-          <label htmlFor="course-progress">
-            {completed} of {course.lessons.length} lessons complete
-          </label>
-          <progress id="course-progress" value={completed} max={course.lessons.length} />
-        </div>
+        <details className="course-overview">
+          <summary>Course overview and {course.units.length} units</summary>
+          <p>{course.intro}</p>
+          <p>
+            Division {course.division}
+            {slot ? ', ' + eventSlotLabel(slot) : ''}. Includes interactive labs and practice.
+          </p>
+        </details>
         <p className="lesson-save-note" role="status">
           {storageUnavailable
-            ? 'Browser storage is unavailable. You can keep studying, but this session’s progress may not survive a reload.'
-            : 'Each checkpoint answer is marked as you check it and saved for your instructor. Unfinished checkpoints are saved as you go, so you can pick up where you left off on any device. A lesson is complete once its checkpoint is finished.'}
+            ? 'Browser storage is unavailable. Keep this tab open to avoid losing progress.'
+            : 'Checkpoints save as you work. Finish the checkpoint to complete a lesson and share your results with your instructor.'}
         </p>
       </div>
       {!loaded ? (

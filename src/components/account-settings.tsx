@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from './page-heading';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -57,101 +58,96 @@ export function AccountSettings() {
       <Link className="text-link" href={`/dashboard/${profile.role}`}>
         ← Back to dashboard
       </Link>
-      <div className="settings-heading">
-        <span className="eyebrow">YOUR SPACE / {student ? 'STUDENT' : 'INSTRUCTOR'}</span>
-        <h1>Make yourself at home.</h1>
-        <p>
-          {student
-            ? 'Your name, your lab buddy, your community.'
-            : 'Manage access and look after your school community.'}
-        </p>
+      <PageHeading
+        title="Account settings"
+        description="Manage your profile, preferences and school membership."
+        art="cloud"
+      />
+      <div className="settings-layout">
+        {student ? (
+          <>
+            <section className="settings-card">
+              <span className="eyebrow">01 / PROFILE</span>
+              <h2>Display name</h2>
+              <p>Your full name appears on your instructor’s student roster.</p>
+              <NameEditor member={profile} own />
+            </section>
+            <section className="settings-card">
+              <span className="eyebrow">02 / YOUR LAB BUDDY</span>
+              <h2>Ako preferences</h2>
+              <p>These settings apply in this browser. Drag Ako to keep him in one spot.</p>
+              <label className="settings-toggle">
+                <span>
+                  <strong>Show Ako</strong>
+                  <small>Keep your little lab buddy on screen.</small>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={ako.visible}
+                  onChange={(event) => updateAko({ visible: event.target.checked })}
+                />
+              </label>
+              <label className="settings-toggle">
+                <span>
+                  <strong>Encouragement</strong>
+                  <small>Occasional pep talks in a text bubble.</small>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={!ako.muted}
+                  onChange={(event) => updateAko({ muted: !event.target.checked })}
+                />
+              </label>
+              <label className="settings-toggle">
+                <span>
+                  <strong>Anchor in place</strong>
+                  <small>Stay where you put him. Snacks come to him.</small>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={ako.anchored}
+                  onChange={(event) => updateAko({ anchored: event.target.checked })}
+                />
+              </label>
+              <label className="settings-toggle">
+                <span>
+                  <strong>Animations</strong>
+                  <small>
+                    Site-wide motion. Your device’s reduced-motion preference still applies.
+                  </small>
+                </span>
+                <input type="checkbox" checked={motion} onChange={toggleMotion} />
+              </label>
+            </section>
+          </>
+        ) : (
+          <>
+            <SchoolPanel />
+            <section className="settings-card">
+              <span className="eyebrow">STUDENT ROSTER</span>
+              <h2>Student roster</h2>
+              <p>Update full names for students in your own community.</p>
+              {error ? (
+                <div>
+                  <p role="alert" className="form-error">
+                    {error}
+                  </p>
+                  <button className="text-link" onClick={() => setRetry((value) => value + 1)}>
+                    Try again
+                  </button>
+                </div>
+              ) : students === null ? (
+                <p role="status">Loading students…</p>
+              ) : students.length ? (
+                students.map((member) => <NameEditor key={member.id} member={member} />)
+              ) : (
+                <p>No students have joined yet. Share your joining password to invite them.</p>
+              )}
+            </section>
+          </>
+        )}
+        <PrivacySettings />
       </div>
-      {student ? (
-        <>
-          <section className="settings-card">
-            <span className="eyebrow">01 / PROFILE</span>
-            <h2>What should we call you?</h2>
-            <p>Your full name appears on your instructor’s student roster.</p>
-            <NameEditor member={profile} own />
-          </section>
-          <section className="settings-card">
-            <span className="eyebrow">02 / YOUR LAB BUDDY</span>
-            <h2>Ako, your way.</h2>
-            <p>
-              These preferences are saved in this browser. Drag Ako to place him; dragging anchors
-              him automatically.
-            </p>
-            <label className="settings-toggle">
-              <span>
-                <strong>Show Ako</strong>
-                <small>Keep your little lab buddy on screen.</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={ako.visible}
-                onChange={(event) => updateAko({ visible: event.target.checked })}
-              />
-            </label>
-            <label className="settings-toggle">
-              <span>
-                <strong>Encouragement</strong>
-                <small>Occasional pep talks in a text bubble.</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={!ako.muted}
-                onChange={(event) => updateAko({ muted: !event.target.checked })}
-              />
-            </label>
-            <label className="settings-toggle">
-              <span>
-                <strong>Anchor in place</strong>
-                <small>Stay where you put him. Snacks come to him.</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={ako.anchored}
-                onChange={(event) => updateAko({ anchored: event.target.checked })}
-              />
-            </label>
-            <label className="settings-toggle">
-              <span>
-                <strong>Animations</strong>
-                <small>
-                  Site-wide motion. Your device’s reduced-motion preference still applies.
-                </small>
-              </span>
-              <input type="checkbox" checked={motion} onChange={toggleMotion} />
-            </label>
-          </section>
-        </>
-      ) : (
-        <>
-          <SchoolPanel />
-          <section className="settings-card">
-            <span className="eyebrow">STUDENT ROSTER</span>
-            <h2>A name for everyone.</h2>
-            <p>Update full names for students in your own community.</p>
-            {error ? (
-              <div>
-                <p role="alert" className="form-error">
-                  {error}
-                </p>
-                <button className="text-link" onClick={() => setRetry((value) => value + 1)}>
-                  Try again
-                </button>
-              </div>
-            ) : students === null ? (
-              <p role="status">Loading students…</p>
-            ) : students.length ? (
-              students.map((member) => <NameEditor key={member.id} member={member} />)
-            ) : (
-              <p>No students have joined yet. Share your joining password to invite them.</p>
-            )}
-          </section>
-        </>
-      )}
-      <PrivacySettings />
       <section className="settings-card settings-danger">
         <span className="eyebrow">COMMUNITY MEMBERSHIP</span>
         <h2>{student ? 'Leave this community' : 'Delete this community'}</h2>

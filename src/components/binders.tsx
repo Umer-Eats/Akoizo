@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from './event-tile';
+import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
@@ -712,8 +714,8 @@ export function Binders({ eventId }: { eventId?: string }) {
         <div className="sheet-card-grid">
           {library.binders.map((b) => (
             <article className="sheet-card binder-card" key={b.id}>
+              <EventTile division={b.division ?? 'C'} id={b.eventId} decorative />
               <div className="sheet-card-top">
-                <BookOpen size={25} />
                 <span>{b.pageCount} PAGES</span>
               </div>
               <p className="sheet-event-name">{eventName(b)}</p>
@@ -761,11 +763,11 @@ export function BinderLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
     <main id="main" className="page-container">
-      <section className="page-heading">
-        <p className="eyebrow">AKOIZO / SHARED REFERENCES</p>
-        <h1>The binder library.</h1>
-        <p>Explore Division B and C study binders across every school community.</p>
-      </section>
+      <PageHeading
+        title="Study binders"
+        description="Browse binders shared by teams in Divisions B and C."
+        art="sprout"
+      />
       <ReferenceLibraryTabs current="binders" />
       {loading ? (
         <p role="status">Loading your account…</p>

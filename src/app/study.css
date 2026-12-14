@@ -1,0 +1,1200 @@
+/* Shared page frame */
+:root {
+  --study-gap: clamp(14px, 1.5vw, 22px);
+  --study-radius: 19px;
+  --study-border: 1px solid var(--line);
+}
+:root main.page-container {
+  padding: clamp(20px, 2.6vw, 38px) clamp(16px, 3vw, 44px) 60px;
+  width: 100%;
+  max-width: 1430px;
+}
+:root .study-heading,
+:root .dashboard-heading,
+:root .att-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  gap: 16px;
+  padding: 0 0 18px;
+  margin: 0 0 18px;
+  border-bottom: var(--study-border);
+}
+:root
+  :is(
+    .study-heading,
+    .dashboard-heading,
+    .att-heading,
+    .page-heading,
+    .ranked-profile-hero,
+    .practice-heading,
+    .event-feature-heading
+  )
+  h1 {
+  font: 800 clamp(28px, 2.6vw, 38px)/1.13 var(--font-body);
+  letter-spacing: -0.04em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:root :is(.study-heading, .dashboard-heading, .att-heading) h1 + p {
+  font: 500 16px/1.5 var(--font-body);
+  color: var(--muted);
+  margin: 6px 0 0;
+  max-width: 68ch;
+}
+.study-heading > .bloom-friend {
+  width: 122px;
+}
+:root .dashboard-heading .eyebrow {
+  font: 600 14px var(--font-body);
+  color: var(--muted);
+  letter-spacing: 0;
+  margin-bottom: 5px;
+  text-transform: none;
+}
+:root .dashboard-heading .dashboard-actions {
+  align-items: end;
+  gap: 10px;
+}
+:root :is(.dashboard-tabs, .tabs) {
+  margin: 0 0 16px;
+  padding: 4px;
+  gap: 3px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+:root .tabs button {
+  min-height: 36px;
+  padding: 7px 14px;
+  font: 650 14px var(--font-body);
+  border-radius: 11px;
+}
+:root .dashboard-section-title {
+  margin: 18px 0 12px;
+}
+:root
+  :is(
+    .dashboard-section-title,
+    .drift-layout,
+    .sheet-library-heading,
+    .settings-card,
+    .att-panel,
+    .ranked-analytics-panel
+  )
+  h2 {
+  font: 750 21px/1.2 var(--font-body);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+:root
+  :is(
+    .drift-summary section,
+    .drift-next,
+    .sheet-card,
+    .settings-card,
+    .ranked-analytics-panel,
+    .ranked-progress-panel,
+    .att-panel,
+    .school-panel,
+    .assignment-row,
+    .an-card,
+    .instructor-test-card,
+    .assignment-panel,
+    .tool-card
+  ) {
+  padding: 17px;
+  border: var(--study-border);
+  border-radius: var(--study-radius);
+  min-height: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+:root
+  :is(.study-heading, .drift-layout, .drift-next, .catalog-copy, .dashboard-heading, .study-section)
+  > * {
+  min-width: 0;
+}
+:root .bloom-tile {
+  font-variant-numeric: tabular-nums;
+}
+:root
+  :is(
+    .drift-layout,
+    .event-feature-heading,
+    .practice-heading,
+    .assignment-row,
+    .sheet-card,
+    .event-grid,
+    .nb-event-option
+  )
+  .bloom-tile {
+  width: var(--tile-size, 76px);
+  min-height: var(--tile-size, 76px);
+  height: auto;
+  flex: none;
+  padding: 5px 4px 6px;
+  gap: 2px;
+  margin: 0;
+  border-radius: 14px;
+  align-self: center;
+}
+:root
+  :is(
+    .drift-layout,
+    .event-feature-heading,
+    .practice-heading,
+    .assignment-row,
+    .sheet-card,
+    .event-grid,
+    .nb-event-option
+  )
+  .bloom-tile
+  > small {
+  font-size: 10px;
+  line-height: 1;
+  padding: 0 0 0 2px;
+}
+:root
+  :is(
+    .drift-layout,
+    .event-feature-heading,
+    .practice-heading,
+    .assignment-row,
+    .sheet-card,
+    .event-grid,
+    .nb-event-option
+  )
+  .bloom-tile
+  > strong {
+  font-size: 22px;
+  line-height: 1;
+}
+:root
+  :is(
+    .drift-layout,
+    .event-feature-heading,
+    .practice-heading,
+    .assignment-row,
+    .sheet-card,
+    .event-grid,
+    .nb-event-option
+  )
+  .bloom-tile
+  > span {
+  font-size: 10px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* Assignments and study space */
+.drift-layout {
+  display: grid;
+  grid-template-columns: clamp(270px, 24vw, 322px) minmax(0, 1fr);
+  gap: 16px 22px;
+  align-items: start;
+}
+.drift-layout > nav {
+  display: none;
+}
+.drift-summary {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.drift-summary section > h2 {
+  margin-bottom: 8px;
+}
+:root .drift-summary section > a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 0;
+  border-bottom: var(--study-border);
+  color: var(--text);
+  text-decoration: none;
+  --tile-size: 59px;
+}
+:root .drift-summary section > a:hover strong {
+  color: var(--accent);
+}
+:root .drift-summary .bloom-tile {
+  border-radius: 12px;
+}
+:root .drift-summary .bloom-tile > strong {
+  font-size: 18px;
+}
+:root .drift-summary .bloom-tile > span {
+  font-size: 9px;
+}
+.work-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.work-copy strong {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.drift-summary section > p,
+.drift-layout time {
+  display: block;
+  color: var(--muted);
+  font: 550 13px/1.4 var(--font-body);
+}
+.drift-summary button.text-link {
+  margin-top: 12px;
+  font-size: 14px;
+}
+:root .drift-summary .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: none;
+  margin: 10px 0 0;
+  border: none;
+}
+:root .drift-summary .stat-card {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 0;
+  border: none;
+  display: grid;
+  gap: 4px;
+}
+:root .drift-summary .stat-card strong {
+  font: 750 23px/1 var(--font-body);
+}
+:root .drift-summary .stat-card span {
+  font: 600 12px var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.drift-summary .stat-card small {
+  display: none;
+}
+:root .drift-next {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 15px 18px;
+  --tile-size: 78px;
+}
+.drift-next > div {
+  flex: 1;
+}
+.drift-next h2 {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.drift-next time {
+  margin-top: 5px;
+}
+.drift-next .bloom-friend {
+  width: clamp(90px, 9vw, 134px);
+}
+:root .drift-next .bloom-go {
+  flex: none;
+  padding: 11px 15px;
+  border-radius: 13px;
+}
+:root .drift-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  margin: 17px 0 0;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  --tile-size: 82px;
+}
+:root .drift-picks h2 {
+  width: 100%;
+  margin-bottom: 3px;
+}
+:root .drift-picks a > .bloom-tile {
+  width: var(--tile-size);
+}
+:root .live-dashboard .event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+:root .live-dashboard .event-card {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+  border-radius: 17px;
+  --tile-size: 68px;
+}
+:root .live-dashboard .event-card-link {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 11px;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+:root .event-card .catalog-copy h3 {
+  font: 750 16px/1.22 var(--font-body);
+  letter-spacing: -0.015em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:root .catalog-copy .event-card-footer {
+  padding: 0;
+  margin: 5px 0 0;
+  border: none;
+  font: 550 13px/1.2 var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root .catalog-copy .slot-chip {
+  font-size: 11px;
+  white-space: normal;
+  margin: 4px 0 0;
+  padding: 2px 5px;
+}
+:root .live-dashboard .event-selection {
+  min-height: 44px;
+  min-width: 40px;
+  padding: 6px;
+  justify-content: center;
+}
+:root .event-toolbar,
+:root .slot-legend {
+  margin: 10px 0;
+  gap: 7px;
+}
+:root .selection-summary {
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+:root .event-card[data-selected='true'] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+:root .assignment-list {
+  gap: 9px;
+}
+:root .assignment-row:has(> .bloom-tile) {
+  --tile-size: 66px;
+  padding: 12px;
+  gap: 14px;
+}
+:root .assignment-row h3 {
+  font-size: 17px;
+}
+:root .assignment-row p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Study tools and teaching */
+:root .event-workspace-grid {
+  gap: var(--study-gap);
+}
+:root .event-sidebar {
+  background: var(--surface);
+  border: var(--study-border);
+  border-radius: 20px;
+  padding: 14px;
+}
+:root .event-sidebar .bloom-friend {
+  margin: 14px auto 0;
+  width: 95px;
+}
+:root .event-feature-nav {
+  gap: 4px;
+}
+:root .event-feature-link {
+  padding: 8px 10px;
+  min-height: 38px;
+  font: 650 14px/1.3 var(--font-body);
+}
+:root .event-feature-link[aria-current='page'] {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+:root :is(.event-feature-heading, .practice-heading) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 5px;
+  padding: 0 0 16px;
+  margin: 0 0 18px;
+  align-items: center;
+  border-bottom: var(--study-border);
+}
+:root :is(.event-feature-heading, .practice-heading) > .bloom-friend {
+  grid-column: 3;
+  grid-row: 1/3;
+  width: 108px;
+  margin: 0;
+}
+:root :is(.event-feature-heading, .practice-heading) > .bloom-tile {
+  grid-column: 1;
+  grid-row: 1/3;
+}
+:root :is(.event-feature-heading, .practice-heading) > :is(h1, .event-feature-title, p) {
+  grid-column: 2;
+  margin: 0;
+}
+:root :is(.event-feature-heading, .practice-heading) > p {
+  font: 500 15px/1.45 var(--font-body);
+  color: var(--muted);
+}
+:root
+  :is(
+    .lf-header,
+    .lf-section,
+    .lf-review,
+    .lf-lab-panel,
+    .practice-paper,
+    .practice-answer-sheet,
+    .practice-alignment,
+    .practice-question,
+    .nb-welcome,
+    .nb-doc-head,
+    .att-detail-hero,
+    .ranked-profile-hero
+  ) {
+  border-radius: 18px;
+  border-color: var(--line);
+}
+:root .lf-header {
+  padding: 18px;
+  margin-bottom: 14px;
+}
+:root .lf-header > h2 {
+  font: 780 clamp(24px, 2.1vw, 32px)/1.16 var(--font-body);
+  letter-spacing: -0.03em;
+}
+:root .lf-header .bloom-friend {
+  width: 100px;
+}
+:root :is(.lf-section, .lf-review, .practice-question) {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+:root .practice-answer-heading,
+:root .practice-paper-heading {
+  padding: 12px 16px;
+}
+:root .nb-app {
+  border-radius: 18px;
+  border: var(--study-border);
+}
+:root .nb-bar {
+  background: var(--surface);
+  padding-inline: 14px;
+}
+:root .nb-welcome {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 38px);
+}
+:root .nb-welcome .bloom-friend {
+  width: 118px;
+}
+:root .nb-side,
+:root .nb-tree {
+  background: var(--surface);
+}
+:root .nb-doc-head {
+  padding-block: 12px;
+}
+:root .settings-card .eyebrow {
+  display: none;
+}
+:root .settings-card h2 {
+  margin-bottom: 10px;
+}
+:root .settings-toggle {
+  min-height: 48px;
+  padding-block: 12px;
+}
+:root .account-settings {
+  max-width: 1020px;
+}
+:root .account-settings > .study-heading {
+  margin-top: 16px;
+}
+:root .att-stat {
+  border: var(--study-border);
+  border-radius: 16px;
+  padding: 14px;
+  min-height: 0;
+}
+:root .att-day {
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 0;
+}
+:root .att-detail-hero {
+  padding: 18px;
+}
+:root .att-detail-body {
+  padding: 16px;
+}
+:root .att-toolbar {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:root .sheet-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
+  gap: 12px;
+}
+:root .sheet-card {
+  gap: 7px;
+}
+:root .sheet-card h3 {
+  font: 750 19px/1.2 var(--font-body);
+}
+:root .sheet-library-heading {
+  margin: 18px 0 12px;
+}
+:root .global-ranking-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+:root .global-ranking-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 15px;
+  align-items: center;
+  min-height: 0;
+  padding: 13px 18px;
+  border: var(--study-border);
+  border-radius: 16px;
+}
+:root .global-ranking-identity {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.place {
+  display: grid;
+  place-items: center;
+  grid-row: 1/3;
+  min-height: 44px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  font-size: 18px;
+}
+:root .global-ranking-identity h2 {
+  font: 750 18px var(--font-body);
+  margin: 0;
+}
+:root .global-ranking-identity p {
+  font-size: 14px;
+  margin: 0;
+}
+:root
+  .global-ranking-card
+  :is(.global-ranking-badge, .global-ranking-card-stats, .student-card-link) {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  grid-column: auto;
+  grid-row: auto;
+  background: none;
+}
+:root .global-ranking-card-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+}
+:root .global-ranking-card-stats dd {
+  font-size: 18px;
+}
+:root .ranked-profile-hero {
+  padding: 18px;
+  margin-bottom: 14px;
+}
+:root .ranked-analytics-grid {
+  gap: 12px;
+}
+
+/* Public reading pages */
+:root .public-intro {
+  padding-block: clamp(24px, 4vw, 54px) 0;
+}
+:root .public-intro .study-heading {
+  padding-bottom: 30px;
+  margin: 0;
+}
+:root .public-intro h1 {
+  font-size: clamp(34px, 4vw, 56px);
+  max-width: 24ch;
+}
+:root .public-intro .bloom-friend {
+  width: min(26%, 270px);
+}
+:root .study-section {
+  padding-block: clamp(22px, 3vw, 40px);
+  border-bottom: var(--study-border);
+  scroll-margin-top: 86px;
+}
+:root .study-section .lx-intro {
+  margin-bottom: 20px;
+}
+:root .study-section .lx-h2,
+:root .vx-section-head h2 {
+  font: 780 clamp(24px, 2.4vw, 36px)/1.16 var(--font-body);
+  letter-spacing: -0.035em;
+}
+:root .study-section .lx-lead {
+  max-width: 72ch;
+  font: 500 17px/1.55 var(--font-body);
+}
+:root :is(.lx-point, .lx-mail, .lx-callout, .lx-division, .vx-card) {
+  padding: 18px;
+  border: var(--study-border);
+  border-radius: 18px;
+  min-height: 0;
+}
+:root .lx-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 14px;
+}
+:root .lx-point {
+  display: block;
+}
+:root .lx-point p {
+  margin-top: 8px;
+}
+:root .lx-legal {
+  max-width: 78ch;
+  font-size: 16px;
+  line-height: 1.65;
+}
+:root .lx-division {
+  min-width: 0;
+}
+:root .vx-section {
+  padding-block: clamp(28px, 4vw, 54px);
+}
+:root .vx-section-head {
+  margin-bottom: 22px;
+}
+:root .vx-card {
+  gap: 10px;
+}
+:root .bloom-home {
+  margin-block: clamp(22px, 3vw, 46px);
+}
+:root .auth-page {
+  padding-block: clamp(24px, 4vw, 62px);
+  gap: clamp(20px, 5vw, 72px);
+  min-height: auto;
+}
+:root .auth-card {
+  padding: clamp(18px, 2.2vw, 32px);
+  border-radius: 22px;
+}
+:root .auth-art .study-scene {
+  max-width: 370px;
+  margin-bottom: 16px;
+}
+:root .auth-art h1 {
+  font-size: clamp(28px, 3vw, 42px);
+}
+:root .event-study-guide .page-heading {
+  padding-bottom: 22px;
+  margin-bottom: 18px;
+}
+:root .event-study-guide .page-heading p {
+  max-width: 68ch;
+  line-height: 1.55;
+}
+:root .lx-footer-inner {
+  padding-block: 40px 10px;
+}
+@media (max-width: 1150px) {
+  .drift-layout > nav {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1/-1;
+    gap: 6px;
+  }
+  .drift-layout > nav a {
+    font-size: 14px;
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    color: var(--text);
+  }
+  .drift-next .bloom-friend {
+    display: none;
+  }
+  :root .global-ranking-card {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root .global-ranking-card .student-card-link {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .drift-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drift-catalog {
+    display: contents;
+  }
+  .drift-next {
+    grid-row: 2;
+  }
+  .drift-picks {
+    grid-row: 3;
+  }
+  .drift-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  :root .drift-picks {
+    margin-top: 0;
+  }
+  :root .global-ranking-card {
+    grid-template-columns: 1fr 1fr;
+  }
+  :root .global-ranking-card-stats {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  :root .global-ranking-card-stats > div {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+}
+@media (max-width: 650px) {
+  :root :is(.dashboard-heading, .att-heading) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  :root .study-heading > .bloom-friend {
+    width: 72px;
+  }
+  :root .dashboard-heading .dashboard-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  :root .tabs button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .drift-summary {
+    grid-template-columns: 1fr;
+  }
+  :root .drift-next {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 12px;
+    gap: 8px 12px;
+    --tile-size: 67px;
+  }
+  .drift-next > .bloom-tile {
+    grid-row: 1/3;
+  }
+  .drift-next > div,
+  .drift-next > .bloom-go {
+    grid-column: 2;
+  }
+  .drift-next:not(:has(.bloom-tile)) > :is(div, .bloom-go) {
+    grid-column: 1/-1;
+  }
+  :root .drift-next h2 {
+    font-size: 17px;
+  }
+  :root .drift-next .bloom-go {
+    justify-self: start;
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  :root .drift-picks {
+    --tile-size: 73px;
+  }
+  :root .global-ranking-card {
+    grid-template-columns: 1fr;
+  }
+  :root .global-ranking-card-stats {
+    flex-wrap: wrap;
+  }
+  :root :is(.event-feature-heading, .practice-heading) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    --tile-size: 60px;
+  }
+  :root :is(.event-feature-heading, .practice-heading) > .bloom-friend {
+    display: none;
+  }
+  :root :is(.event-feature-heading, .practice-heading) > p {
+    grid-column: 1/-1;
+  }
+  :root :is(.event-feature-heading, .practice-heading) > .bloom-tile {
+    grid-row: 1;
+  }
+  :root .study-section .lx-actions {
+    flex-wrap: wrap;
+  }
+  :root .public-intro .study-heading {
+    align-items: start;
+  }
+  :root .public-intro .bloom-friend {
+    width: 65px;
+  }
+  :root .public-intro h1 {
+    font-size: 28px;
+  }
+  :root .public-intro .lx-actions {
+    flex-wrap: wrap;
+  }
+}
+
+:root .settings-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+:root .settings-layout > section {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  display: block;
+}
+:root .settings-layout > section p {
+  margin-block: 8px 12px;
+}
+:root .settings-layout > section:last-child {
+  grid-column: 1/-1;
+}
+:root .settings-danger {
+  margin-top: 0;
+}
+.notebook-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+:root .notebook-title h1 {
+  font: 800 clamp(26px, 3vw, 40px)/1.15 var(--font-body);
+  letter-spacing: -0.04em;
+  margin: 0 0 8px;
+}
+:root .nb-card {
+  border-radius: 14px;
+  padding: 14px;
+  min-height: 0;
+}
+:root .nb-welcome-actions {
+  gap: 8px;
+  margin-block: 18px;
+}
+:root .nb-app .nb-side-title {
+  font: 700 14px var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root .ranking-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+:root .ranking-filters .tabs {
+  margin: 0;
+}
+:root .ranking-filters .toolbar {
+  display: flex;
+  align-items: center;
+  flex: 1 1 440px;
+  min-width: 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+:root .ranking-filters .search-field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+:root .rank-total {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+:root .global-ranking-card:nth-child(1) .place {
+  background: #ffe9a9;
+  color: #523700;
+}
+:root .global-ranking-card:nth-child(2) .place {
+  background: #e1e6f1;
+  color: #242c49;
+}
+:root .global-ranking-card:nth-child(3) .place {
+  background: #ffdac4;
+  color: #753818;
+}
+:root .sheet-card {
+  display: block;
+  overflow-wrap: anywhere;
+  --tile-size: 65px;
+}
+:root .sheet-card > .bloom-tile {
+  float: left;
+  margin: 0 12px 10px 0;
+}
+:root .sheet-card-top {
+  justify-content: end;
+}
+:root .sheet-card .sheet-school {
+  clear: both;
+  padding-top: 8px;
+}
+:root .sheet-card .sheet-card-meta {
+  margin: 6px 0;
+}
+:root .lessons-intro,
+:root .presentations-intro {
+  border: var(--study-border);
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  margin: 0 0 16px;
+  min-height: 0;
+}
+.course-summary,
+:root .presentations-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+:root .course-summary h2,
+:root .presentations-intro h2 {
+  font: 780 24px/1.16 var(--font-body);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+:root .course-summary .course-progress {
+  max-width: 330px;
+  flex: 1 1 220px;
+  margin: 0;
+  gap: 5px;
+}
+:root .course-progress progress {
+  height: 8px;
+  margin: 0;
+}
+.course-overview {
+  margin: 10px 0;
+}
+.course-overview summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+}
+.course-overview p {
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 75ch;
+  margin-top: 10px;
+}
+:root .lessons-intro .lesson-save-note {
+  margin: 8px 0 0;
+  padding: 0;
+  line-height: 1.45;
+  font-size: 13px;
+}
+:root .lessons-navigation {
+  margin-top: 12px;
+}
+:root .lessons-units {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+}
+:root .lessons-units .unit-button {
+  padding: 11px;
+  gap: 10px;
+  min-height: 0;
+  font-size: 15px;
+}
+:root .lesson-meta {
+  font: 600 14px var(--font-body);
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+:root .presentation-unit {
+  margin: 14px 0;
+  padding: 16px;
+  border: var(--study-border);
+  border-radius: 18px;
+}
+:root .presentation-lesson {
+  padding: 12px;
+  min-height: 0;
+  border-radius: 12px;
+}
+:root .presentations-intro > div:first-child {
+  flex: 1 1 300px;
+}
+:root .presentations-intro .course-facts {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:root .practice-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 10px;
+}
+:root .practice-test-list li a {
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+:root .auth-page {
+  max-width: 1130px;
+  margin-inline: auto;
+}
+:root .auth-card h2 {
+  font-size: 28px;
+  margin-top: 0;
+}
+:root .auth-fields {
+  gap: 14px;
+}
+:root .auth-card input,
+:root .auth-card select {
+  border-radius: 12px;
+}
+:root .lx-footer-top h2 {
+  font: 750 19px var(--font-body);
+  letter-spacing: -0.025em;
+  margin-bottom: 12px;
+}
+:root .lx-index a:after {
+  display: none;
+}
+:root .lx-index a {
+  display: flex;
+  gap: 0;
+  padding: 6px 0;
+}
+:root .lx-footer-top {
+  grid-template-columns: 1fr 2fr;
+}
+:root .vx-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 14px;
+}
+:root .vx-card {
+  grid-column: auto;
+  display: block;
+}
+:root .tool-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  background: #e1d2ff;
+  color: #332160;
+  margin-bottom: 14px;
+}
+.vx-card:nth-child(2n) .tool-icon {
+  background: #bfead9;
+  color: #113d32;
+}
+.vx-card:nth-child(3n) .tool-icon {
+  background: #ffe9ac;
+  color: #482d13;
+}
+:root .vx-card h3 {
+  margin: 0 0 6px;
+  font: 750 21px var(--font-body);
+}
+:root .vx-card p {
+  font: 500 15px/1.5 var(--font-body);
+}
+@media (max-width: 650px) {
+  :root .notebook-title .bloom-friend {
+    width: 72px;
+  }
+  :root .lx-footer-top {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  :root .auth-art .study-scene {
+    max-width: 175px;
+    margin-bottom: 8px;
+  }
+  :root .auth-art h1 {
+    font-size: 25px;
+  }
+  :root .auth-art > p {
+    margin: 8px auto;
+  }
+  :root .drift .dashboard-heading {
+    align-items: start;
+  }
+  :root .public-intro .study-heading {
+    display: block;
+  }
+  :root .public-intro .bloom-friend {
+    display: none;
+  }
+  :root .study-section .lx-mail {
+    overflow-wrap: anywhere;
+  }
+}
+
+:root .student-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 12px;
+}
+:root .student-card-grid .ranked-student-card {
+  padding: 16px;
+  min-height: 0;
+  gap: 8px;
+  border-radius: 18px;
+}
+:root .student-card-grid .student-card-top {
+  font-size: 14px;
+}
+:root .student-card-grid .student-card-rank {
+  padding: 8px;
+  margin: 0;
+  min-height: 0;
+  border-radius: 14px;
+}
+:root .student-card-grid .student-card-stats {
+  padding-top: 10px;
+  margin: 0;
+}

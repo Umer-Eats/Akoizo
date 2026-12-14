@@ -58,25 +58,12 @@
     --accent: #93c5fd;
     --accent-strong: #60a5fa;
     --accent-soft: #60a5fa14;
-    --glass: linear-gradient(125deg, #b9dbff0a, #9dc8f903 45%, #609be71c);
+    --glass: var(--surface);
     --shadow: #00000060;
     --nav: #090d14dd;
-    --chrome: linear-gradient(
-      175deg,
-      #fff 4%,
-      #8c9fb9 19%,
-      #eff7ff 27%,
-      #7589a1 35%,
-      #d2e1ee 44%,
-      #354b65 48%,
-      #fff 53%,
-      #9db8d5 61%,
-      #526d88 68%,
-      #d1e5f6 80%,
-      #fff 93%
-    );
-    --font-body: 'Manrope Variable', sans-serif;
-    --font-display: 'Space Grotesk Variable', sans-serif;
+    --chrome: var(--text);
+    --font-body: 'Urbanist Variable', sans-serif;
+    --font-display: 'Urbanist Variable', sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
     color-scheme: dark;
   }
@@ -92,7 +79,7 @@
     --accent: #2563c9;
     --accent-strong: #1d55b5;
     --accent-soft: #3b82f613;
-    --glass: linear-gradient(125deg, #fff, #fff9 50%, #c9dff638);
+    --glass: var(--surface);
     --shadow: #284d7b1c;
     --nav: #f7f9fcdf;
     color-scheme: light;
@@ -497,20 +484,7 @@
     width: 40px;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(
-      circle at 25% 20%,
-      #fff 0%,
-      #d2eaff 7%,
-      #6e91b0 13%,
-      #111d2b 27%,
-      #3c5c7a 40%,
-      #b1deff 48%,
-      #8295a8 59%,
-      #355981 66%,
-      #c1e5ed 76%,
-      #9ac7ff 83%,
-      #fff 98%
-    );
+    background: #bed7ff;
     box-shadow:
       inset 0 0 4px #fff9,
       0 0 25px #8ac5ff19;
@@ -758,19 +732,7 @@
     position: absolute;
     inset: 0 20px 30px -25px;
     border-radius: 28px;
-    background: conic-gradient(
-      from 40deg at 65% 45%,
-      #22374f,
-      #82b6e0,
-      #477eab,
-      #a5d6ed,
-      #568dbb,
-      #aed9ed,
-      #b7ccd8,
-      #7fafe3,
-      #3b6490,
-      #22374f
-    );
+    background: #385475;
     transform: rotate(-9deg);
     opacity: 0.8;
     box-shadow: inset 0 0 60px #244d7e;
@@ -780,14 +742,14 @@
     content: '';
     position: absolute;
     inset: -100%;
-    background: conic-gradient(from 70deg, #fff0, #eee6, #8dceff21, #fff0, #eafaff56, #fff0);
+    background: none;
     animation: iridescent 18s linear infinite;
   }
   .study-window {
     position: relative;
     border-radius: 16px;
     padding: 24px 24px 0;
-    background: linear-gradient(145deg, #0e1a2bdb, #102039cd 50%, #1d4265d9);
+    background: #102039;
     color: #eef5fc;
     overflow: hidden;
     transform: rotate(3deg);
@@ -977,7 +939,7 @@
     min-height: 690px;
     display: flex;
     align-items: center;
-    background: radial-gradient(ellipse at 90% 70%, #336da215, transparent 60%);
+    background: none;
     border-bottom: 1px solid var(--line);
   }
   .community-copy {
@@ -1016,7 +978,6 @@
     height: 850px;
     transform: rotate(-30deg);
     opacity: 0.32;
-    mask-image: linear-gradient(90deg, transparent, black 40%);
   }
   .community-orbit:after {
     content: '';

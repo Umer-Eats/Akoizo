@@ -1,4 +1,7 @@
 'use client';
+import { Friend, StudyScene } from './science-friends';
+import { EventTile } from './event-tile';
+import { EventTable } from './bloom';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import {
@@ -57,13 +60,12 @@ function useReveal() {
 
 function Section({
   id,
-  path,
   title,
   lead,
   children,
 }: {
   id: string;
-  path: string;
+
   title: ReactNode;
   lead?: ReactNode;
   children: ReactNode;
@@ -72,9 +74,12 @@ function Section({
     <section id={id} className="vx-section" aria-labelledby={`${id}-title`}>
       <div className="lx-wrap">
         <header className="vx-section-head" data-reveal>
-          <p className="vx-path">
-            <FileText size={12} aria-hidden="true" /> akoizo / <b>{path}</b>
-          </p>
+          {id === 'workspace' ? (
+            <Friend kind="atom" />
+          ) : id === 'events' ? (
+            <Friend kind="sprout" />
+          ) : null}
+
           <h2 id={`${id}-title`}>{title}</h2>
           {lead && <p className="vx-lead">{lead}</p>}
         </header>
@@ -137,7 +142,7 @@ function Explorer() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <span className="vx-count">{total} notes</span>
+        <span className="vx-count">{total} events</span>
       </div>
       {groups.length ? (
         <div className="vx-tree" aria-live="polite">
@@ -172,10 +177,7 @@ function Explorer() {
                     {group.events.map((event, i) => (
                       <li key={event.id} style={delay(i)}>
                         <Link href={eventPagePath(division, event.id)}>
-                          <FileText size={13} aria-hidden="true" />
-                          {event.name}
-                          {event.type !== 'Study' && <small>{event.type}</small>}
-                          <ArrowUpRight size={13} aria-hidden="true" />
+                          <EventTile division={division} id={event.id} />
                         </Link>
                       </li>
                     ))}
@@ -207,13 +209,13 @@ const tools = [
     icon: BookOpen,
     file: 'lessons',
     title: 'Event lessons',
-    body: 'A course of units for every event. Each lesson goes Learn, Practice, Labs, Checkpoint: key ideas and diagrams, recall activities, interactive models, then questions.',
+    body: 'Study a worked example, explore a model and check your understanding with a few questions.',
   },
   {
     icon: FileText,
     file: 'past-tests',
-    title: 'Real past tests',
-    body: 'The original paper beside a timed answer sheet. Drafts save as you go, scored on the published key.',
+    title: 'Past tournament tests',
+    body: 'Answer questions beside the original paper. Your draft saves as you work.',
   },
   {
     icon: FlaskConical,
@@ -231,7 +233,7 @@ const tools = [
     icon: Trophy,
     file: 'ranked',
     title: 'Ranked tests',
-    body: 'Sit ranked tests and see how you and your school compare with students everywhere.',
+    body: 'Earn points for your school and see your place in the global rankings.',
   },
 ];
 
@@ -262,87 +264,75 @@ export function Home() {
   useReveal();
   return (
     <main id="main" className="lx-page vx-page">
-      <section className="vx-hero" aria-labelledby="hero-title">
-        <div className="lx-wrap vx-hero-inner" data-enter>
-          <p className="vx-eyebrow" style={delay(0)}>
-            Akoizo
-          </p>
-          <h1 id="hero-title" style={delay(1)}>
-            Study like
-            <br />
-            everything <em>connects.</em>
+      <section className="bloom-home" aria-labelledby="hero-title">
+        <div className="bloom-intro">
+          <h1 id="hero-title">
+            What will you <span>compete in?</span>
           </h1>
-          <p className="vx-lead" style={delay(2)}>
-            Lessons, notes, past papers and labs in one quiet workspace. Read it, write it in your
-            words, and watch your knowledge link up.
-          </p>
-          <div className="vx-actions" style={delay(3)}>
-            <Link className="vx-btn" href="/login/student">
-              Open your study space <ArrowRight size={16} aria-hidden="true" />
+          <p>Explore Science Olympiad events, try a lab or practice with past tournament papers.</p>
+          <div className="bloom-actions">
+            <Link className="bloom-go" href="/login/student">
+              Open your study space <ArrowRight size={17} />
             </Link>
-            <button type="button" className="vx-btn vx-btn-ghost" onClick={openCommandPalette}>
-              <Search size={15} aria-hidden="true" /> Search events <kbd>Ctrl K</kbd>
+            <button type="button" onClick={openCommandPalette}>
+              <Search size={16} /> Search events
             </button>
           </div>
+          <Friend />
         </div>
-        <div className="lx-wrap vx-hero-foot" aria-hidden="true">
-          <span>Free for every student. Always.</span>
-        </div>
+        <EventTable />
       </section>
-
-      <Statement text="Not a pile of PDFs. A [[vault]] of ideas that link, grow and stay yours — one event at a time." />
+      <Statement text="Two stars are born in the same cloud. Why does one become a [[white]] [[dwarf]] while the other explodes?" />
 
       <Section
         id="workspace"
-        path="workspace"
         title={
           <>
-            Read. Write. <em>Connect.</em> Recall.
+            Study the life of a <em>star.</em>
           </>
         }
-        lead="Four moves, one window. Scroll through a study session the way it happens in Akoizo."
+        lead="Follow an Astronomy lesson from your first note to a question about how a star’s mass shapes its future."
       >
         <VaultWorkspace />
       </Section>
 
       <Section
         id="events"
-        path="events"
-        title="Every event, a folder of its own."
-        lead="Explore the 2027 events grouped by tournament timeslot, then open a free guide."
+        title="Which events share a timeslot?"
+        lead="Choose your division and open a group to see which events may overlap at your tournament."
       >
         <Explorer />
       </Section>
 
       <Section
         id="toolkit"
-        path="toolkit"
-        title="Everything for the season."
-        lead="Learn the material, test yourself on real papers, then practise the hands-on parts."
+        title="What do you need to practice?"
+        lead="Try a timed paper for speed, a virtual lab for technique or a lesson for a topic you missed."
       >
         <div className="vx-cards">
           {tools.map((tool, i) => (
             <article className="vx-card" key={tool.file} data-reveal style={delay(i)}>
-              <p className="vx-card-path">
-                <tool.icon size={14} aria-hidden="true" /> {tool.file}.md
-              </p>
+              <span className="tool-icon">
+                <tool.icon size={20} aria-hidden="true" />
+              </span>
               <h3>{tool.title}</h3>
               <p>{tool.body}</p>
             </article>
           ))}
           <Link className="vx-card vx-card-cta" href="/login/student" data-reveal style={delay(5)}>
-            <Plus size={18} aria-hidden="true" />
-            <h3>Start your own vault</h3>
-            <p>Free, with your school’s joining password.</p>
+            <span className="tool-icon">
+              <Plus size={20} aria-hidden="true" />
+            </span>
+            <h3>Join your school team</h3>
+            <p>Ask your coach for the school password to see your assignments.</p>
           </Link>
         </div>
       </Section>
 
       <Section
         id="inside"
-        path="recordings"
-        title="See it before you sign in."
-        lead="Real screen recordings of Akoizo from a demo student account. Each event keeps its tournament timeslot colour."
+        title="Take a look inside a student account"
+        lead="Watch a student choose an event, open a lesson and work through a past test."
       >
         <div data-reveal>
           <HomeShowcase />
@@ -351,9 +341,8 @@ export function Home() {
 
       <Section
         id="method"
-        path="getting-started"
-        title="From sign-up to tournament day."
-        lead="Akoizo is organised around your school team, so coaches can assign work while students study at their own pace."
+        title="Your first Science Olympiad practice"
+        lead="Bring your school password and the names of the events you want to try."
       >
         <ol className="vx-steps">
           {[
@@ -400,11 +389,10 @@ export function Home() {
 
       <Section
         id="questions"
-        path="faq"
-        title="Questions, answered."
+        title="Joining Akoizo with your school"
         lead={
           <>
-            Something else on your mind?{' '}
+            Have a question about your team?{' '}
             <Link className="lx-link" href="/contact">
               Write to us <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
@@ -426,17 +414,15 @@ export function Home() {
 
       <section className="vx-close" aria-labelledby="free-title">
         <div className="lx-wrap" data-reveal>
-          <p className="vx-path">
-            <FileText size={12} aria-hidden="true" /> akoizo / <b>promise</b>
-          </p>
+          <StudyScene space />
           <h2 id="free-title">
-            No paywalls. No ads.
+            Every event is free
             <br />
-            <em>Always free.</em>
+            <em>for every school.</em>
           </h2>
           <p className="vx-lead">
-            Built and run by one high school student who thinks good study tools should open doors,
-            wherever your school is and whatever it can spend.
+            A high school student built Akoizo so teams can share lessons, labs and past tests
+            without paying for a subscription or seeing ads.
           </p>
           <div className="vx-actions">
             <Link className="vx-btn" href="/login/student">

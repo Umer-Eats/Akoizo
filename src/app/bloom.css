@@ -1,0 +1,532 @@
+:root[data-theme='light'] {
+  --lx-bg: #fff;
+  --lx-paper: #fff;
+  --lx-ink: #141720;
+  --lx-muted: #505969;
+  --lx-glass: #fffffffa;
+  --bg: #fff;
+  --surface: #fff;
+  --surface-2: #f6f7f9;
+  --text: #141720;
+  --line: #e3e6ed;
+  --muted: #545f71;
+  --accent: #3254e8;
+  --blue: #3254e8;
+}
+:root .bloom-home {
+  width: min(1360px, 93%);
+  margin: clamp(32px, 3.6vw, 70px) auto;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 4%;
+  align-items: center;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.bloom-intro .eyebrow {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+:root .bloom-intro h1 {
+  font: 800 clamp(44px, 5vw, 76px)/1.05 var(--font-body);
+  letter-spacing: -0.06em;
+  margin: 24px 0;
+}
+.bloom-intro h1 span {
+  display: block;
+  color: var(--accent);
+}
+.bloom-intro h1 + p {
+  color: var(--muted);
+  font-size: clamp(16px, 1.4vw, 21px);
+  line-height: 1.6;
+  max-width: 34ch;
+}
+.bloom-actions,
+.bloom-bar,
+.bloom-detail,
+.bloom-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bloom-actions {
+  margin: 24px 0;
+  justify-content: flex-start;
+}
+:root .bloom-go,
+.bloom-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  padding: 13px 18px;
+  font: 700 14px var(--font-body);
+  background: #3154eb;
+  color: white;
+  text-decoration: none;
+}
+.bloom-actions button {
+  background: none;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+:root .bloom-go:hover {
+  background: #233ebe;
+}
+.bloom-friend {
+  display: block;
+  width: 140px;
+  pointer-events: none;
+  flex: none;
+}
+.bloom-intro .bloom-friend {
+  width: min(76%, 270px);
+  margin: 16px auto 0;
+}
+.bloom-table {
+  min-width: 0;
+  padding: clamp(18px, 2vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+}
+:root .bloom-bar h2 {
+  font: 800 clamp(20px, 2vw, 28px)/1.2 var(--font-body);
+  letter-spacing: -0.04em;
+}
+.bloom-switch {
+  gap: 3px;
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 4px;
+}
+.bloom-switch button {
+  color: var(--muted);
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 13px;
+  font-weight: 700;
+}
+.bloom-switch [aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #15214415;
+}
+.bloom-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+  margin: 24px 0;
+}
+.bloom-grid[data-division='C'] > :nth-child(4) {
+  grid-column: 6;
+}
+.bloom-grid[data-division='C'] > :nth-child(18) {
+  grid-column: 3;
+}
+:is(.bloom-tile, .event-card)[data-slot='pink'] {
+  --pastel: #facbdd;
+}
+:is(.bloom-tile, .event-card)[data-slot='yellow'] {
+  --pastel: #ffeaac;
+}
+:is(.bloom-tile, .event-card)[data-slot='purple'] {
+  --pastel: #e3d3fc;
+}
+:is(.bloom-tile, .event-card)[data-slot='green'] {
+  --pastel: #bfead9;
+}
+:is(.bloom-tile, .event-card)[data-slot='orange'] {
+  --pastel: #ffdbbf;
+}
+:is(.bloom-tile, .event-card)[data-slot='blue'] {
+  --pastel: #c6dcff;
+}
+:root .bloom-tile {
+  display: grid;
+  align-content: space-between;
+  min-width: 0;
+  text-align: center;
+  padding: 6px 5px 9px;
+  color: #191e32;
+  background: var(--pastel, #e6e8ee);
+  border-radius: clamp(12px, 1.4vw, 21px);
+  text-decoration: none;
+  min-height: clamp(86px, 7vw, 106px);
+  gap: 3px;
+}
+.bloom-tile small {
+  text-align: left;
+  font-size: 11px;
+  padding-left: 4px;
+  font-weight: 700;
+}
+.bloom-tile strong {
+  font: 800 clamp(23px, 2.2vw, 34px)/1 var(--font-body);
+  letter-spacing: -0.05em;
+}
+.bloom-tile span {
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+a:is(:hover, :focus-visible) > .bloom-tile {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.bloom-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.bloom-detail p {
+  color: var(--muted);
+  font-size: 14px;
+}
+:root
+  :is(
+    .lx-btn,
+    .button,
+    .tabs,
+    .tabs button,
+    .vx-btn,
+    .search-field,
+    .event-feature-link,
+    .unit-button,
+    .lesson-button
+  ) {
+  border-radius: 14px;
+}
+:root
+  :is(
+    .stat-card,
+    .event-card,
+    .assignment-row,
+    .practice-alignment,
+    .practice-paper,
+    .practice-answer,
+    .global-ranking-card,
+    .lesson-title-block,
+    .event-sidebar,
+    .table-wrap,
+    .vx-card,
+    .empty-state,
+    .att-panel
+  ) {
+  border-radius: 22px;
+  box-shadow: none;
+}
+:root[data-theme='light'] :is(.lx-btn-primary, .button-primary) {
+  background: #3154eb;
+  color: white;
+  border-color: transparent;
+}
+:root
+  :is(.page-heading, .dashboard-heading, .event-feature-title, .practice-heading, .lx-hero-grid)
+  h1 {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  font-size: clamp(30px, 3.4vw, 52px);
+  line-height: 1.12;
+}
+#event-catalog {
+  scroll-margin-top: 110px;
+}
+:is(
+    .vx-section-head,
+    .lf-header,
+    .practice-heading,
+    .event-feature-heading,
+    .page-heading,
+    .lx-hero-grid > div
+  )
+  > .bloom-friend {
+  float: right;
+  width: min(20%, 160px);
+  margin-left: 15px;
+}
+:root .page-heading:has(.bloom-friend) {
+  padding-right: 0;
+}
+@media (max-width: 1050px) {
+  :root .bloom-home {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .bloom-intro {
+    position: relative;
+    padding-right: 30%;
+  }
+  .bloom-intro .bloom-friend {
+    position: absolute;
+    right: 0;
+    top: 10%;
+    width: 30%;
+  }
+  .bloom-intro h1 span {
+    display: inline;
+  }
+}
+@media (max-width: 760px) {
+  :root .bloom-grid .bloom-link {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .bloom-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 18px 0;
+  }
+  .bloom-intro {
+    padding: 0;
+  }
+  .bloom-intro .bloom-friend {
+    top: 22px;
+    width: 31%;
+    margin: 0;
+  }
+  :root .bloom-intro h1 {
+    max-width: 8ch;
+    font-size: 40px;
+  }
+  .bloom-table {
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .bloom-switch {
+    width: 100%;
+    gap: 0;
+  }
+  .bloom-switch button {
+    flex: 1;
+    padding: 10px 2px;
+    font-size: 13px;
+  }
+  .bloom-actions {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 395px) {
+  .bloom-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+:is(.att-heading, .dashboard-heading) > .bloom-friend {
+  width: 105px;
+  order: 1;
+}
+@media (max-width: 760px) {
+  :is(.att-heading, .dashboard-heading) > .bloom-friend {
+    display: none;
+  }
+}
+:root
+  :is(
+    .practice-answer-sheet,
+    .practice-question,
+    .mission-value,
+    .lf-big-idea,
+    .lesson-sim,
+    .nb-welcome,
+    .lx-division
+  ) {
+  border-radius: 20px;
+}
+.nb-welcome .bloom-friend {
+  margin-bottom: 18px;
+}
+:root[data-theme='dark'] .bloom-home {
+  --accent: #9dafff;
+}
+:root .bloom-tile span {
+  hyphens: none;
+}
+
+:root .lx-brand {
+  font-family: 'Space Grotesk Variable', sans-serif;
+}
+:root
+  :is(.bloom-home, .drift, .event-content, .practice-heading, .page-heading, .vx-section)
+  .eyebrow {
+  font-family: var(--font-body);
+  font-weight: 750;
+}
+:root .bloom-intro h1 {
+  letter-spacing: -0.045em;
+}
+:root .bloom-intro h1 + p {
+  font-weight: 500;
+}
+:root .bloom-tile span {
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  :root .bloom-intro h1 {
+    max-width: 70%;
+    font-size: clamp(30px, 8.8vw, 40px);
+    text-wrap: balance;
+  }
+}
+
+.bloom-valley {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+:root .lx-footer {
+  overflow: hidden;
+  background: var(--surface);
+}
+.study-scene {
+  display: block;
+  width: min(100%, 440px);
+  margin: 0 auto 28px;
+}
+:root .settings-heading > .bloom-friend {
+  float: right;
+  max-width: 24%;
+}
+:root .auth-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: none;
+}
+:root .auth-card::after,
+:root .auth-card::before {
+  content: none;
+}
+@media (max-width: 760px) {
+  .study-scene {
+    width: min(75%, 240px);
+    margin-bottom: 14px;
+  }
+}
+
+:root .bloom-link {
+  display: block;
+  min-width: 0;
+  text-decoration: none;
+}
+:root .bloom-tile {
+  width: 100px;
+  margin-bottom: 12px;
+  font-family: var(--font-body);
+  flex: none;
+  letter-spacing: normal;
+  line-height: 1.15;
+}
+:root .bloom-link > .bloom-tile {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+:root .bloom-tile small {
+  font: 700 11px var(--font-body);
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0 0 0 4px;
+  margin: 0;
+}
+:root .bloom-tile strong {
+  color: inherit;
+  line-height: 1;
+}
+:root .bloom-tile span {
+  color: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+:root .bloom-directory,
+:root .vx-folder ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(94px, 100%), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  border: none;
+}
+:root .bloom-directory li,
+:root .vx-folder li a {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+:root .bloom-directory li {
+  display: block;
+}
+:root .bloom-directory li > a > small {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+}
+:root :is(.drift-picks, .vx-folder) a > .bloom-tile {
+  width: 100%;
+  margin: 0;
+}
+:root .assignment-row:has(> .bloom-tile) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+:root .bloom-directory .bloom-link {
+  height: auto;
+}
+:root .bloom-directory .bloom-tile {
+  height: auto;
+}
+:root ul {
+  list-style: none;
+}
+:root .eyebrow::before,
+:root .lx-event::before,
+:root .vx-folder-head i {
+  display: none;
+}
+@media (max-width: 650px) {
+  :root .assignment-row:has(> .bloom-tile) {
+    grid-template-columns: 1fr;
+  }
+}
+:root .bloom-tile {
+  box-sizing: border-box;
+}
+:root .bloom-tile > span {
+  font-family: var(--font-body);
+}
+
+:root .event-study-guide .mission-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+:root .event-study-guide .mission-value {
+  display: block;
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+:root .event-study-guide .mission-value h2 {
+  margin-bottom: 12px;
+  font: 750 22px var(--font-body);
+}
+:root .event-study-guide .page-heading > .bloom-friend {
+  width: min(30%, 330px);
+  margin-top: 4%;
+}
+:root .bloom-tile[title='Thermodynamics'] > span {
+  font-size: clamp(9px, 0.71vw, 11px);
+}
+:root .auth-card h2,
+:root .auth-art h1 {
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}

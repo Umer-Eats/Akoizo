@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from './event-tile';
+import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth, authMessage } from './auth-context';
@@ -20,13 +22,11 @@ export function CourseLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
     <main id="main" className="page-container">
-      <section className="page-heading">
-        <p className="eyebrow">AKOIZO / SHARED REFERENCES</p>
-        <h1>The course library.</h1>
-        <p>
-          Find saved Division B and C practice setups. Open, export, or use a course in your event.
-        </p>
-      </section>
+      <PageHeading
+        title="Practice courses"
+        description="Open a saved course, export it or use it in your event."
+        art="planet"
+      />
       <ReferenceLibraryTabs current="courses" />
       {loading ? (
         <p role="status">Loading your account…</p>
@@ -135,6 +135,7 @@ function Courses() {
           <div className="sheet-card-grid">
             {library.courses.map((c) => (
               <article className="sheet-card" key={c.id}>
+                <EventTile division={c.division} id={c.eventId} decorative />
                 <p className="sheet-event-name">
                   {events.find((e) => e.id === c.eventId && e.division === c.division)?.name} ·
                   Division {c.division}

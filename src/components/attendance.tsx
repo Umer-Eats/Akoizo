@@ -1,4 +1,5 @@
 'use client';
+import { Friend } from './science-friends';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -486,18 +487,14 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
   const content = (
     <>
       <div className="att-heading">
+        <Friend kind="sun" />
         <div>
-          <span className="att-eyebrow">
-            {teacher ? 'INSTRUCTOR WORKSPACE' : 'YOUR EVENT RECORD'} /{' '}
-            {profile?.schoolCommunityName || profile?.schoolName}
-          </span>
-          <h1>
-            Show up. <span>Move forward.</span>
-          </h1>
+          <h1>Team attendance</h1>
+          <p>{profile?.schoolCommunityName || profile?.schoolName}</p>
           <p>
             {teacher
-              ? 'Every event, every student. Keep your community on track.'
-              : 'Your events and attendance, all in one place.'}
+              ? 'Schedule practices and review student check ins.'
+              : 'Choose a practice to check in or review past attendance.'}
           </p>
         </div>
         <div className="att-heading-actions">

@@ -80,14 +80,7 @@
 /* Shared polish for lesson lab diagrams: soft stage, readable labels, smooth updates. */
 .lab-figure .lab-diagram {
   border-radius: 12px;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1.4px)
-      0 0 / 24px 24px,
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--diagram-primary) 8%, var(--bg)),
-      var(--bg) 70%
-    );
+  background: var(--surface);
 }
 .lab-diagram text {
   paint-order: stroke;

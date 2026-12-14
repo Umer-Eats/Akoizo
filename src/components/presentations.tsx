@@ -192,13 +192,12 @@ function PresentationsViews({ course, division }: ViewProps) {
   return (
     <section className="presentations" aria-label={`${course.eventName} presentations`}>
       <div className="presentations-intro">
-        <p className="eyebrow">DIVISION {course.division} · PRESENTATIONS</p>
-        <h2>Learn {course.eventName} as a presentation.</h2>
-        <p>
-          Every presentation teaches the same material as its lesson, slide by slide, with diagrams,
-          matching, sorting, calculations and quick checks. Learn by yourself, host a live
-          presentation for classmates, or join one that is running.
-        </p>
+        <div>
+          <h2>{course.eventName} presentations</h2>
+          <p>
+            Study a lesson on your own, host a live session or join your classmates with a code.
+          </p>
+        </div>
         <div className="course-facts">
           <span>{presented.length} presentations</span>
           <span>

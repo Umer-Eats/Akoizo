@@ -1,4 +1,5 @@
 'use client';
+import { Friend } from './science-friends';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { StudentDirectory } from './student-directory';
@@ -69,10 +70,10 @@ function CommunityView() {
   return (
     <main id="main" className="page-container community-page">
       <div className="dashboard-heading">
+        <Friend kind="peach" />
         <div>
-          <p className="eyebrow">YOUR COMMUNITY</p>
           <h1>{data?.name ?? 'Community'}</h1>
-          <p>See how your community is growing, together.</p>
+          <p>Find teammates and see who competes in each event.</p>
           {profile?.role === 'student' && (
             <Link className="text-link" href={`/students/${encodeURIComponent(profile.id)}`}>
               My ranked profile
@@ -89,13 +90,13 @@ function CommunityView() {
       </div>
       <div className="community-status">
         <span>
-          <LockKeyhole size={14} /> Read-only · Teams and data are managed by instructors.
+          <LockKeyhole size={14} /> Instructors manage team rosters.
         </span>
         <span role="status">
           {error
-            ? 'Unable to refresh · Retry with Refresh'
+            ? 'Unable to refresh. Try again.'
             : data
-              ? `Updates every 30 seconds · Updated ${new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+              ? `Updates every 30 seconds. Last update ${new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
               : 'Loading community…'}
         </span>
       </div>

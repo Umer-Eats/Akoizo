@@ -1,3 +1,5 @@
+import { EventTile } from '@/components/event-tile';
+import { Friend } from '@/components/science-friends';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { eventFocus, eventsForDivision, toolCatalog } from '@/lib/events';
@@ -80,7 +82,8 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
         '@id': `${url}#guide`,
         name: `${event.name} Science Olympiad study guide, Division ${division}`,
         url,
-        description: course?.intro ?? focus.description,
+        description:
+          course?.intro?.replaceAll('battery-powered', 'battery powered') ?? focus.description,
         educationalLevel: `Science Olympiad Division ${division} (${divisionLevel[division]})`,
         learningResourceType: 'Study guide',
         isAccessibleForFree: true,
@@ -108,19 +111,17 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
         <Link href="/study-tools">Study tools</Link> / Division {division} / {event.name}
       </nav>
       <section className="page-heading">
-        <p className="eyebrow">
-          SCIENCE OLYMPIAD / DIVISION {division} / {event.category.toUpperCase()}
-        </p>
-        <h1>
-          {event.name} Science Olympiad study guide (Division {division})
-        </h1>
+        <Friend
+          kind={event.id === 'astronomy' ? 'planet' : event.type === 'Build' ? 'atom' : 'sprout'}
+        />
+        <EventTile division={division} id={event.id} decorative />
+        <h1>{event.name} study guide</h1>
         <p>
           {course?.intro ??
             `${event.name} is a Division ${division} (${divisionLevel[division]}) ${event.type.toLowerCase()} event in the ${event.category.toLowerCase()} category. ${focus.description}`}
         </p>
         <p>
-          Akoizo’s {event.name} resources are free for SciOly students and school teams. Sign in
-          with your school to open the lessons and practice in the study dashboard.
+          Sign in with your school to open the free lessons and practice materials for {event.name}.
         </p>
         <Link href="/login/student" className="button button-primary">
           Study {event.name} free
@@ -129,7 +130,6 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
 
       <section className="mission-values" aria-label={`${event.name} event overview`}>
         <div className="mission-value">
-          <span className="eyebrow">EVENT TYPE</span>
           <h2>{focus.title}</h2>
           <p>
             {event.name} is a {event.type.toLowerCase()} event
@@ -137,7 +137,6 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
           </p>
         </div>
         <div className="mission-value">
-          <span className="eyebrow">LESSONS</span>
           <h2>{course ? `${course.lessons.length} lessons` : 'Event study plan'}</h2>
           <p>
             {course
@@ -146,7 +145,6 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
           </p>
         </div>
         <div className="mission-value">
-          <span className="eyebrow">PRACTICE</span>
           <h2>
             {practice.length
               ? `${practice.length} practice test${practice.length === 1 ? '' : 's'}`

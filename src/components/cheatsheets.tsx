@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from './event-tile';
+import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { ReferenceLibraryTabs } from './reference-library-tabs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -55,11 +57,11 @@ export function CheatSheetLibraryPage() {
     profile?.role === 'student' && (profile.division === 'B' || profile.division === 'C');
   return (
     <main id="main" className="page-container">
-      <section className="page-heading">
-        <p className="eyebrow">AKOIZO / SHARED REFERENCES</p>
-        <h1>The cheat sheet library.</h1>
-        <p>Find two-sided event references, shared across your division’s school communities.</p>
-      </section>
+      <PageHeading
+        title="Cheat sheets"
+        description="Find event references shared by schools in your division."
+        art="atom"
+      />
       <ReferenceLibraryTabs current="cheatsheets" />
       {loading ? (
         <p role="status">Loading your account…</p>
@@ -674,8 +676,8 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
           <div className="sheet-card-grid">
             {library.sheets.map((s) => (
               <article className="sheet-card cheatsheet-card" key={s.id}>
+                <EventTile division={division} id={s.eventId} decorative />
                 <div className="sheet-card-top">
-                  <FileText size={24} />
                   <span>2 SIDES</span>
                 </div>
                 <p className="sheet-event-name">

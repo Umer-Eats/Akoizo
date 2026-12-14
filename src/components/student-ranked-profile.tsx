@@ -95,15 +95,16 @@ function ProfileView({ studentId }: { studentId: string }) {
       </div>
       <header className="ranked-profile-hero">
         <div>
-          <p className="eyebrow">AKOIZO / RANKED PROFILE</p>
           <h1>{data.name}</h1>
           <p>
-            {data.community} <span>· Division {data.division}</span>
+            {data.community} <span>, Division {data.division}</span>
           </p>
-          <span className="tag">{data.tests} RELEASED RANKED TESTS</span>
+          <p>
+            {data.tests} ranked {data.tests === 1 ? 'test' : 'tests'} released
+          </p>
         </div>
         <div className="ranked-profile-emblem">
-          <RankBadge rank={data.rank} size={150} />
+          <RankBadge rank={data.rank} size={90} />
           <div>
             <h2>{rankLabel(data.rank)}</h2>
             <p>

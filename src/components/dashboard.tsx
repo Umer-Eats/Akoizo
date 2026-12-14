@@ -1,4 +1,6 @@
 'use client';
+import { EventTile } from '@/components/event-tile';
+import { Friend } from './science-friends';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStudyLayer } from './notes-store';
@@ -17,7 +19,7 @@ import {
   ScrollText,
   Presentation,
   Search,
-  ChevronLeft,
+  ChevronLeft, ChevronRight,
   Clock3,
   Users,
   RefreshCw,
@@ -226,7 +228,7 @@ function RulesPanel({ division, event }: { division: Division; event: ScienceEve
     </div>
   );
 }
-function EventCatalog({ division, teacher = false }: { division: Division; teacher?: boolean }) {
+function EventCatalog({ division, teacher = false, lessonsOnly=false }: { division: Division; teacher?: boolean; lessonsOnly?:boolean }) {
   const { request } = useAuth();
   const [selected, setSelected] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -278,6 +280,21 @@ function EventCatalog({ division, teacher = false }: { division: Division; teach
   const [type, setType] = useState('All');
   const [slotFilter, setSlotFilter] = useState('All');
   const events = eventsForDivision(division);
+  const [subject,setSubject]=useState('');
+  if(lessonsOnly){
+    if(error)return <button className="button" onClick={()=>setRetry(n=>n+1)}>Reload lessons</button>
+    if(!ready)return <p role="status">Loading lessons…</p>
+    const choices=events.filter(e=>lessonsForEvent(e.id,division)).sort((a,b)=>Number(selected.includes(b.id))-Number(selected.includes(a.id)))
+    const active=choices.find(e=>e.id===subject)??choices[0]
+    const course=active && lessonsForEvent(active.id,division)
+    if(!course)return <p>No lessons available for this division.</p>
+    return <section className="orbit-lessons"><div className="orbit-picker"><EventTile division={division} id={active.id}/><label>Choose an event<select value={active.id} onChange={e=>setSubject(e.target.value)}>{choices.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label><input type="search" aria-label="Search lessons" placeholder="Search lessons" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+    <div className="orbit-cards">{course.units.flatMap((unit,index)=>unit.lessonIds.map((id,i)=>{
+      const item=course.lessons.find(l=>l.id===id)
+      if(!item||!item.title.toLowerCase().includes(query.trim().toLowerCase()))return null
+      return <Link key={id} href={'/dashboard/student/events/'+active.id+'/lessons?lesson='+encodeURIComponent(id)}><small>Lesson {index+1}.{i+1}</small><strong>{item.title}</strong><span>{item.durationMin} min <ChevronRight size={16}/></span></Link>
+    }))}</div><p className="orbit-none">No matching lessons. Try another topic.</p></section>
+  }
   const matches = events
     .filter(
       (event) =>
@@ -288,11 +305,20 @@ function EventCatalog({ division, teacher = false }: { division: Division; teach
     .sort((a, b) => Number(selected.includes(b.id)) - Number(selected.includes(a.id)));
   return (
     <>
+      {!teacher && selected.length > 0 && (
+        <section className="drift-picks">
+          <h2>My events</h2>
+          {events
+            .filter((event) => selected.includes(event.id))
+            .map((event) => (
+              <Link key={event.id} href={`/dashboard/student/events/${event.id}/lessons`}>
+                <EventTile division={division} id={event.id} />
+              </Link>
+            ))}
+        </section>
+      )}
       <div className="dashboard-section-title">
-        <h2>Find your event.</h2>
-        <span className="tag">
-          {division === 'A' ? 'FLORIDA · 15 EVENTS + 2 SPECIAL' : '2027 SEASON · 23 EVENTS'}
-        </span>
+        <h2 id="event-catalog">Event catalog</h2>
       </div>
       <div className="event-toolbar">
         <label className="search-field">
@@ -342,7 +368,7 @@ function EventCatalog({ division, teacher = false }: { division: Division; teach
             ? 'Saving your events…'
             : !ready
               ? 'Selections unavailable until loaded.'
-              : `${selected.length} competition events selected · Your events appear first.`}
+              : `${selected.length} competition events selected. Your events appear first.`}
       </p>
       {error && (
         <p className="form-error" role="alert">
@@ -369,17 +395,18 @@ function EventCatalog({ division, teacher = false }: { division: Division; teach
                 className="event-card-link"
                 href={`/dashboard/student/events/${event.id}/lessons`}
               >
-                <span className="eyebrow">{event.category.toUpperCase()}</span>
-                <h3>{event.name}</h3>
-                <span className={division === 'B' && slot ? 'slot-chip' : 'sr-only'}>
-                  {slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}
-                </span>
-                <div className="event-card-footer">
-                  <span>
-                    DIVISION {division} · {event.type.toUpperCase()}
-                    {event.special ? ' · SPECIAL' : ''}
+                <EventTile division={division} id={event.id} decorative />
+                <div className="catalog-copy">
+                  <h3>{event.name}</h3>
+                  <span className={division === 'B' && slot ? 'slot-chip' : 'sr-only'}>
+                    {slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}
                   </span>
-                  <span aria-hidden="true">↗</span>
+                  <div className="event-card-footer">
+                    <span>
+                      {event.type}
+                      {event.special ? ' (Special)' : ''}
+                    </span>
+                  </div>
                 </div>
               </Link>
               {!teacher && (
@@ -485,7 +512,7 @@ function AssignmentList({
     <div className="assignment-list">
       {assignments.map((assignment) => (
         <article className="assignment-row" key={assignment.id}>
-          <Clock3 size={20} />
+          <EventTile division={assignment.division} id={assignment.eventId} decorative />
           <div>
             <h3>{assignment.eventName}</h3>
             <p>
@@ -595,6 +622,24 @@ function ProgressTable({ progress }: { progress: EventProgress[] }) {
     </div>
   );
 }
+function workTitle(item: Assignment) {
+  return (
+    item.study?.title ||
+    item.testTitle ||
+    (item.ranked ? 'Ranked test' : item.study?.kind || 'Practice test')
+  );
+}
+function dueDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+}
 export function StudentDashboard() {
   const { profile, request, refreshProfile } = useAuth();
   const { data, error, loading, refresh } = useDashboard();
@@ -618,13 +663,16 @@ export function StudentDashboard() {
   }
   if (!data) return <LoadState error={error} retry={refresh} />;
   const division = profile!.division!;
+  const pendingWork = data.assignments
+    .filter((item) => !item.completedAt && item.division === division)
+    .sort((x, y) => x.due.localeCompare(y.due));
+  const next = pendingWork[0];
   return (
-    <main id="main" className="page-container live-dashboard">
+    <main id="main" className="page-container live-dashboard drift">
       <div className="dashboard-heading">
         <div>
-          <p className="eyebrow">STUDENT / {profile!.schoolCommunityName || profile!.schoolName}</p>
-          <h1>Your space to grow, {profile!.displayName}.</h1>
-          <p>A new question. A little practice. One step further.</p>
+          <p className="eyebrow">{profile!.schoolCommunityName || profile!.schoolName}</p>
+          <h1>Welcome back, {profile!.displayName}</h1>
         </div>
         <div className="dashboard-actions">
           <label className="division-control">
@@ -650,10 +698,10 @@ export function StudentDashboard() {
           {error || saveError}
         </p>
       )}
-      <StatsGrid stats={data.stats} />
+      {tab === 'progress' && <StatsGrid stats={data.stats} />}
       <div className="tabs dashboard-tabs" aria-label="Student dashboard view">
         {[
-          ['study', 'Study space'],
+          ['study', 'Study space'],['lessons','Lessons'],
           ['assignments', `Assignments (${data.assignments.filter((a) => !a.completedAt).length})`],
           ['progress', 'My progress'],
         ].map(([id, name]) => (
@@ -662,12 +710,55 @@ export function StudentDashboard() {
           </button>
         ))}
       </div>
-      {tab === 'study' && <EventCatalog key={`${profile!.id}:${division}`} division={division} />}
+      {tab === 'lessons' && <EventCatalog key={division} division={division} lessonsOnly />}
+      {tab === 'study' && (
+        <div className="drift-layout">
+
+          <aside className="drift-summary">
+            <section>
+              <h2>Assignments</h2>
+              {pendingWork.slice(0, 3).map((item) => (
+                <Link key={item.id} href={assignmentHref(item)}>
+                  <EventTile division={division} id={item.eventId} />
+                  <span className="work-copy">
+                    <strong>{workTitle(item)}</strong>
+                    <time dateTime={item.due}>Due {dueDate(item.due)}</time>
+                  </span>
+                </Link>
+              ))}
+              {!next && <p>No pending work in Division {division}.</p>}
+              <button className="text-link" onClick={() => setTab('assignments')}>
+                All assignments →
+              </button>
+            </section>
+            <section>
+              <h2>Progress</h2>
+              <StatsGrid stats={data.stats} />
+              <button className="text-link" onClick={() => setTab('progress')}>
+                View submitted work →
+              </button>
+            </section>
+          </aside>
+          <div className="drift-catalog">
+            <section className="drift-next">
+              {next && <EventTile division={division} id={next.eventId} />}
+              <div>
+                <h2>{next ? workTitle(next) : 'What are you studying today?'}</h2>
+                {next && <time dateTime={next.due}>Due {dueDate(next.due)}</time>}
+              </div>
+              <Link className="bloom-go" href={next ? assignmentHref(next) : '#event-catalog'}>
+                {next ? 'Open assignment' : 'Browse events'} →
+              </Link>
+              <Friend kind="planet" />
+            </section>
+            <EventCatalog key={profile!.id + division} division={division} />
+          </div>
+        </div>
+      )}
       {tab === 'assignments' && (
         <>
           <div className="dashboard-section-title">
-            <h2>Your next steps.</h2>
-            <span className="tag">FROM YOUR INSTRUCTOR</span>
+            <h2>Work from your coach</h2>
           </div>
           <AssignmentList assignments={data.assignments} division={division} />
           <p className="source-note">
@@ -679,8 +770,7 @@ export function StudentDashboard() {
       {tab === 'progress' && (
         <>
           <div className="dashboard-section-title">
-            <h2>Every step counts.</h2>
-            <span className="tag">DIVISION {division}</span>
+            <h2>Your results by event</h2>
           </div>
           <ProgressTable progress={data.progress[profile!.id] || []} />
           <StudentWork key={profile!.id} />
@@ -826,8 +916,8 @@ export function InstructorDashboard() {
           <p className="eyebrow">
             INSTRUCTOR / {profile!.schoolCommunityName || profile!.schoolName}
           </p>
-          <h1>Help your team take flight.</h1>
-          <p>Welcome, {profile!.displayName}. A closer look at every student’s next step.</p>
+          <h1>Team dashboard</h1>
+          <p>{profile!.displayName}, manage assignments, attendance and student progress.</p>
         </div>
         <div className="dashboard-actions">
           <span className="tag">{data.students.length} STUDENTS</span>
@@ -1081,27 +1171,24 @@ export function EventView({ eventId, toolId }: { eventId: string; toolId?: strin
               </p>
             </div>
           ) : (
-            <p className="event-sidebar-note">More study content coming soon.</p>
+            <Friend kind="sprout" />
           )}
         </aside>
         <div className="event-content" key={`${event.id}/${toolId ?? 'overview'}`}>
           <div className="event-feature-heading">
+            <Friend kind="atom" />
+            <EventTile division={division} id={event.id} decorative />
             <div className="event-feature-title">
-              <h1>{tool ? tool.name : 'Your study space.'}</h1>
+              <h1>{event.name}</h1>{tool && <strong>{tool.name}</strong>}
               {rulePages && (
                 <span className="rules-page-range">
                   {rulePages[0] === rulePages[1]
                     ? `PDF Page ${rulePages[0]}`
-                    : `PDF Pages ${rulePages[0]}–${rulePages[1]}`}
+                    : `PDF Pages ${rulePages[0]} to ${rulePages[1]}`}
                 </span>
               )}
             </div>
             <p>{tool ? tool.description : eventFocus[event.type].description}</p>
-            <p className="event-feature-meta">
-              DIVISION {division} / {event.category.toUpperCase()} / {event.type.toUpperCase()}
-              {event.special ? ' / SPECIAL EVENT' : ''}
-              {slot ? ` / ${eventSlotLabel(slot).toUpperCase()}` : ''}
-            </p>
           </div>
           {toolId === 'practice-tests' ? (
             <PracticeLibrary eventId={event.id} />

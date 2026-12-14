@@ -80,11 +80,7 @@
   border: 1px solid var(--line-strong);
   border-top: 3px solid var(--lesson-pink);
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--lesson-pink) 7%, var(--surface)),
-    var(--surface)
-  );
+  background: var(--surface);
 }
 .lesson-slot-dot {
   width: 8px;

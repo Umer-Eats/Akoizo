@@ -1,6 +1,7 @@
+import { EventTile, eventTables } from '@/components/event-tile';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { eventsForDivision } from '@/lib/events';
+import { ArrowRight } from 'lucide-react';
+
 import { eventPagePath, pageMetadata } from '@/lib/seo';
 import { slotForEvent } from '@/lib/event-slots';
 import { Notes, PageHero } from '@/components/landing-page';
@@ -34,8 +35,8 @@ export default function StudyToolsPage() {
     <main id="main" className="lx-page">
       <PageHero
         label="Akoizo study tools"
-        title="Free Science Olympiad study tools"
-        lead="Prepare for Science Olympiad (SciOly) with event lessons, practice tests, rules and study groups for your team. Pick your event below to see its free study guide, then sign in to study in your division."
+        title="Science Olympiad event guides"
+        lead="Choose your division to find event rules, lesson topics and practice materials. You can read every guide before signing in."
       >
         <Link href="/login/student" className="lx-btn">
           Start studying with Akoizo <ArrowRight size={18} aria-hidden="true" />
@@ -61,7 +62,7 @@ export default function StudyToolsPage() {
         id="in-action"
         num={2}
         label="See it in action"
-        title="Recorded in Akoizo"
+        title="See how a practice session works"
         lead="Short screen recordings of the dashboard, lessons, past tests and labs. Each event keeps its tournament timeslot colour."
       >
         <HomeShowcase />
@@ -85,13 +86,12 @@ export default function StudyToolsPage() {
                 Division {division} <small>{level}</small>
               </h3>
               <p>{note}</p>
-              <ul>
-                {eventsForDivision(division).map((event) => (
+              <ul className="bloom-directory">
+                {eventTables[division].map((event) => (
                   <li key={event.id} data-slot={slotForEvent(event.id, division)?.color}>
-                    <Link className="lx-event" href={eventPagePath(division, event.id)}>
-                      {event.name}
+                    <Link className="bloom-link" href={eventPagePath(division, event.id)}>
+                      <EventTile division={division} id={event.id} />
                       {event.special && <small>Special</small>}
-                      <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
                   </li>
                 ))}

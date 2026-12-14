@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search, Trophy } from 'lucide-react';
 import type { Division } from '@/lib/events';
-import { Orbit } from './art';
+import { PageHeading } from './page-heading';
 import { RankBadge } from './rank-badge';
 import { rankLabel, PLACEMENT_TESTS, type CompetitiveRating } from '@/lib/competitive-rating';
 import './student-profile.css';
@@ -57,46 +57,53 @@ export function Rankings() {
   );
   return (
     <main id="main" className="page-container">
-      <div className="page-heading with-art">
-        <p className="eyebrow">CURIOSITY BRINGS US TOGETHER</p>
-        <h1 className="chrome">Global Rankings</h1>
-        <p>Every school. One community of curious minds.</p>
-        <Orbit />
-      </div>
-      <div className="tabs" aria-label="Filter rankings by division">
-        {['All', 'A', 'B', 'C'].map((value) => (
-          <button key={value} aria-pressed={division === value} onClick={() => setDivision(value)}>
-            {value === 'All' ? 'All divisions' : `Division ${value}`}
-          </button>
-        ))}
-      </div>
-      <div className="toolbar">
-        <label className="search-field">
-          <span className="sr-only">Search members or schools</span>
-          <Search size={16} />
-          <input
-            placeholder="Search members or schools"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <label className="event-type-filter school-filter">
-          School
-          <select
-            aria-label="Filter rankings by school"
-            value={school}
-            onChange={(e) => setSchool(e.target.value)}
-          >
-            <option value="All">All schools</option>
-            {schools.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p>TOP 500 · ALL TIME</p>
-      </div>
+      <PageHeading
+        title="Global rankings"
+        description="Search for a teammate or compare ranked points across schools."
+        art="sun"
+      />
+      <section className="ranking-filters" aria-label="Find ranked students">
+        <div className="tabs" aria-label="Filter rankings by division">
+          {['All', 'A', 'B', 'C'].map((value) => (
+            <button
+              key={value}
+              aria-pressed={division === value}
+              onClick={() => setDivision(value)}
+            >
+              {value === 'All' ? 'All divisions' : `Division ${value}`}
+            </button>
+          ))}
+        </div>
+        <div className="toolbar">
+          <label className="search-field">
+            <span className="sr-only">Search members or schools</span>
+            <Search size={16} />
+            <input
+              placeholder="Search members or schools"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <label className="event-type-filter school-filter">
+            School
+            <select
+              aria-label="Filter rankings by school"
+              value={school}
+              onChange={(e) => setSchool(e.target.value)}
+            >
+              <option value="All">All schools</option>
+              {schools.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
+      <p className="rank-total" aria-live="polite">
+        {loading ? null : `Showing ${results.length} of the top 500 students by all time points`}
+      </p>
       {loading ? (
         <p className="loading-state" role="status">
           Loading rankings…
@@ -118,15 +125,12 @@ export function Rankings() {
               aria-label={`View ${row.name} ranked profile`}
             >
               <div className="global-ranking-identity">
-                <div className="student-card-top">
-                  <span className="student-avatar">{row.name.slice(0, 2).toUpperCase()}</span>
-                  <span className="tag">#{row.rank} · ALL-TIME POINTS</span>
-                </div>
+                <strong className="place">#{row.rank}</strong>
                 <h2>{row.name}</h2>
                 <p>{row.school}</p>
               </div>
               <div className="global-ranking-badge">
-                <RankBadge rank={row.competitiveRank} size={80} />
+                <RankBadge rank={row.competitiveRank} size={44} />
                 <div>
                   <strong>{rankLabel(row.competitiveRank)}</strong>
                   <span>
@@ -155,7 +159,7 @@ export function Rankings() {
       ) : (
         <div className="empty-state">
           <Trophy size={30} />
-          <h2>{rows.length ? 'No matching rankings.' : 'The first chapter is still to come.'}</h2>
+          <h2>{rows.length ? 'No matching rankings.' : 'No ranked scores yet.'}</h2>
           <p>
             {rows.length
               ? 'Try a different division, school, or search.'
