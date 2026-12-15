@@ -71,6 +71,20 @@ await p.route('**/api/**', async (route) => {
     if (method === 'PATCH') profile.division = route.request().postDataJSON().division;
     return route.fulfill({ json: profile });
   }
+  if (url.pathname === '/api/progress')
+    return route.fulfill({
+      json: Array.from({ length: 24 }, (_, i) => ({
+        type: 'Lesson',
+        targetId: String(i),
+        title: 'Lesson ' + (i + 1),
+        eventName: 'Astronomy',
+        eventId: 'astronomy',
+        score: 5 + (i % 5),
+        maxScore: 10,
+        percentage: 50 + 10 * (i % 5),
+        completedAt: new Date(Date.UTC(2026, 8, 1 + i * 4)).toISOString(),
+      })),
+    });
   if (url.pathname === '/api/dashboard')
     return route.fulfill({
       json: {
@@ -124,6 +138,18 @@ try {
   await p.getByRole('button', { name: 'Study space', exact: true }).click();
   await expect(astronomy).toBeEnabled();
 
+  await p.locator('.dashboard-tabs').getByText('Lessons', { exact: true }).click();
+  await expect(p.locator('.orbit-cards a').first()).toHaveAttribute('href', /lessons\?lesson=/);
+  await p.locator('.dashboard-tabs').getByText('My progress').click();
+  await expect(p.locator('.o-chart circle')).toHaveCount(10);
+  await p.locator('.weekly-data summary').click();
+  await expect(p.locator('.weekly-data div')).toHaveCount(10);
+  assert.ok(
+    await p.locator('.o-work .o-table-wrap').evaluate((el) => el.scrollHeight > el.clientHeight),
+  );
+  await p.screenshot({ path: output + '/progress.png' });
+  await p.locator('.dashboard-tabs').getByText('Study space').click();
+  await expect(astronomy).toBeEnabled();
   await p.mouse.move(0, 0);
   await expect(astronomy).toHaveCSS('opacity', '0');
   await astronomy.focus();
@@ -240,6 +266,16 @@ try {
   await forensics.blur();
   await expect(forensics).toHaveCSS('opacity', '1');
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  selections.C.push(
+    'forensics',
+    'circuit-lab',
+    'water-quality',
+    'remote-sensing',
+    'dynamic-planet',
+  );
+  await p.evaluate(() => window.dispatchEvent(new Event('akoizo:selections')));
+  const rows = p.locator('.orbit-mine-rows');
+  await expect(rows.locator('a')).toHaveCount(6);
   for (const theme of ['dark', 'light']) {
     await p.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
     const colors = await p
@@ -253,6 +289,24 @@ try {
         await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,
       );
+      await rows.scrollIntoViewIfNeeded();
+      const visibleRows = () =>
+        rows.evaluate((el) => {
+          const bottom = el.getBoundingClientRect().bottom;
+          const top = el.querySelector('span').getBoundingClientRect().bottom;
+          return [...el.querySelectorAll('a')].filter(
+            (a) =>
+              a.getBoundingClientRect().top >= top - 0.5 &&
+              a.getBoundingClientRect().bottom <= bottom + 0.5,
+          ).length;
+        });
+      await rows.evaluate((el) => (el.scrollTop = 0));
+      await expect.poll(visibleRows).toBe(3);
+      await rows.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      await expect.poll(visibleRows).toBe(3);
+      await expect(rows.locator('a').last()).toBeInViewport();
+      await rows.evaluate((el) => (el.scrollTop = 0));
+      await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
       if (width !== 320)
         await p.screenshot({
           path: `${output}/dashboard-${theme}-${width}.png`,

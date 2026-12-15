@@ -123,7 +123,7 @@ async function session(profile) {
   await page.locator('form').getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/dashboard/${profile.role}$`), { timeout: 30000 });
   await page.goto(`${base}/attendance`);
-  await expect(page.getByRole('heading', { name: 'Team attendance' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: /^(Team attendance|Attendance)$/ })).toBeVisible({
     timeout: 30000,
   });
   await expect(page.locator('.att-day')).toHaveCount(

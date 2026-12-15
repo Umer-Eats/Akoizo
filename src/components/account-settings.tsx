@@ -55,158 +55,179 @@ export function AccountSettings() {
   }
   return (
     <main id="main" className="page-container account-settings">
-      <Link className="text-link" href={`/dashboard/${profile.role}`}>
-        ← Back to dashboard
-      </Link>
+      {!student && (
+        <Link className="text-link" href={`/dashboard/${profile.role}`}>
+          ← Back to dashboard
+        </Link>
+      )}
       <PageHeading
         title="Account settings"
-        description="Manage your profile, preferences and school membership."
         art="cloud"
       />
-      <div className="settings-layout">
-        {student ? (
-          <>
-            <section className="settings-card">
-              <span className="eyebrow">01 / PROFILE</span>
-              <h2>Display name</h2>
-              <p>Your full name appears on your instructor’s student roster.</p>
-              <NameEditor member={profile} own />
-            </section>
-            <section className="settings-card">
-              <span className="eyebrow">02 / YOUR LAB BUDDY</span>
-              <h2>Ako preferences</h2>
-              <p>These settings apply in this browser. Drag Ako to keep him in one spot.</p>
-              <label className="settings-toggle">
-                <span>
-                  <strong>Show Ako</strong>
-                  <small>Keep your little lab buddy on screen.</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={ako.visible}
-                  onChange={(event) => updateAko({ visible: event.target.checked })}
-                />
-              </label>
-              <label className="settings-toggle">
-                <span>
-                  <strong>Encouragement</strong>
-                  <small>Occasional pep talks in a text bubble.</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={!ako.muted}
-                  onChange={(event) => updateAko({ muted: !event.target.checked })}
-                />
-              </label>
-              <label className="settings-toggle">
-                <span>
-                  <strong>Anchor in place</strong>
-                  <small>Stay where you put him. Snacks come to him.</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={ako.anchored}
-                  onChange={(event) => updateAko({ anchored: event.target.checked })}
-                />
-              </label>
-              <label className="settings-toggle">
-                <span>
-                  <strong>Animations</strong>
-                  <small>
-                    Site-wide motion. Your device’s reduced-motion preference still applies.
-                  </small>
-                </span>
-                <input type="checkbox" checked={motion} onChange={toggleMotion} />
-              </label>
-            </section>
-          </>
-        ) : (
-          <>
-            <SchoolPanel />
-            <section className="settings-card">
-              <span className="eyebrow">STUDENT ROSTER</span>
-              <h2>Student roster</h2>
-              <p>Update full names for students in your own community.</p>
-              {error ? (
-                <div>
-                  <p role="alert" className="form-error">
-                    {error}
-                  </p>
-                  <button className="text-link" onClick={() => setRetry((value) => value + 1)}>
-                    Try again
-                  </button>
-                </div>
-              ) : students === null ? (
-                <p role="status">Loading students…</p>
-              ) : students.length ? (
-                students.map((member) => <NameEditor key={member.id} member={member} />)
-              ) : (
-                <p>No students have joined yet. Share your joining password to invite them.</p>
-              )}
-            </section>
-          </>
-        )}
-        <PrivacySettings />
-      </div>
-      <section className="settings-card settings-danger">
-        <span className="eyebrow">COMMUNITY MEMBERSHIP</span>
-        <h2>{student ? 'Leave this community' : 'Delete this community'}</h2>
-        <p>
-          <strong>{profile.schoolCommunityName || profile.schoolName}</strong> ·{' '}
-          {profile.schoolName}
-        </p>
-        <p>
-          {student
-            ? 'Leaving removes you from this roster and clears its assignments. Your sign-in account and personal study progress are kept so you can join again with a community password. To erase them, use Delete my account above.'
-            : 'Deleting this campus community revokes access for all of its students and instructors and clears its assignments. Sign-in accounts and personal study progress are kept; each member can erase theirs with Delete my account. Other campuses are unaffected.'}
-        </p>
-        {!confirming ? (
-          <button className="button button-glass" onClick={() => setConfirming(true)}>
-            {student ? 'Leave community' : 'Delete community'}
-          </button>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void depart();
-            }}
-          >
-            <label htmlFor="confirm-community">
-              Type <strong>{expected}</strong> to confirm
-            </label>
-            <input
-              id="confirm-community"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              autoComplete="off"
-            />
-            <div className="account-actions">
-              <button
-                className="button button-primary"
-                disabled={busy || confirmation !== expected}
-              >
-                {busy ? 'Updating…' : student ? 'Confirm leave' : 'Permanently close community'}
+      <div className="orbit-settings">
+        <nav className="orbit-filters orbit-settings-nav" aria-label="Settings sections">
+          <h2>Sections</h2>
+          {(student
+            ? [
+                ['settings-profile', 'Display name'],
+                ['settings-ako', 'Ako preferences'],
+                ['privacy-heading', 'Privacy and data'],
+                ['settings-membership', 'Community membership'],
+              ]
+            : [
+                ['settings-roster', 'Student roster'],
+                ['privacy-heading', 'Privacy and data'],
+                ['settings-membership', 'Community membership'],
+              ]
+          ).map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="orbit-settings-main">
+          <div className="settings-layout">
+            {student ? (
+              <>
+                <section className="settings-card" id="settings-profile">
+                  <h2>Display name</h2>
+                  <p>Your full name appears on your instructor’s student roster.</p>
+                  <NameEditor member={profile} own />
+                </section>
+                <section className="settings-card" id="settings-ako">
+                  <h2>Ako preferences</h2>
+                  <p>These settings apply in this browser. Drag Ako to keep him in one spot.</p>
+                  <label className="settings-toggle">
+                    <span>
+                      <strong>Show Ako</strong>
+                      <small>Keep your little lab buddy on screen.</small>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={ako.visible}
+                      onChange={(event) => updateAko({ visible: event.target.checked })}
+                    />
+                  </label>
+                  <label className="settings-toggle">
+                    <span>
+                      <strong>Encouragement</strong>
+                      <small>Occasional pep talks in a text bubble.</small>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={!ako.muted}
+                      onChange={(event) => updateAko({ muted: !event.target.checked })}
+                    />
+                  </label>
+                  <label className="settings-toggle">
+                    <span>
+                      <strong>Anchor in place</strong>
+                      <small>Stay where you put him. Snacks come to him.</small>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={ako.anchored}
+                      onChange={(event) => updateAko({ anchored: event.target.checked })}
+                    />
+                  </label>
+                  <label className="settings-toggle">
+                    <span>
+                      <strong>Animations</strong>
+                      <small>
+                        Site-wide motion. Your device’s reduced-motion preference still applies.
+                      </small>
+                    </span>
+                    <input type="checkbox" checked={motion} onChange={toggleMotion} />
+                  </label>
+                </section>
+              </>
+            ) : (
+              <>
+                <SchoolPanel />
+                <section className="settings-card" id="settings-roster">
+                  <h2>Student roster</h2>
+                  <p>Update full names for students in your own community.</p>
+                  {error ? (
+                    <div>
+                      <p role="alert" className="form-error">
+                        {error}
+                      </p>
+                      <button className="text-link" onClick={() => setRetry((value) => value + 1)}>
+                        Try again
+                      </button>
+                    </div>
+                  ) : students === null ? (
+                    <p role="status">Loading students…</p>
+                  ) : students.length ? (
+                    students.map((member) => <NameEditor key={member.id} member={member} />)
+                  ) : (
+                    <p>No students have joined yet. Share your joining password to invite them.</p>
+                  )}
+                </section>
+              </>
+            )}
+            <PrivacySettings />
+          </div>
+          <section className="settings-card settings-danger" id="settings-membership">
+            <h2>{student ? 'Leave this community' : 'Delete this community'}</h2>
+            <p>
+              <strong>{profile.schoolCommunityName || profile.schoolName}</strong>,{' '}
+              {profile.schoolName}
+            </p>
+            <p>
+              {student
+                ? 'Leaving removes you from this roster and clears its assignments. Your sign-in account and personal study progress are kept so you can join again with a community password. To erase them, use Delete my account above.'
+                : 'Deleting this campus community revokes access for all of its students and instructors and clears its assignments. Sign-in accounts and personal study progress are kept; each member can erase theirs with Delete my account. Other campuses are unaffected.'}
+            </p>
+            {!confirming ? (
+              <button className="button button-glass" onClick={() => setConfirming(true)}>
+                {student ? 'Leave community' : 'Delete community'}
               </button>
-              <button
-                type="button"
-                className="text-link"
-                disabled={busy}
-                onClick={() => {
-                  setConfirming(false);
-                  setConfirmation('');
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void depart();
                 }}
               >
-                Cancel
-              </button>
-            </div>
-          </form>
-        )}
-        {deleteError && (
-          <p role="alert" className="form-error">
-            {deleteError}
-          </p>
-        )}
-      </section>
+                <label htmlFor="confirm-community">
+                  Type <strong>{expected}</strong> to confirm
+                </label>
+                <input
+                  id="confirm-community"
+                  value={confirmation}
+                  onChange={(event) => setConfirmation(event.target.value)}
+                  autoComplete="off"
+                />
+                <div className="account-actions">
+                  <button
+                    className="button button-primary"
+                    disabled={busy || confirmation !== expected}
+                  >
+                    {busy ? 'Updating…' : student ? 'Confirm leave' : 'Permanently close community'}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirming(false);
+                      setConfirmation('');
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+            {deleteError && (
+              <p role="alert" className="form-error">
+                {deleteError}
+              </p>
+            )}
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

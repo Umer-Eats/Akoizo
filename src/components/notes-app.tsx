@@ -18,7 +18,7 @@ import {
   Link2,
   ListTree,
   Network,
-  PanelLeft,
+  PanelLeft, PanelRight,
   Pin,
   PinOff,
   Plus,
@@ -161,6 +161,16 @@ export function NotesApp() {
   const [building, setBuilding] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
   const [treeOpen, setTreeOpen] = useState(false);
+
+  const [filesHidden,setFilesHidden]=useState(false);
+  const [linksHidden,setLinksHidden]=useState(false);
+  const [compact,setCompact]=useState(false);
+  useEffect(()=>{
+    const query=window.matchMedia('(max-width: 820px)');
+    const sync=()=>setCompact(query.matches);
+    sync();query.addEventListener('change',sync);
+    return ()=>query.removeEventListener('change',sync);
+  },[]);
   const [dropTarget, setDropTarget] = useState('');
   const editor = useRef<EditorHandle>(null);
   const titleTimer = useRef(0);
@@ -275,7 +285,9 @@ export function NotesApp() {
       );
       if (e.key === '/' && !typing) {
         e.preventDefault();
-        searchInput.current?.focus();
+        if(window.matchMedia('(max-width: 820px)').matches)setTreeOpen(true);
+        setFilesHidden(false);
+        requestAnimationFrame(()=>searchInput.current?.focus());
       }
       if (e.key === 'Escape') setMenu(null);
     };
@@ -1070,19 +1082,15 @@ export function NotesApp() {
 
   return (
     <main id="main" className="nb-page">
-      <div className="nb-app" data-tree={treeOpen}>
+      <div className="nb-app" data-tree={treeOpen} data-files-hidden={filesHidden} data-links-hidden={!active || view!=='notes'||linksHidden}>
         <div className="nb-bar">
-          <span className="vx-lights" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+
           <button
             type="button"
             className="nb-icon-btn nb-tree-btn"
-            aria-label="Show notebooks"
-            aria-expanded={treeOpen}
-            onClick={() => setTreeOpen(!treeOpen)}
+            title={(compact?treeOpen:!filesHidden)?'Hide notebooks':'Show notebooks'}
+            aria-expanded={compact?treeOpen:!filesHidden}
+            onClick={() => compact?setTreeOpen(!treeOpen):setFilesHidden(!filesHidden)}
           >
             <PanelLeft size={16} />
           </button>
@@ -1125,8 +1133,9 @@ export function NotesApp() {
             onClick={() => setBuilding(true)}
             title="Build notebooks from your lessons"
           >
-            <WandSparkles size={14} /> <span>Auto-build</span>
+            <WandSparkles size={14} /> <span>Build notes</span>
           </button>
+          {active && view==='notes' && <button type="button" className="nb-icon-btn nb-links-toggle" title={linksHidden?'Show page links':'Hide page links'} aria-expanded={!linksHidden} onClick={()=>setLinksHidden(!linksHidden)}><PanelRight size={17}/></button>}
         </div>
 
         <div className="nb-body">
@@ -1468,10 +1477,7 @@ function Welcome({
       <header className="notebook-title">
         <div>
           <h1 className="nb-heading">Your notebooks</h1>
-          <p className="nb-muted">
-            Start a page for an event, paste a diagram or type <kbd>[[</kbd> to link two ideas. Open
-            Notes during a lesson, test or lab to write beside your work.
-          </p>
+
         </div>
         <Friend kind="mushroom" />
       </header>
@@ -1506,7 +1512,7 @@ function Welcome({
                   <i /> {notebooks.find((b) => b.id === n.notebookId)?.title}
                 </small>
                 <b>{n.title}</b>
-                <span>{n.excerpt || 'Empty page'}</span>
+                <span>{new Date(n.updatedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>
               </button>
             ))}
           </div>

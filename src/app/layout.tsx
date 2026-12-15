@@ -13,6 +13,8 @@ import './app-shapes.css';
 import './transitions.css';
 import './bloom.css';
 import './study.css';
+import './orbit.css';
+import './reader.css';
 import { Providers } from '@/components/providers';
 import { PageTransitions } from '@/components/page-transitions';
 import { Header, Footer } from '@/components/site-shell';

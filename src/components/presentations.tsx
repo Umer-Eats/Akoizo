@@ -1,4 +1,5 @@
 'use client';
+import { titleSymbol } from './event-tile';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { Division } from '@/lib/events';
 import type { EventLessons, Lesson } from '@/lib/lessons';
-import { lessonLabel, unitLabel } from '@/lib/lesson-labels';
+import { lessonLabel } from '@/lib/lesson-labels';
 import { deckFor } from '@/lib/presentations';
 import { scoreDeck } from '@/lib/presentation-grading';
 import {
@@ -151,6 +152,35 @@ function PresentationsViews({ course, division }: ViewProps) {
     go({ kind: 'list' }, 'pres-back');
     void refresh();
   };
+  const [hosting, setHosting] = useState('');
+  async function host(lessonId: string) {
+    setHosting(lessonId);
+    setError('');
+    try {
+      const { id } = await request<{ id: string }>('/api/presentations', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'host', eventId: course.eventId, lessonId }),
+      });
+      go({ kind: 'live', sessionId: id }, 'pres-start');
+    } catch (error) {
+      setError(authMessage(error));
+    } finally {
+      setHosting('');
+    }
+  }
+  // The header's Host a live presentation button opens the first unfinished lesson's choices.
+  useEffect(() => {
+    const open = () => {
+      const lesson =
+        course.lessons.find(
+          (lesson) =>
+            deckFor(division, course.eventId, lesson.id) && !results[lesson.id]?.completedAt,
+        ) ?? course.lessons.find((lesson) => deckFor(division, course.eventId, lesson.id));
+      if (lesson) go({ kind: 'choose', lessonId: lesson.id }, 'pres-open');
+    };
+    window.addEventListener('akoizo:present-host', open);
+    return () => window.removeEventListener('akoizo:present-host', open);
+  });
 
   // Coming back to the list, bring the card that was opened into view before the new view is drawn.
   useLayoutEffect(() => {
@@ -189,35 +219,36 @@ function PresentationsViews({ course, division }: ViewProps) {
     );
 
   const presented = course.lessons.filter((lesson) => deckFor(division, course.eventId, lesson.id));
+  const done = Object.values(results).filter((result) => result.completedAt).length;
   return (
-    <section className="presentations" aria-label={`${course.eventName} presentations`}>
-      <div className="presentations-intro">
-        <div>
-          <h2>{course.eventName} presentations</h2>
-          <p>
-            Study a lesson on your own, host a live session or join your classmates with a code.
-          </p>
+    <section className="presentations orbit-pres" aria-label={`${course.eventName} presentations`}>
+      <div className="orbit-pres-main">
+        <div className="presentations-intro o-card">
+          <h2>Presentations</h2>
+          <div className="orbit-pres-facts">
+            {(
+              [
+                ['Presentations', presented.length],
+                ['Completed', done],
+                ['Live now', sessions.length],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label}>
+                <span className="o-lbl">{label}</span>
+                <strong>{value}</strong>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="course-facts">
-          <span>{presented.length} presentations</span>
-          <span>
-            {Object.values(results).filter((result) => result.completedAt).length} completed
-          </span>
-          <span>{sessions.length} live now</span>
-        </div>
-      </div>
-      <JoinByCode onJoined={(id) => go({ kind: 'live', sessionId: id }, 'pres-start')} />
-      {error && <p role="alert">{error}</p>}
-      {course.units.map((unit) => (
-        <section key={unit.id} className="presentation-unit" aria-label={unit.title}>
-          <h3>{unitLabel(course, unit.id)}</h3>
-          <p>{unit.description}</p>
-          <ul className="presentation-lessons">
-            {unit.lessonIds.map((id) => {
+        {error && <p role="alert">{error}</p>}
+        <ul className="presentation-lessons o-card">
+          {course.units.flatMap((unit, unitIndex) =>
+            unit.lessonIds.map((id) => {
               const deck = deckFor(division, course.eventId, id);
               const result = results[id];
               const live = sessions.filter((session) => session.lessonId === id).length;
               const stats = deck && deckStats(deck);
+              const title = lessonTitle(id);
               return (
                 <li key={id}>
                   <button
@@ -234,38 +265,77 @@ function PresentationsViews({ course, division }: ViewProps) {
                       go({ kind: 'choose', lessonId: id }, 'pres-open');
                     }}
                   >
-                    <PresentationIcon size={22} aria-hidden="true" />
+                    <span
+                      className="orbit-pres-tile"
+                      data-done={result?.completedAt ? 'true' : undefined}
+                      aria-hidden="true"
+                    >
+                      {titleSymbol(title.replace(/^Lesson [\d.]+:\s*/, ''))}
+                    </span>
                     <span className="presentation-lesson-body">
-                      <strong>{lessonTitle(id)}</strong>
+                      <strong>{title}</strong>
                       <small>
                         {stats
-                          ? `${stats.slides} slides · ${stats.activities} activities`
+                          ? `Unit ${unitIndex + 1} · ${stats.slides} slides · ${stats.activities} activities`
                           : 'Presentation coming soon'}
                       </small>
                     </span>
                     {live > 0 && (
-                      <span className="presentation-live-badge">
+                      <span className="o-chip" data-tone="blue">
                         <Radio size={12} aria-hidden="true" /> {live} live
                       </span>
                     )}
                     {result &&
                       (result.completedAt ? (
-                        <span className="presentation-done">
-                          <Check size={14} aria-hidden="true" />
+                        <span className="o-chip" data-tone="green">
+                          <Check size={12} aria-hidden="true" />
                           {percentOf(result)}%
                         </span>
                       ) : (
-                        <span className="presentation-progress-badge">
-                          {result.answered}/{result.possible} activities
+                        <span className="o-chip">
+                          {result.answered} of {result.possible} done
                         </span>
                       ))}
                   </button>
+                  {deck && (
+                    <span className="orbit-pres-actions">
+                      <button
+                        className="o-btn"
+                        data-size="sm"
+                        onClick={() => go({ kind: 'solo', lessonId: id }, 'pres-start')}
+                      >
+                        Learn alone
+                      </button>
+                      <button
+                        className="o-btn"
+                        data-size="sm"
+                        data-tone="dark"
+                        disabled={hosting === id}
+                        onClick={() => void host(id)}
+                      >
+                        {hosting === id ? 'Starting…' : 'Host live'}
+                      </button>
+                    </span>
+                  )}
                 </li>
               );
-            })}
-          </ul>
+            }),
+          )}
+        </ul>
+      </div>
+      <aside className="orbit-pres-side">
+        <div className="o-card o-ink orbit-pres-join">
+          <JoinByCode onJoined={(id) => go({ kind: 'live', sessionId: id }, 'pres-start')} />
+        </div>
+        <section className="o-card orbit-pres-how">
+          <p className="o-lbl">How live works</p>
+          <ol>
+            <li>Host starts and shares a code.</li>
+            <li>Classmates join and answer on their own screens.</li>
+            <li>Results count toward each lesson.</li>
+          </ol>
         </section>
-      ))}
+      </aside>
     </section>
   );
 }
@@ -293,8 +363,16 @@ function JoinByCode({ onJoined, compact }: { onJoined: (id: string) => void; com
   }
   return (
     <form className={`presentation-join${compact ? ' compact' : ''}`} onSubmit={join}>
+      {!compact && (
+        <>
+          <p className="o-lbl">Joining a classmate’s presentation?</p>
+          <p className="presentation-join-hint">Enter the code your host shares.</p>
+        </>
+      )}
       <label>
-        {compact ? 'Have a code?' : 'Joining a classmate’s presentation? Enter its code'}
+        <span className={compact ? undefined : 'sr-only'}>
+          {compact ? 'Have a code?' : 'Presentation code'}
+        </span>
         <input
           value={code}
           maxLength={6}

@@ -624,7 +624,7 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
         </button>
         <div className="dashboard-section-title an-title">
           <h2>{group.name}</h2>
-          <span className="tag">DIVISION {group.division}</span>
+          <span className="tag">Division {group.division}</span>
           {refresh}
         </div>
         {error && (
@@ -826,9 +826,9 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
   return (
     <section aria-label="School analytics" className="an-root">
       <div className="dashboard-section-title an-title">
-        <h2>See how every team is doing.</h2>
+        <h2>Team analytics</h2>
         <span className="tag">
-          {teamCount} {teamCount === 1 ? 'TEAM' : 'TEAMS'}
+          {teamCount} {teamCount === 1 ? 'team' : 'teams'}
         </span>
         {refresh}
       </div>

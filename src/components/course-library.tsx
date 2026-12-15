@@ -21,10 +21,9 @@ const events = (['B', 'C'] as const).flatMap((division) =>
 export function CourseLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
-    <main id="main" className="page-container">
+    <main id="main" className="page-container orbit-library-page">
       <PageHeading
         title="Practice courses"
-        description="Open a saved course, export it or use it in your event."
         art="planet"
       />
       <ReferenceLibraryTabs current="courses" />
@@ -134,26 +133,35 @@ function Courses() {
         ) : library.courses.length ? (
           <div className="sheet-card-grid">
             {library.courses.map((c) => (
-              <article className="sheet-card" key={c.id}>
+              <article className="sheet-card orbit-lib-card" key={c.id}>
                 <EventTile division={c.division} id={c.eventId} decorative />
-                <p className="sheet-event-name">
-                  {events.find((e) => e.id === c.eventId && e.division === c.division)?.name} ·
-                  Division {c.division}
-                </p>
-                <h3>{c.title}</h3>
-                <p className="sheet-card-meta">{c.level} · 2027 rules</p>
-                <p className="sheet-school">{c.schoolName}</p>
-                <p className="sheet-date">
-                  Saved{' '}
-                  <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString()}</time>
-                </p>
+                <div className="orbit-lib-copy">
+                  <h3>{c.title}</h3>
+                  <p>
+                    {[
+                      events.find((e) => e.id === c.eventId && e.division === c.division)?.name,
+                      `Division ${c.division}`,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                </div>
                 <button
                   className="button button-secondary"
                   disabled={!!opening}
                   onClick={() => void open(c.id)}
                 >
-                  {opening === c.id ? 'Opening…' : 'Open & export'}
+                  {opening === c.id ? 'Opening…' : 'Open'}
                 </button>
+                <details className="orbit-lib-more">
+                  <summary>Details</summary>
+                  <p>{c.level}, 2027 rules</p>
+                  <p>Shared by {c.schoolName}</p>
+                  <p>
+                    Saved{' '}
+                    <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>
+                  </p>
+                </details>
               </article>
             ))}
           </div>

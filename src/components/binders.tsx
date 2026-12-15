@@ -357,29 +357,17 @@ export function Binders({ eventId }: { eventId?: string }) {
   return (
     <div className="cheatsheets binders">
       {event && recommendation && canCreate && (
-        <section className="sheet-create">
+        <section className="sheet-create o-card">
           <div className="sheet-intro">
-            <span className="sheet-icon">
-              <BookOpen size={24} />
-            </span>
             <div>
-              <span className="eyebrow">A REFERENCE WORTH REACHING FOR</span>
+              <p className="o-lbl">Binder generator</p>
               <h2>Your {event.name} study binder.</h2>
               <p>
                 In-depth explanations, worked examples, a labeled diagram and a real photograph on
-                nearly every page, and a full table of contents—written by Akoizo around the 2027
+                nearly every page, and a full table of contents, written by Akoizo around the 2027
                 Division {scope} rules.
               </p>
             </div>
-          </div>
-          <div className="binder-color-tabs" aria-hidden="true">
-            {['Contents', 'Concepts', 'Diagrams', 'Calculations', 'Identification', 'Practice'].map(
-              (t, i) => (
-                <span key={t} style={{ background: binderPalette[i] }}>
-                  {t}
-                </span>
-              ),
-            )}
           </div>
           <div className="binder-recommendation">
             <strong>
@@ -416,7 +404,7 @@ export function Binders({ eventId }: { eventId?: string }) {
               </div>
               <label>
                 Number of pages
-                <div className="binder-pages">
+                <div className="binder-pages o-seg">
                   <input
                     type="number"
                     min={10}
@@ -496,12 +484,34 @@ export function Binders({ eventId }: { eventId?: string }) {
                   ))}
                 </ul>
               )}
+              <div className="binder-sections">
+                <span className="o-lbl">Sections</span>
+                <div>
+                  {[
+                    'Contents',
+                    'Concepts',
+                    'Diagrams',
+                    'Calculations',
+                    'Identification',
+                    'Practice',
+                  ].map((t, i) => (
+                    <span
+                      className="o-chip"
+                      key={t}
+                      style={{ '--slot': binderPalette[i] } as React.CSSProperties}
+                    >
+                      <i aria-hidden="true" />
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
               <p className="sheet-sharing">
                 <Globe2 size={18} /> Generated binders are shared with all signed-in members across
                 every school. Notes and uploads go to Akoizo; included content and images become
                 part of the shared binder. Only upload material you can share.
               </p>
-              <button className="button button-primary" type="submit">
+              <button className="button button-primary o-btn" data-tone="blue" type="submit">
                 <Sparkles size={17} /> {busy ? 'Building your binder…' : 'Generate & share binder'}
               </button>
             </fieldset>
@@ -510,6 +520,18 @@ export function Binders({ eventId }: { eventId?: string }) {
             Browse every school’s binders →
           </Link>
         </section>
+      )}
+      {event && (
+        <aside className="o-card binder-own-words">
+          <h3>Prefer your own words?</h3>
+          <p>
+            Write {event.name} notes in your own words, then attach them here so your binder
+            builds on what you already know.
+          </p>
+          <Link className="o-btn" data-size="sm" href="/notes">
+            Open my notes
+          </Link>
+        </aside>
       )}
       {error && (
         <div role="alert" className="sheet-error">
@@ -583,7 +605,6 @@ export function Binders({ eventId }: { eventId?: string }) {
         <section className="sheet-viewer">
           <div className="sheet-library-heading">
             <div>
-              <span className="eyebrow">COLOR-CODED STUDY REFERENCE</span>
               <h2>{binder.title}</h2>
               <p>
                 {binder.pageCount} pages · {binder.plan.sections.length} tabbed sections ·{' '}
@@ -668,14 +689,7 @@ export function Binders({ eventId }: { eventId?: string }) {
       <section className="sheet-library">
         <div className="sheet-library-heading">
           <div>
-            <span className="eyebrow">KNOWLEDGE ACROSS COMMUNITIES</span>
-            <h2>The shared binder library</h2>
-            <p>
-              {scope
-                ? `Division ${scope} binders from every school.`
-                : 'Division B and C binders from every school.'}{' '}
-              All signed-in members can read and export.
-            </p>
+            <h2>Shared binders</h2>
           </div>
           <button
             className="button button-secondary"
@@ -713,36 +727,44 @@ export function Binders({ eventId }: { eventId?: string }) {
         )}
         <div className="sheet-card-grid">
           {library.binders.map((b) => (
-            <article className="sheet-card binder-card" key={b.id}>
-              <EventTile division={b.division ?? 'C'} id={b.eventId} decorative />
-              <div className="sheet-card-top">
-                <span>{b.pageCount} PAGES</span>
+            <article className="sheet-card binder-card orbit-lib-card" key={b.id}>
+              {event ? (
+                <span className="binder-page-tile" aria-hidden="true">
+                  <strong>{b.pageCount}</strong>
+                  <small>pages</small>
+                </span>
+              ) : (
+                <EventTile division={b.division ?? 'C'} id={b.eventId} decorative />
+              )}
+              <div className="orbit-lib-copy">
+                <h3>{b.title}</h3>
+                <p>{[eventName(b), `${b.pageCount} pages`].filter(Boolean).join(', ')}</p>
               </div>
-              <p className="sheet-event-name">{eventName(b)}</p>
-              <h3>{b.title}</h3>
-              <p className="sheet-card-meta">
-                Division {b.division ?? 'C'} · {b.level} · 2027 rules · Illustrated
-              </p>
-              <p className="sheet-school">
-                <Globe2 size={13} aria-hidden="true" /> Generated by <strong>{b.schoolName}</strong>
-              </p>
-              <p className="sheet-date">
-                Generated{' '}
-                <time dateTime={b.generatedAt!}>
-                  {new Date(b.generatedAt!).toLocaleString(undefined, {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}
-                </time>
-              </p>
               <button
                 className="button button-secondary"
                 disabled={Boolean(opening)}
                 onClick={() => void open(b.id)}
               >
-                {opening === b.id ? 'Opening…' : 'Read & export'}
-                <BookOpen size={16} />
+                {opening === b.id ? 'Opening…' : 'Read'}
               </button>
+              <details className="orbit-lib-more">
+                <summary>Details</summary>
+                <p>
+                  Division {b.division ?? 'C'}, {b.level}, 2027 rules, illustrated
+                </p>
+                <p>
+                  <Globe2 size={13} aria-hidden="true" /> Shared by {b.schoolName}
+                </p>
+                <p>
+                  Generated{' '}
+                  <time dateTime={b.generatedAt!}>
+                    {new Date(b.generatedAt!).toLocaleString(undefined, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
+                  </time>
+                </p>
+              </details>
             </article>
           ))}
         </div>
@@ -762,10 +784,9 @@ export function Binders({ eventId }: { eventId?: string }) {
 export function BinderLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
-    <main id="main" className="page-container">
+    <main id="main" className="page-container orbit-library-page">
       <PageHeading
         title="Study binders"
-        description="Browse binders shared by teams in Divisions B and C."
         art="sprout"
       />
       <ReferenceLibraryTabs current="binders" />

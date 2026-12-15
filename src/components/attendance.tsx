@@ -1,5 +1,4 @@
 'use client';
-import { Friend } from './science-friends';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -280,6 +279,56 @@ function WorkshopForm({
   );
 }
 
+/** The current month with every scheduled event day marked. */
+function MonthCalendar({ workshops, now }: { workshops: Workshop[]; now: number }) {
+  const today = new Date(now);
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const first = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const marked = new Map<number, Workshop>();
+  for (const w of workshops) {
+    const d = new Date(w.opensAt);
+    if (!w.cancelled && d.getFullYear() === year && d.getMonth() === month)
+      marked.set(d.getDate(), w);
+  }
+  return (
+    <section className="o-card att-month" aria-label="This month">
+      <div className="o-card-head">
+        <p className="o-lbl">This month</p>
+        <strong>
+          {today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+        </strong>
+      </div>
+      <div className="att-month-grid">
+        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+          <span key={i} className="att-month-head" aria-hidden="true">
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: first }, (_, i) => (
+          <span key={`b${i}`} />
+        ))}
+        {Array.from({ length: days }, (_, i) => {
+          const day = i + 1;
+          const w = marked.get(day);
+          return (
+            <span
+              key={day}
+              className="att-month-day"
+              data-today={day === today.getDate() || undefined}
+              data-state={w ? (w.checkedInAt ? 'present' : 'event') : undefined}
+              title={w?.title}
+            >
+              {day}
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function AttendancePage() {
   const { profile } = useAuth();
   return (
@@ -486,16 +535,9 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
   }
   const content = (
     <>
-      <div className="att-heading">
-        <Friend kind="sun" />
+      <div className="att-heading o-top">
         <div>
-          <h1>Team attendance</h1>
-          <p>{profile?.schoolCommunityName || profile?.schoolName}</p>
-          <p>
-            {teacher
-              ? 'Schedule practices and review student check ins.'
-              : 'Choose a practice to check in or review past attendance.'}
-          </p>
+          <h1>{teacher ? 'Team attendance' : 'Attendance'}</h1>
         </div>
         <div className="att-heading-actions">
           <button
@@ -555,13 +597,13 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
             icon: teacher ? Users : CalendarDays,
           },
         ].map((s) => (
-          <div className="att-stat" key={s.label}>
+          <div className="att-stat" key={s.label} title={s.hint}>
             <div>
               <span>{s.label}</span>
               <s.icon size={18} />
             </div>
             <strong>{s.value}</strong>
-            <small>{s.hint}</small>
+            <small className="sr-only">{s.hint}</small>
           </div>
         ))}
       </div>
@@ -628,10 +670,8 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
               <section className="att-panel att-workshop-list">
                 <div className="att-panel-title">
                   <div>
-                    <span className="att-eyebrow">THE SCHEDULE</span>
-                    <h2>
-                      Event days <b>{workshops.length}</b>
-                    </h2>
+                    <p className="o-lbl">The schedule</p>
+                    <h2>Event days · {workshops.length}</h2>
                   </div>
                 </div>
                 <div className="att-toolbar">
@@ -644,17 +684,21 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
                       onChange={(e) => setSearch(e.target.value)}
                     />
                   </label>
-                  <select
-                    aria-label="Filter events"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option value="all">All days</option>
-                    <option value="open">Open now</option>
-                    <option value="upcoming">Upcoming</option>
-                    <option value="closed">Closed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
+                </div>
+                <div className="o-seg att-seg" role="group" aria-label="Filter events">
+                  {(
+                    [
+                      ['all', 'All days'],
+                      ['open', 'Open now'],
+                      ['upcoming', 'Upcoming'],
+                      ['closed', 'Closed'],
+                      ['cancelled', 'Cancelled'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
                 {!filtered.length ? (
                   <div className="att-empty">
@@ -724,7 +768,9 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
                               </small>
                             )}
                           </div>
-                          <ChevronRight size={17} />
+                          <span className="att-details-link" aria-hidden="true">
+                            Details
+                          </span>
                         </button>
                       );
                     })}
@@ -1036,6 +1082,7 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
                     <p>Select an event to see its location and check-in details.</p>
                   </div>
                 )}
+                {!teacher && <MonthCalendar workshops={workshops} now={now} />}
               </aside>
             </div>
           )}

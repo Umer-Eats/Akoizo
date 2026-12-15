@@ -1,5 +1,4 @@
 'use client';
-import { Friend } from './science-friends';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { StudentDirectory } from './student-directory';
@@ -70,15 +69,10 @@ function CommunityView() {
   return (
     <main id="main" className="page-container community-page">
       <div className="dashboard-heading">
-        <Friend kind="peach" />
         <div>
+          <p className="eyebrow">Community</p>
           <h1>{data?.name ?? 'Community'}</h1>
-          <p>Find teammates and see who competes in each event.</p>
-          {profile?.role === 'student' && (
-            <Link className="text-link" href={`/students/${encodeURIComponent(profile.id)}`}>
-              My ranked profile
-            </Link>
-          )}
+
         </div>
         <button
           className="button button-small button-glass"
@@ -88,267 +82,293 @@ function CommunityView() {
           <RefreshCw size={15} /> {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>
-      <div className="community-status">
-        <span>
-          <LockKeyhole size={14} /> Instructors manage team rosters.
-        </span>
-        <span role="status">
-          {error
-            ? 'Unable to refresh. Try again.'
-            : data
-              ? `Updates every 30 seconds. Last update ${new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-              : 'Loading community…'}
-        </span>
-      </div>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      {data && (
-        <>
-          <div className="tabs community-tabs" role="tablist" aria-label="Community views">
-            {['analytics', 'teams', 'members', 'students'].map((id) => (
-              <button
-                key={id}
-                id={`community-${id}-tab`}
-                role="tab"
-                aria-selected={tab === id}
-                aria-controls="community-panel"
-                onClick={() => setTab(id)}
-              >
-                {id === 'analytics'
-                  ? 'Analytics'
-                  : id === 'teams'
-                    ? `Teams (${data.analytics.teams.length})`
-                    : id === 'members'
-                      ? `Members (${data.members.length})`
-                      : 'Across communities'}
-              </button>
-            ))}
+      <div className="orbit-browse orbit-community">
+        <aside className="orbit-filters" aria-label="Community views">
+
+          {data && (
+            <div
+              className="tabs community-tabs orbit-views"
+              role="tablist"
+              aria-label="Community views"
+              aria-orientation="vertical"
+            >
+              {['analytics', 'teams', 'members', 'students'].map((id) => (
+                <button
+                  key={id}
+                  id={`community-${id}-tab`}
+                  role="tab"
+                  aria-selected={tab === id}
+                  aria-controls="community-panel"
+                  onClick={() => setTab(id)}
+                >
+                  {id === 'analytics'
+                    ? 'Analytics'
+                    : id === 'teams'
+                      ? `Teams (${data.analytics.teams.length})`
+                      : id === 'members'
+                        ? `Members (${data.members.length})`
+                        : 'Across communities'}
+                </button>
+              ))}
+            </div>
+          )}
+          {profile?.role === 'student' && (
+            <Link
+              className="bloom-go orbit-side-link"
+              href={`/students/${encodeURIComponent(profile.id)}`}
+            >
+              My ranked profile
+            </Link>
+          )}
+          <div className="community-status">
+            <span>
+              <LockKeyhole size={14} /> Instructors manage team rosters.
+            </span>
+            <span role="status">
+              {error
+                ? 'Unable to refresh. Try again.'
+                : data
+                  ? `Updated ${new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+                  : 'Loading community…'}
+            </span>
           </div>
-          <div id="community-panel" role="tabpanel" aria-labelledby={`community-${tab}-tab`}>
-            {tab === 'students' && <StudentDirectory />}
-            {tab === 'analytics' && <InstructorAnalytics data={data.analytics} />}
-            {tab === 'teams' && (
-              <section aria-label="Community teams">
-                <div className="dashboard-section-title">
-                  <h2>Your community’s teams.</h2>
-                </div>
-                <div className="tabs community-tabs" role="group" aria-label="Choose a team">
-                  {data.analytics.teams.map((t) => (
-                    <button
-                      key={t.id}
-                      aria-pressed={t.id === team?.id}
-                      onClick={() => setTeamId(t.id)}
-                    >
-                      {t.name} · {t.division}
-                    </button>
-                  ))}
-                </div>
-                {!team && (
-                  <p className="empty-state">Your instructors haven’t created any teams yet.</p>
-                )}
-                {team && (
-                  <div className="team-sheet">
-                    <div className="team-sheet-title">
-                      <h3>{team.name}</h3>
-                      <span className="tag">DIVISION {team.division}</span>
-                      <span className="tag">
-                        {roster.length} / {TEAM_SIZE} STUDENTS
-                      </span>
+        </aside>
+        <div className="orbit-browse-main">
+          {data && (
+            <>
+              <div id="community-panel" role="tabpanel" aria-labelledby={`community-${tab}-tab`}>
+                {tab === 'students' && <StudentDirectory />}
+                {tab === 'analytics' && <InstructorAnalytics data={data.analytics} />}
+                {tab === 'teams' && (
+                  <section aria-label="Community teams">
+                    <div className="dashboard-section-title">
+                      <h2>Teams</h2>
                     </div>
-                    <div
-                      className="team-grid-wrap"
-                      role="region"
-                      aria-label={`${team.name} roster`}
-                      tabIndex={0}
-                    >
-                      <table className="team-grid team-roster">
-                        <thead>
-                          <tr>
-                            <th scope="col">Student</th>
-                            <th scope="col">Events</th>
-                            <th scope="col">Timeslots</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {roster.map((s) => {
-                            const mine = Object.entries(team.slots)
-                              .filter(([, seats]) => seats.includes(s.id))
-                              .map(([id]) => id);
-                            return (
-                              <tr key={s.id}>
-                                <th scope="row">
-                                  <span className="team-card">
-                                    <span className="student-avatar">
-                                      {s.name.slice(0, 2).toUpperCase()}
-                                    </span>
-                                    <Link href={`/students/${encodeURIComponent(s.id)}`}>
-                                      {s.name}
-                                    </Link>
-                                  </span>
-                                </th>
-                                <td className="team-count">{mine.length}</td>
-                                <td>
-                                  <span className="team-dots">
-                                    {mine.map((id) => (
-                                      <span
-                                        key={id}
-                                        className="team-dot"
-                                        data-slot={
-                                          slotForEvent(id, team.division)?.color ?? 'unassigned'
-                                        }
-                                        title={
-                                          eventsForDivision(team.division).find((e) => e.id === id)
-                                            ?.name
-                                        }
-                                      />
-                                    ))}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                          {!roster.length && (
-                            <tr>
-                              <td colSpan={3} className="team-grid-empty">
-                                No students seated yet.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    <div className="slot-legend" aria-label="Timeslot colors">
-                      {slotsForDivision(team.division).map((slot) => (
-                        <span className="slot-chip" data-slot={slot.color} key={slot.color}>
-                          {eventSlotLabel(slot)}
-                        </span>
+                    <div className="tabs community-tabs" role="group" aria-label="Choose a team">
+                      {data.analytics.teams.map((t) => (
+                        <button
+                          key={t.id}
+                          aria-pressed={t.id === team?.id}
+                          onClick={() => setTeamId(t.id)}
+                        >
+                          {t.name}, Division {t.division}
+                        </button>
                       ))}
-                      <span className="slot-chip" data-slot="unassigned">
-                        No timeslot
-                      </span>
                     </div>
-                    <div
-                      className="team-grid-wrap"
-                      role="region"
-                      aria-label={`${team.name} events`}
-                      tabIndex={0}
-                    >
-                      <table className="team-grid team-events">
-                        <thead>
-                          <tr>
-                            <th scope="col">Event</th>
-                            {[1, 2, 3].map((n) => (
-                              <th scope="col" key={n}>
-                                Partner {n}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {[...eventsForDivision(team.division)]
-                            .sort((a, b) => a.name.localeCompare(b.name))
-                            .map((event) => (
-                              <tr
-                                key={event.id}
-                                data-slot={
-                                  slotForEvent(event.id, team.division)?.color ?? 'unassigned'
-                                }
-                              >
-                                <th scope="row">{event.name}</th>
-                                {[0, 1, 2].map((seat) =>
-                                  seat >= partnerLimit(event.id) ? (
-                                    <td
-                                      key={seat}
-                                      className="team-seat-none"
-                                      aria-label="Not applicable"
-                                    />
-                                  ) : (
-                                    <td key={seat}>
-                                      <span className="community-seat">
-                                        {team.slots[event.id]?.[seat] ? (
-                                          <Link
-                                            href={`/students/${encodeURIComponent(team.slots[event.id][seat]!)}`}
-                                          >
-                                            {students.get(team.slots[event.id]?.[seat] ?? '')
-                                              ?.name ?? 'Unassigned'}
-                                          </Link>
-                                        ) : (
-                                          'Unassigned'
-                                        )}
+                    {!team && (
+                      <p className="empty-state">Your instructors haven’t created any teams yet.</p>
+                    )}
+                    {team && (
+                      <div className="team-sheet">
+                        <div className="team-sheet-title">
+                          <h3>{team.name}</h3>
+                          <span className="orbit-meta">
+                            Division {team.division}, {roster.length} of {TEAM_SIZE} students
+                          </span>
+                        </div>
+                        <div
+                          className="team-grid-wrap"
+                          role="region"
+                          aria-label={`${team.name} roster`}
+                          tabIndex={0}
+                        >
+                          <table className="team-grid team-roster">
+                            <thead>
+                              <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Events</th>
+                                <th scope="col">Timeslots</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {roster.map((s) => {
+                                const mine = Object.entries(team.slots)
+                                  .filter(([, seats]) => seats.includes(s.id))
+                                  .map(([id]) => id);
+                                return (
+                                  <tr key={s.id}>
+                                    <th scope="row">
+                                      <span className="team-card">
+                                        <span className="student-avatar">
+                                          {s.name.slice(0, 2).toUpperCase()}
+                                        </span>
+                                        <Link href={`/students/${encodeURIComponent(s.id)}`}>
+                                          {s.name}
+                                        </Link>
+                                      </span>
+                                    </th>
+                                    <td className="team-count">{mine.length}</td>
+                                    <td>
+                                      <span className="team-dots">
+                                        {mine.map((id) => (
+                                          <span
+                                            key={id}
+                                            className="team-dot"
+                                            data-slot={
+                                              slotForEvent(id, team.division)?.color ?? 'unassigned'
+                                            }
+                                            title={
+                                              eventsForDivision(team.division).find(
+                                                (e) => e.id === id,
+                                              )?.name
+                                            }
+                                          />
+                                        ))}
                                       </span>
                                     </td>
-                                  ),
-                                )}
+                                  </tr>
+                                );
+                              })}
+                              {!roster.length && (
+                                <tr>
+                                  <td colSpan={3} className="team-grid-empty">
+                                    No students seated yet.
+                                  </td>
+                                </tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                        <div className="slot-legend" aria-label="Timeslot colors">
+                          {slotsForDivision(team.division).map((slot) => (
+                            <span className="slot-chip" data-slot={slot.color} key={slot.color}>
+                              {eventSlotLabel(slot)}
+                            </span>
+                          ))}
+                          <span className="slot-chip" data-slot="unassigned">
+                            No timeslot
+                          </span>
+                        </div>
+                        <div
+                          className="team-grid-wrap"
+                          role="region"
+                          aria-label={`${team.name} events`}
+                          tabIndex={0}
+                        >
+                          <table className="team-grid team-events">
+                            <thead>
+                              <tr>
+                                <th scope="col">Event</th>
+                                {[1, 2, 3].map((n) => (
+                                  <th scope="col" key={n}>
+                                    Partner {n}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {[...eventsForDivision(team.division)]
+                                .sort((a, b) => a.name.localeCompare(b.name))
+                                .map((event) => (
+                                  <tr
+                                    key={event.id}
+                                    data-slot={
+                                      slotForEvent(event.id, team.division)?.color ?? 'unassigned'
+                                    }
+                                  >
+                                    <th scope="row">{event.name}</th>
+                                    {[0, 1, 2].map((seat) =>
+                                      seat >= partnerLimit(event.id) ? (
+                                        <td
+                                          key={seat}
+                                          className="team-seat-none"
+                                          aria-label="Not applicable"
+                                        />
+                                      ) : (
+                                        <td key={seat}>
+                                          <span className="community-seat">
+                                            {team.slots[event.id]?.[seat] ? (
+                                              <Link
+                                                href={`/students/${encodeURIComponent(team.slots[event.id][seat]!)}`}
+                                              >
+                                                {students.get(team.slots[event.id]?.[seat] ?? '')
+                                                  ?.name ?? 'Unassigned'}
+                                              </Link>
+                                            ) : (
+                                              'Unassigned'
+                                            )}
+                                          </span>
+                                        </td>
+                                      ),
+                                    )}
+                                  </tr>
+                                ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                )}
+                {tab === 'members' && (
+                  <section aria-label="Community members">
+                    <div className="dashboard-section-title">
+                      <h2>Everyone in your community.</h2>
+                    </div>
+                    <label className="search-field">
+                      <span className="sr-only">Search members</span>
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search members by name"
+                      />
+                    </label>
+                    <div className="an-table-wrap">
+                      <table className="an-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Member</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Division</th>
+                            <th scope="col">Teams</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.members
+                            .filter((m) =>
+                              m.name.toLowerCase().includes(search.trim().toLowerCase()),
+                            )
+                            .map((m) => (
+                              <tr key={m.id}>
+                                <th scope="row">
+                                  {m.role === 'student' ? (
+                                    <Link href={`/students/${encodeURIComponent(m.id)}`}>
+                                      {m.name}
+                                    </Link>
+                                  ) : (
+                                    m.name
+                                  )}
+                                </th>
+                                <td>{m.role === 'instructor' ? 'Instructor' : 'Student'}</td>
+                                <td>{m.division ? `Division ${m.division}` : '—'}</td>
+                                <td>
+                                  {data.analytics.teams
+                                    .filter((t) =>
+                                      Object.values(t.slots).some((seats) => seats.includes(m.id)),
+                                    )
+                                    .map((t) => t.name)
+                                    .join(', ') || '—'}
+                                </td>
                               </tr>
                             ))}
                         </tbody>
                       </table>
                     </div>
-                  </div>
+                    {!data.members.some((m) =>
+                      m.name.toLowerCase().includes(search.trim().toLowerCase()),
+                    ) && <p className="empty-state">No members match that name.</p>}
+                  </section>
                 )}
-              </section>
-            )}
-            {tab === 'members' && (
-              <section aria-label="Community members">
-                <div className="dashboard-section-title">
-                  <h2>Everyone in your community.</h2>
-                </div>
-                <label className="search-field">
-                  <span className="sr-only">Search members</span>
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search members by name"
-                  />
-                </label>
-                <div className="an-table-wrap">
-                  <table className="an-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Member</th>
-                        <th scope="col">Role</th>
-                        <th scope="col">Division</th>
-                        <th scope="col">Teams</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.members
-                        .filter((m) => m.name.toLowerCase().includes(search.trim().toLowerCase()))
-                        .map((m) => (
-                          <tr key={m.id}>
-                            <th scope="row">
-                              {m.role === 'student' ? (
-                                <Link href={`/students/${encodeURIComponent(m.id)}`}>{m.name}</Link>
-                              ) : (
-                                m.name
-                              )}
-                            </th>
-                            <td>{m.role === 'instructor' ? 'Instructor' : 'Student'}</td>
-                            <td>{m.division ? `Division ${m.division}` : '—'}</td>
-                            <td>
-                              {data.analytics.teams
-                                .filter((t) =>
-                                  Object.values(t.slots).some((seats) => seats.includes(m.id)),
-                                )
-                                .map((t) => t.name)
-                                .join(', ') || '—'}
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-                {!data.members.some((m) =>
-                  m.name.toLowerCase().includes(search.trim().toLowerCase()),
-                ) && <p className="empty-state">No members match that name.</p>}
-              </section>
-            )}
-          </div>
-        </>
-      )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

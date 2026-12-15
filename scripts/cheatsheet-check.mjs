@@ -221,9 +221,10 @@ try {
   await expect(p).toHaveURL(/\/dashboard\/student$/, { timeout: 30000 });
   await p.goto(base + '/dashboard/student/events/anatomy-and-physiology/cheatsheet-generator');
   await expect(p.getByRole('heading', { name: 'Your event, condensed.' })).toBeVisible();
-  await expect(p.getByText('North Science Academy', { exact: true })).toBeVisible();
+  await p.locator('.cheatsheet-card').getByText('Details', { exact: true }).click();
+  await expect(p.getByText('Shared by North Science Academy')).toBeVisible();
   await expect(p.locator('time')).toHaveAttribute('datetime', sheet.createdAt);
-  await p.getByRole('button', { name: 'Open & export' }).click();
+  await p.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(p.getByRole('button', { name: 'Print / save PDF' })).toBeEnabled();
   const printed = p.frameLocator('.sheet-preview iframe');
   await expect(printed.locator('.col figure.ref')).toHaveCount(1);

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight, LayoutDashboard, Users, Library, GraduationCap, Files, Settings, Trophy, LogOut,
+  ArrowRight,
   CalendarCheck2,
   Menu,
   Moon,
@@ -22,6 +22,11 @@ import { donationsOpen } from '@/lib/donate';
 import { eventsForDivision } from '@/lib/events';
 import { slotForEvent } from '@/lib/event-slots';
 import { MemberPresence } from './member-presence';
+import dynamic from 'next/dynamic';
+
+const StudentRail = dynamic(() => import('./orbit-rail').then((m) => m.StudentRail), {
+  ssr: false,
+});
 import './attendance-nav.css';
 
 const links = [
@@ -69,215 +74,206 @@ export function LandingNav() {
   const current = (href: string) =>
     path === href || (href === '/support' && path === '/donate') ? 'page' : undefined;
   return (
-    <> <header className="lx-nav">
-      <MemberPresence />
-      <div className="lx-nav-bar">
-        <Link href="/" className="lx-brand" aria-label="Akoizo home">
-          <span className="lx-brand-mark" aria-hidden="true" />
-          akoizo
-        </Link>
-        {event && division ? (
-          <Link
-            className="lx-nav-event"
-            data-slot={slotForEvent(event.id, division)?.color ?? 'unassigned'}
-            href={`/dashboard/student/events/${event.id}`}
-          >
-            <i aria-hidden="true" />
-            {event.name}
+    <>
+      {' '}
+      <header className="lx-nav">
+        <MemberPresence />
+        <div className="lx-nav-bar">
+          <Link href="/" className="lx-brand" aria-label="Akoizo home">
+            <span className="lx-brand-mark" aria-hidden="true" />
+            akoizo
           </Link>
-        ) : !isWorkspace ? (
-          <nav className="lx-nav-links" aria-label="Main navigation">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
-                {link.label}
-                {current(link.href) && <span className="lx-nav-glide" aria-hidden="true" />}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-        <div className="lx-nav-right">
-          {profile && (
+          {event && division ? (
             <Link
-              className="lx-nav-notes lx-nav-attendance"
-              href="/attendance"
-              title="Attendance"
-              aria-label="Attendance"
-              aria-current={current('/attendance')}
+              className="lx-nav-event"
+              data-slot={slotForEvent(event.id, division)?.color ?? 'unassigned'}
+              href={`/dashboard/student/events/${event.id}`}
             >
-              <CalendarCheck2 size={15} aria-hidden="true" />
-              <span>Attendance</span>
+              <i aria-hidden="true" />
+              {event.name}
             </Link>
-          )}
-          <button className="vx-nav-search" type="button" onClick={openCommandPalette}>
-            <Search size={14} aria-hidden="true" />
-            <span>Search</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          {profile && isWorkspace && (
-            <>
-              <Link
-                className="lx-nav-notes"
-                href="/notes"
-                aria-current={path.startsWith('/notes') ? 'page' : undefined}
-                title="Notes"
-              >
-                <NotebookPen size={15} aria-hidden="true" />
-                <span>Notes</span>
-              </Link>
-              <Link
-                className="lx-nav-text lx-nav-hide lx-nav-extra"
-                href="/community"
-                aria-current={current('/community')}
-              >
-                Community
-              </Link>
-              <Link
-                className="lx-nav-text lx-nav-hide lx-nav-extra"
-                href="/dashboard/binders"
-                aria-current={current('/dashboard/binders')}
-              >
-                Binders
-              </Link>
-              <Link
-                className="lx-nav-text lx-nav-hide lx-nav-extra"
-                href="/dashboard/courses"
-                aria-current={current('/dashboard/courses')}
-              >
-                Courses
-              </Link>
-              <Link
-                className="lx-nav-text lx-nav-hide lx-nav-extra"
-                href="/dashboard/cheatsheets"
-                aria-current={current('/dashboard/cheatsheets')}
-              >
-                Cheat sheets
-              </Link>
-              <Link
-                className="lx-nav-text lx-nav-hide lx-nav-extra"
-                href={`/settings/${profile.role}`}
-                aria-current={current(`/settings/${profile.role}`)}
-              >
-                Settings
-              </Link>
-              <button className="lx-nav-text lx-nav-hide" onClick={logout}>
-                Sign out
-              </button>
-            </>
-          )}
-          {profile ? (
-            <Link className="lx-btn lx-btn-primary lx-nav-hide" href={`/dashboard/${profile.role}`}>
-              My dashboard
-            </Link>
-          ) : (
-            <>
-              <Link className="lx-nav-text lx-nav-hide lx-nav-extra" href="/login/instructor">
-                Instructors
-              </Link>
-              <Link className="lx-btn lx-btn-primary lx-nav-hide" href="/login/student">
-                Student login
-              </Link>
-            </>
-          )}
-          <button
-            className="lx-icon-btn lx-theme"
-            onClick={toggleTheme}
-            aria-label="Switch color theme"
-          >
-            <Sun className="lx-sun" size={18} />
-            <Moon className="lx-moon" size={18} />
-          </button>
-          <button
-            className={`lx-icon-btn lx-menu-btn${event ? ' lx-menu-always' : ''}`}
-            aria-label={open ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={open}
-            aria-controls="lx-drawer"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-      {open && (
-        <nav id="lx-drawer" className="lx-drawer" aria-label="Mobile navigation">
-          {!isWorkspace &&
-            links.map((link) => (
-              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
-                {link.label} <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-            ))}
-          {profile && isWorkspace && (
-            <>
-              <Link href="/notes">
-                Notes <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/attendance">
-                Attendance <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/community">
-                Community <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href={`/settings/${profile.role}`}>
-                Settings <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/dashboard/binders">
-                Binders <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/dashboard/courses">
-                Courses <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/dashboard/cheatsheets">
-                Cheat sheets <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-            </>
-          )}
-          <div className="lx-drawer-actions">
-            {profile ? (
-              <>
-                <Link className="lx-btn lx-btn-primary" href={`/dashboard/${profile.role}`}>
-                  My dashboard
+          ) : !isWorkspace ? (
+            <nav className="lx-nav-links" aria-label="Main navigation">
+              {links.map((link) => (
+                <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+                  {link.label}
+                  {current(link.href) && <span className="lx-nav-glide" aria-hidden="true" />}
                 </Link>
-                {isWorkspace && (
-                  <button className="lx-btn lx-btn-line" onClick={logout}>
-                    Sign out
-                  </button>
-                )}
+              ))}
+            </nav>
+          ) : null}
+          <div className="lx-nav-right">
+            {profile && (
+              <Link
+                className="lx-nav-notes lx-nav-attendance"
+                href="/attendance"
+                title="Attendance"
+                aria-label="Attendance"
+                aria-current={current('/attendance')}
+              >
+                <CalendarCheck2 size={15} aria-hidden="true" />
+                <span>Attendance</span>
+              </Link>
+            )}
+            <button className="vx-nav-search" type="button" onClick={openCommandPalette}>
+              <Search size={14} aria-hidden="true" />
+              <span>Search</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            {profile && isWorkspace && (
+              <>
+                <Link
+                  className="lx-nav-notes"
+                  href="/notes"
+                  aria-current={path.startsWith('/notes') ? 'page' : undefined}
+                  title="Notes"
+                >
+                  <NotebookPen size={15} aria-hidden="true" />
+                  <span>Notes</span>
+                </Link>
+                <Link
+                  className="lx-nav-text lx-nav-hide lx-nav-extra"
+                  href="/community"
+                  aria-current={current('/community')}
+                >
+                  Community
+                </Link>
+                <Link
+                  className="lx-nav-text lx-nav-hide lx-nav-extra"
+                  href="/dashboard/binders"
+                  aria-current={current('/dashboard/binders')}
+                >
+                  Binders
+                </Link>
+                <Link
+                  className="lx-nav-text lx-nav-hide lx-nav-extra"
+                  href="/dashboard/courses"
+                  aria-current={current('/dashboard/courses')}
+                >
+                  Courses
+                </Link>
+                <Link
+                  className="lx-nav-text lx-nav-hide lx-nav-extra"
+                  href="/dashboard/cheatsheets"
+                  aria-current={current('/dashboard/cheatsheets')}
+                >
+                  Cheat sheets
+                </Link>
+                <Link
+                  className="lx-nav-text lx-nav-hide lx-nav-extra"
+                  href={`/settings/${profile.role}`}
+                  aria-current={current(`/settings/${profile.role}`)}
+                >
+                  Settings
+                </Link>
+                <button className="lx-nav-text lx-nav-hide" onClick={logout}>
+                  Sign out
+                </button>
               </>
+            )}
+            {profile ? (
+              <Link
+                className="lx-btn lx-btn-primary lx-nav-hide"
+                href={`/dashboard/${profile.role}`}
+              >
+                My dashboard
+              </Link>
             ) : (
               <>
-                <Link className="lx-btn lx-btn-primary" href="/login/student">
-                  Student login
+                <Link className="lx-nav-text lx-nav-hide lx-nav-extra" href="/login/instructor">
+                  Instructors
                 </Link>
-                <Link className="lx-btn lx-btn-line" href="/login/instructor">
-                  Instructor login
+                <Link className="lx-btn lx-btn-primary lx-nav-hide" href="/login/student">
+                  Student login
                 </Link>
               </>
             )}
+            <button
+              className="lx-icon-btn lx-theme"
+              onClick={toggleTheme}
+              aria-label="Switch color theme"
+            >
+              <Sun className="lx-sun" size={18} />
+              <Moon className="lx-moon" size={18} />
+            </button>
+            <button
+              className={`lx-icon-btn lx-menu-btn${event ? ' lx-menu-always' : ''}`}
+              aria-label={open ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={open}
+              aria-controls="lx-drawer"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-        </nav>
-      )}
-      <CommandPalette />
-      {error && (
-        <p className="form-error lx-nav-error" role="alert">
-          {error}
-        </p>
-      )}
-    </header>
-{profile?.role==='student' && isWorkspace && <aside className="orbit-rail">
-<Link href="/" className="lx-brand" aria-label="Akoizo home"><span className="lx-brand-mark" aria-hidden="true"/>akoizo</Link>
-<button onClick={openCommandPalette}><Search size={17}/>Search <kbd>Ctrl K</kbd></button>
-<nav aria-label="Student tools">{([
-['/dashboard/student','My dashboard',LayoutDashboard],
-['/attendance','Attendance',CalendarCheck2],
-['/notes','Notes',NotebookPen],
-['/community','Community',Users],
-['/dashboard/binders','Binders',Library],
-['/dashboard/courses','Courses',GraduationCap],
-['/dashboard/cheatsheets','Cheat sheets',Files],
-['/rankings','Rankings',Trophy],
-['/settings/student','Settings',Settings]
-] as const).map(([href,label,Icon])=><Link key={href} href={href} aria-current={current(href)}><Icon size={17}/>{label}</Link>)}</nav>
-<div className="orbit-account"><button onClick={toggleTheme}><Moon size={16}/>Switch theme</button><strong>{profile.displayName}</strong><small>{profile.schoolName}</small><button onClick={logout}><LogOut size={16}/>Sign out</button></div>
-</aside>}</>
+        </div>
+        {open && (
+          <nav id="lx-drawer" className="lx-drawer" aria-label="Mobile navigation">
+            {!isWorkspace &&
+              links.map((link) => (
+                <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+                  {link.label} <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+              ))}
+            {profile && isWorkspace && (
+              <>
+                <Link href="/notes">
+                  Notes <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/attendance">
+                  Attendance <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/community">
+                  Community <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href={`/settings/${profile.role}`}>
+                  Settings <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/dashboard/binders">
+                  Binders <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/dashboard/courses">
+                  Courses <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+                <Link href="/dashboard/cheatsheets">
+                  Cheat sheets <ArrowRight size={20} aria-hidden="true" />
+                </Link>
+              </>
+            )}
+            <div className="lx-drawer-actions">
+              {profile ? (
+                <>
+                  <Link className="lx-btn lx-btn-primary" href={`/dashboard/${profile.role}`}>
+                    My dashboard
+                  </Link>
+                  {isWorkspace && (
+                    <button className="lx-btn lx-btn-line" onClick={logout}>
+                      Sign out
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Link className="lx-btn lx-btn-primary" href="/login/student">
+                    Student login
+                  </Link>
+                  <Link className="lx-btn lx-btn-line" href="/login/instructor">
+                    Instructor login
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        )}
+        <CommandPalette />
+        {error && (
+          <p className="form-error lx-nav-error" role="alert">
+            {error}
+          </p>
+        )}
+      </header>
+      {profile?.role === 'student' && isWorkspace && <StudentRail onSignOut={logout} />}
+    </>
   );
 }
 

@@ -199,39 +199,41 @@ export function PracticeLibrary({ eventId }: { eventId: string }) {
                     </span>
                     <div>
                       <h2>{practiceTitle(test)}</h2>
-                      {test.origin && (
-                        <p>
-                          {test.origin === 'original'
-                            ? 'Akoizo original practice'
-                            : 'Repaired practice edition · authored replacements included'}
-                        </p>
-                      )}
                       <span
                         className={`practice-difficulty practice-difficulty-${test.difficulty.toLowerCase()}`}
                         title={`Estimated difficulty: ${test.difficultyReason}`}
                       >
                         {test.difficulty}
                       </span>
-                      <p>{test.topics.join(' · ')}</p>
-                      {test.gradingMode === 'ai-generated' && (
-                        <p>Auto Grade · AI-generated reference answers</p>
-                      )}
-                      <p>
-                        {test.topicMatch === 'current'
-                          ? `${PRACTICE_SEASON} topic match`
-                          : test.topicMatch === 'different'
-                            ? 'Historical topic rotation'
-                            : 'Topic alignment not verified'}
-                      </p>
                       <span>
                         {test.questionCount} answer fields <b>·</b> {test.maxScore} points <b>·</b>{' '}
                         {test.minutes} minutes
-                        <br />
-                        {test.scoringBasis}
                       </span>
                     </div>
                     <ChevronRight size={20} />
                   </Link>
+                  <details className="paper-details">
+                    <summary>Topics and scoring</summary>{' '}
+                    {test.origin && (
+                      <p>
+                        {test.origin === 'original'
+                          ? 'Akoizo original practice'
+                          : 'Repaired practice edition · authored replacements included'}
+                      </p>
+                    )}
+                    <p>{test.topics.join(' · ')}</p>
+                    {test.gradingMode === 'ai-generated' && (
+                      <p>Auto Grade · AI-generated reference answers</p>
+                    )}
+                    <p>
+                      {test.topicMatch === 'current'
+                        ? `${PRACTICE_SEASON} topic match`
+                        : test.topicMatch === 'different'
+                          ? 'Historical topic rotation'
+                          : 'Topic alignment not verified'}
+                    </p>
+                    <p>{test.scoringBasis}</p>
+                  </details>
                 </li>
               ))}
             </ul>

@@ -147,8 +147,8 @@ try {
   await expect(p.locator('.build-error')).toHaveCount(0);
   assert.equal(saveAttempts, 2);
   await p.goto(base + '/dashboard/courses');
-  await expect(p.getByRole('heading', { name: 'The course library.', exact: true })).toBeVisible();
-  await p.getByRole('button', { name: 'Open & export', exact: true }).click();
+  await expect(p.getByRole('heading', { name: 'Saved practice courses', exact: true })).toBeVisible();
+  await p.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(p.getByRole('button', { name: 'Download HTML', exact: true })).toBeEnabled();
   for (const format of ['html', 'pdf', 'png', 'docx']) {
     await p.getByLabel('Course export format', { exact: true }).selectOption(format);
@@ -194,7 +194,7 @@ try {
   await expect(p.getByLabel('Setup name', { exact: true })).toHaveValue(course.title);
   await p.goto(base + '/dashboard/cheatsheets');
   await expect(
-    p.getByRole('heading', { name: 'The cheat sheet library.', exact: true }),
+    p.getByRole('heading', { name: 'Cheat sheets', exact: true, level: 1 }),
   ).toBeVisible();
   await expect(
     p.getByRole('heading', { name: 'The Division C sheet library', exact: true }),
@@ -208,7 +208,7 @@ try {
     .getByRole('navigation', { name: 'Reference libraries' })
     .getByRole('link', { name: 'Binders', exact: true })
     .click();
-  await expect(p.getByRole('heading', { name: 'The binder library.', exact: true })).toBeVisible();
+  await expect(p.getByRole('heading', { name: 'Study binders', exact: true, level: 1 })).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
     'Passed: course save failure/retry, shared library, all four document exports (including Word diagram), saved-course reopening/reload, library tabs and mobile layout.',

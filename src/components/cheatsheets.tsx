@@ -9,7 +9,6 @@ import {
   FileText,
   Globe2,
   LoaderCircle,
-  Plus,
   Printer,
   RefreshCw,
   Sparkles,
@@ -56,10 +55,9 @@ export function CheatSheetLibraryPage() {
   const eligible =
     profile?.role === 'student' && (profile.division === 'B' || profile.division === 'C');
   return (
-    <main id="main" className="page-container">
+    <main id="main" className="page-container orbit-library-page">
       <PageHeading
         title="Cheat sheets"
-        description="Find event references shared by schools in your division."
         art="atom"
       />
       <ReferenceLibraryTabs current="cheatsheets" />
@@ -407,7 +405,6 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
               <Sparkles size={23} />
             </span>
             <div>
-              <span className="eyebrow">ONE SHEET. BOTH SIDES.</span>
               <h2 id="sheet-create-title">Your event, condensed.</h2>
               <p>
                 Build a dense {event.name} reference with Akoizo, grounded in the 2027 Division{' '}
@@ -547,7 +544,6 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
         <section className="sheet-viewer" aria-label="Cheat sheet preview">
           <div className="sheet-library-heading">
             <div>
-              <span className="eyebrow">FRONT + BACK</span>
               <h2>{sheet.title}</h2>
               <p>
                 {ready
@@ -637,9 +633,8 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
       <section className="sheet-library" aria-labelledby="sheet-library-title">
         <div className="sheet-library-heading">
           <div>
-            <span className="eyebrow">SHARED ACROSS COMMUNITIES</span>
             <h2 id="sheet-library-title">The Division {division} sheet library</h2>
-            <p>Open, print, or export any sheet. New sheets appear automatically.</p>
+
           </div>
           <button
             className="button button-secondary"
@@ -675,44 +670,41 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
         ) : (
           <div className="sheet-card-grid">
             {library.sheets.map((s) => (
-              <article className="sheet-card cheatsheet-card" key={s.id}>
+              <article className="sheet-card cheatsheet-card orbit-lib-card" key={s.id}>
                 <EventTile division={division} id={s.eventId} decorative />
-                <div className="sheet-card-top">
-                  <span>2 SIDES</span>
+                <div className="orbit-lib-copy">
+                  <h3>{s.title}</h3>
+                  <p>{[sheetEvents.find((e) => e.id === s.eventId)?.name, '2 sides'].filter(Boolean).join(', ')}</p>
                 </div>
-                <p className="sheet-event-name">
-                  {sheetEvents.find((e) => e.id === s.eventId)?.name}
-                </p>
-                <h3>{s.title}</h3>
-                <p className="sheet-card-meta">
-                  {s.level} · 2027 rules
-                  {s.imageCount > 0
-                    ? ` · ${s.imageCount} uploaded image${s.imageCount === 1 ? '' : 's'}`
-                    : ''}
-                </p>
-                {s.hasExclusions && (
-                  <span className="sheet-customized">Some known topics omitted</span>
-                )}
-                <p className="sheet-school">
-                  <Globe2 size={13} /> {s.schoolName}
-                </p>
-                <p className="sheet-date">
-                  Generated{' '}
-                  <time dateTime={s.createdAt}>
-                    {new Date(s.createdAt).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
-                  </time>
-                </p>
                 <button
                   className="button button-secondary"
                   disabled={Boolean(opening)}
                   onClick={() => void open(s.id)}
                 >
-                  {opening === s.id ? 'Opening…' : 'Open & export'}
-                  <Plus size={15} />
+                  {opening === s.id ? 'Opening…' : 'Open'}
                 </button>
+                <details className="orbit-lib-more">
+                  <summary>Details</summary>
+                  <p>
+                    {s.level}, 2027 rules
+                    {s.imageCount > 0
+                      ? `, ${s.imageCount} uploaded image${s.imageCount === 1 ? '' : 's'}`
+                      : ''}
+                  </p>
+                  {s.hasExclusions && <p>Some known topics omitted</p>}
+                  <p>
+                    <Globe2 size={13} aria-hidden="true" /> Shared by {s.schoolName}
+                  </p>
+                  <p>
+                    Generated{' '}
+                    <time dateTime={s.createdAt}>
+                      {new Date(s.createdAt).toLocaleString(undefined, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </time>
+                  </p>
+                </details>
               </article>
             ))}
           </div>

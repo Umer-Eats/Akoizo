@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { EventTile } from './event-tile';
 import {
   BookOpen,
   ChevronLeft,
@@ -134,17 +135,18 @@ export function InstructorEventCatalog({
               key={event.id}
             >
               <button className="event-card-link" onClick={() => onSelect(event)}>
-                <span className="eyebrow">{event.category.toUpperCase()}</span>
-                <h3>{event.name}</h3>
-                <span className="sr-only">
-                  {slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}
-                </span>
-                <div className="event-card-footer">
-                  <span>
-                    DIVISION {division} · {event.type.toUpperCase()}
-                    {event.special ? ' · SPECIAL' : ''}
+                <EventTile division={division} id={event.id} decorative />
+                <div className="catalog-copy">
+                  <h3>{event.name}</h3>
+                  <span className="sr-only">
+                    {slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}
                   </span>
-                  <span aria-hidden="true">↗</span>
+                  <div className="event-card-footer">
+                    <span>
+                      {event.type}
+                      {event.special ? ' (Special)' : ''}
+                    </span>
+                  </div>
                 </div>
               </button>
             </article>

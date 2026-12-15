@@ -149,12 +149,22 @@ try {
   await page.locator('form').getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/student$/);
 
-  // The Notes tab sits in the top bar.
-  await page.locator('.lx-nav').getByRole('link', { name: 'Notes' }).click();
+  // Open Notes from the desktop sidebar.
+  await page.locator('.orbit-rail').getByRole('link', { name: 'Notes' }).click();
   await expect(page).toHaveURL(/\/notes/);
   await expect(page.getByRole('heading', { name: 'Your notebooks', exact: true })).toBeVisible();
   await page.screenshot({ path: `${shots}/welcome.png` });
 
+  const width = async()=> (await page.locator('.nb-main').boundingBox()).width;
+  const initialWidth=await width();
+  await page.locator('.sidebar-toggle').click();
+  await expect(page.locator('.orbit-rail')).toBeHidden();
+  await page.locator('.nb-tree-btn').click();
+  await expect(page.locator('.nb-tree')).toBeHidden();
+  assert.ok(await width()>initialWidth+400);
+  await page.screenshot({path:shots+'/expanded.png'});
+  await page.locator('.sidebar-toggle').click();
+  await page.locator('.nb-tree-btn').click();
   // Auto-build: Astronomy's lessons become a notebook.
   await page.getByRole('button', { name: 'Build notes from my lessons' }).click();
   const dialog = page.getByRole('dialog');
@@ -287,7 +297,7 @@ try {
 
   // Beside the practice tests list: a page for that tool.
   await page.goto(`${base}/dashboard/student/events/astronomy/practice-tests`);
-  await expect(page.getByRole('heading', { name: 'Practice tests', level: 1 })).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.event-feature-nav [aria-current=page]').filter({hasText:/practice tests/i})).toBeVisible({ timeout: 30000 });
   await page.screenshot({ path: `${shots}/practice-tests.png` });
   await expect(page.locator('.nb-dock .nb-dock-book')).toContainText('Astronomy', { timeout: 15000 });
   await expect(page.locator('.nb-dock select option:checked')).toHaveText('Practice Tests');

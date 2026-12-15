@@ -46,6 +46,11 @@ export function StageNav({
 }) {
   return (
     <nav className="lf-stages" aria-label="Lesson stages">
+      <div className="reader-meter" aria-hidden="true">
+        {lessonStages.map((item) => (
+          <span key={item.id} data-done={done[item.id]} />
+        ))}
+      </div>
       <div role="tablist" aria-label="Lesson stages">
         {lessonStages.map((item, i) => {
           const Icon = item.icon;
@@ -82,7 +87,7 @@ export function StageNav({
                 <strong>
                   <span className="lf-stage-num">{i + 1}</span> {item.label}
                 </strong>
-                <small>{counts[item.id] ?? item.hint}</small>
+                <small>{done[item.id] ? 'Complete' : (counts[item.id] ?? item.hint)}</small>
               </span>
               {done[item.id] && <span className="sr-only"> (done)</span>}
             </button>

@@ -34,10 +34,13 @@ export function EventTile({
   division,
   id,
   decorative = false,
+  pct,
 }: {
   division: Division;
   id: string;
   decorative?: boolean;
+  /** Lesson progress, shown in the tile's top corner. */
+  pct?: number;
 }) {
   const event = eventTables[division].find((e) => e.id === id);
   if (!event) return null;
@@ -49,8 +52,24 @@ export function EventTile({
       title={event.name}
     >
       <small>{event.number}</small>
+      {pct !== undefined && <em className="bloom-tile-pct">{pct}%</em>}
       <strong aria-hidden="true">{event.symbol}</strong>
       <span>{event.name}</span>
+    </span>
+  );
+}
+
+/** Two letters for any title, the way event symbols are made. */
+export const titleSymbol = symbol;
+
+/** The event's symbol alone on its pale timeslot colour, for rows and lists. */
+export function EventSym({ division, id }: { division: Division; id: string }) {
+  const event = eventTables[division].find((e) => e.id === id);
+  if (!event) return null;
+  return (
+    <span className="o-sym" title={event.name} data-slot={event.slot} aria-hidden="true">
+      <small>{event.number}</small>
+      {event.symbol}
     </span>
   );
 }

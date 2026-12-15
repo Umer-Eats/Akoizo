@@ -1,0 +1,561 @@
+/* Lesson reader */
+.orbit-reader-main {
+  container: reading / inline-size;
+}
+:root .orbit-reader-main .lf-header {
+  padding: 18px;
+  gap: 10px;
+}
+:root .orbit-reader-main .lf-header-grid:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: start;
+  justify-content: space-between;
+}
+:root .lf-header-grid[hidden],
+.outline-toggle {
+  display: none;
+}
+:root .orbit-reader-main :is(.lf-objectives, .lf-ako) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+:root .orbit-reader-main .lf-objectives {
+  flex: 1 1 185px;
+}
+.lf-objectives summary,
+.paper-details summary {
+  cursor: pointer;
+  color: var(--o-blue-ink);
+  font-weight: 700;
+  padding: 9px 0;
+}
+:root .lf-objectives[open] ul {
+  margin: 8px 0;
+  display: grid;
+  gap: 8px;
+}
+:root .orbit-reader-main .lf-stages {
+  background: var(--o-card);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 10px #18244408;
+  backdrop-filter: none;
+}
+.reader-meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 5px;
+}
+.reader-meter span {
+  height: 3px;
+  background: var(--o-seg);
+  border-radius: 8px;
+}
+.reader-meter [data-done='true'] {
+  background: #22af88;
+}
+:root .lf-stages [role='tab'][aria-selected='true'] {
+  color: var(--o-blue-ink);
+  background: var(--o-blue-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+:root .lf-stages [role='tab'] {
+  padding: 9px;
+  gap: 7px;
+}
+:root .orbit-reader-main .lf-learn-main {
+  gap: 16px;
+}
+:root .orbit-reader-main .lf-section {
+  line-height: 1.7;
+}
+:root .orbit-reader-main .lf-stage-footer {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+:root
+  .orbit-reader-main
+  :is(.lesson-activities, .lf-lab-panel, #lesson-stage-checkpoint:not([hidden]), .lf-review) {
+  background: var(--o-card);
+  border: 1px solid var(--o-line);
+  padding: clamp(12px, 2cqi, 22px);
+  border-radius: 18px;
+  min-width: 0;
+}
+:root .orbit-reader-main .lf-lab-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 8px;
+}
+:root .lf-lab-picker button[aria-selected='true'] {
+  background: var(--o-blue-soft);
+  color: var(--o-blue-ink);
+}
+@media (min-width: 1100px) {
+  body:has(.orbit-rail) .lf-lesson {
+    --lf-sticky-top: 10px;
+  }
+}
+@container reading (max-width:700px) {
+  :root .orbit-reader-main .lf-learn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  :root .orbit-reader-main .lf-rail {
+    position: static;
+    grid-row: 1;
+    max-height: none;
+  }
+  :root .orbit-reader-main .lf-toc:not(:has(#lf-toc-list:not([hidden]))) {
+    width: fit-content;
+  }
+  :root .lf-stage-icon {
+    display: none;
+  }
+}
+@container reading (max-width:590px) {
+  :root .lf-stages [role='tablist'] {
+    gap: 2px;
+  }
+  :root .lf-stages [role='tab'] {
+    justify-content: center;
+    padding: 9px 0;
+    min-height: 44px;
+    text-align: center;
+  }
+  :root .lf-stage-text strong {
+    font-size: clamp(11px, 3.3cqi, 14px);
+    letter-spacing: -0.02em;
+  }
+  :root .lf-stage-text :is(small, .lf-stage-num) {
+    display: none;
+  }
+  :root .orbit-reader-main .lf-callouts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 980px) {
+  .orbit-outline .outline-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: 0;
+    font: 700 16px var(--font-body);
+    color: var(--o-blue-ink);
+    min-height: 42px;
+  }
+  .outline-toggle[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+  #course-choices[data-expanded='false'] {
+    display: none;
+  }
+}
+/* Test and rules tabs */
+:root .event-content .practice-test-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 12px;
+  align-items: start;
+  padding: 0;
+}
+:root .event-content .practice-test-list li {
+  background: var(--o-card);
+  border: 1px solid var(--o-line);
+  border-radius: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root .event-content .practice-test-list li > a {
+  background: transparent;
+  padding: 15px;
+  border: 0;
+  box-shadow: none;
+  gap: 12px;
+}
+:root .event-content .practice-test-list li > a:hover {
+  background: var(--o-soft);
+}
+:root .event-content .practice-test-list h2 {
+  font: 750 18px/1.3 var(--font-body);
+}
+.paper-details {
+  border-top: 1px solid var(--line);
+  margin: 0 15px;
+  font-size: 14px;
+}
+.paper-details p {
+  margin: 6px 0 12px;
+  color: var(--o-muted);
+}
+:root .event-content .rules-embed {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  width: 100%;
+  height: 75vh;
+}
+
+@container reading (min-width:701px) {
+  :root .orbit-reader-main .lf-learn:not(.is-toc-collapsed) {
+    grid-template-columns: minmax(0, 1fr) 194px;
+    gap: 16px;
+  }
+  :root .orbit-reader-main .lf-learn.is-toc-collapsed {
+    gap: 16px;
+  }
+}
+
+:root .o-chart svg {
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+}
+.o-chart text {
+  fill: var(--o-muted);
+  font: 600 13px var(--font-body);
+}
+.trend-head,
+.empty-chart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.trend-head strong {
+  font-size: 28px;
+  line-height: 1.2;
+}
+.trend-change,
+.trend-head span,
+.weekly-data,
+.empty-chart p {
+  font-size: 14px;
+  color: var(--o-muted);
+}
+.empty-chart .bloom-friend {
+  width: 86px;
+  position: static;
+  flex-shrink: 0;
+}
+.weekly-data summary {
+  cursor: pointer;
+  color: var(--o-blue-ink);
+  font-weight: 700;
+  padding: 8px 0;
+}
+.weekly-data div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.mine-progress {
+  display: block;
+  width: 80%;
+  height: 6px;
+  margin-top: 4px;
+  accent-color: var(--o-blue);
+}
+:root
+  :is(
+    .orbit-mine-rows,
+    .o-table-wrap,
+    .weekly-data,
+    .assignment-list,
+    .orbit-rail-body,
+    .orbit-outline,
+    .orbit-filters,
+    .practice-test-list,
+    .sheet-card-grid,
+    .orbit-lesson-main,
+    .orbit-browse-main > .event-grid,
+    .student-list,
+    .presentation-lessons
+  ) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--o-label) transparent;
+}
+:root :is(.orbit-mine-rows, .o-table-wrap, .weekly-data, .assignment-list) {
+  max-height: clamp(270px, 48vh, 480px);
+  overflow-y: auto;
+  scroll-padding-block: 40px;
+}
+
+:root .orbit-mine {
+  padding: 12px 16px 8px;
+  margin-top: 12px;
+}
+:root .orbit-mine header {
+  margin-bottom: 4px;
+  align-items: center;
+}
+:root .orbit-mine header .text-link {
+  padding: 4px 0;
+  min-height: 28px;
+}
+:root .orbit-mine-rows {
+  --event-height: 42px;
+  --head-height: 24px;
+  grid-template-rows: var(--head-height);
+  grid-auto-rows: var(--event-height);
+  max-height: calc(var(--head-height) + 3 * var(--event-height));
+  scroll-padding-block: var(--head-height) 0;
+  scroll-snap-type: y mandatory;
+}
+:root .orbit-mine-rows > a {
+  padding: 2px 4px;
+  scroll-snap-align: start;
+}
+:root .orbit-mine-rows > span {
+  line-height: var(--head-height);
+  padding-block: 0;
+}
+:root .live-dashboard .orbit-mine-rows .bloom-tile {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+:root .orbit-mine-rows .bloom-tile strong {
+  font-size: 15px;
+}
+@media (max-width: 600px) {
+  :root .orbit-mine {
+    padding-inline: 9px;
+  }
+  :root .orbit-mine-rows {
+    grid-template-columns: minmax(0, 1fr) 50px 54px 40px;
+    --event-height: 48px;
+  }
+  :root .orbit-mine-rows > span {
+    font-size: 10px;
+    letter-spacing: 0;
+    padding-inline: 1px;
+  }
+  :root .orbit-mine-rows > a {
+    padding-inline: 1px;
+  }
+  :root .orbit-mine-rows a > span {
+    font-size: 12px;
+  }
+  :root .orbit-mine-rows a > span:first-child {
+    gap: 5px;
+  }
+  :root .orbit-mine-rows a > span:first-child > strong {
+    white-space: normal;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    max-height: 3.3em;
+  }
+}
+
+:root .weekly-data {
+  max-height: 210px;
+}
+:root :is(.orbit-mine-rows > span, .o-table-wrap .o-table thead th, .weekly-data summary) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--o-card);
+}
+@media (min-width: 850px) {
+  :root
+    :is(
+      .practice-test-list,
+      .sheet-card-grid,
+      .orbit-lesson-main,
+      .orbit-browse-main > .event-grid,
+      .student-list,
+      .presentation-lessons
+    ):has(> :nth-child(7)) {
+    max-height: clamp(410px, 68vh, 810px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 5px 9px 8px 5px;
+    scroll-padding: 10px;
+    align-content: start;
+  }
+}
+@media print {
+  :root
+    :is(
+      .orbit-mine-rows,
+      .o-table-wrap,
+      .weekly-data,
+      .assignment-list,
+      .practice-test-list,
+      .sheet-card-grid,
+      .orbit-lesson-main,
+      .orbit-browse-main > .event-grid,
+      .student-list,
+      .presentation-lessons
+    ) {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+@media (min-width: 1100px) {
+  .orbit-rail .orbit-rail-events {
+    max-height: clamp(120px, 26vh, 320px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--o-label) transparent;
+  }
+}
+:root :is(.orbit-event-list, .orbit-mine-rows, .orbit-lib-card) .bloom-tile,
+:root .o-sym {
+  position: relative;
+  padding-top: 7px;
+}
+:root :is(.orbit-event-list, .orbit-mine-rows, .orbit-lib-card) .bloom-tile > small,
+:root .o-sym > small {
+  display: block;
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font: 700 9px/1 var(--font-body);
+  color: inherit;
+}
+#event-catalog {
+  scroll-margin-top: 90px;
+}
+
+body:has(.orbit-rail)
+  .ako-companion:not([data-guiding='true']):not(:hover):not(:focus-within)
+  .ako-bubble {
+  visibility: hidden;
+}
+:root .orbit-reader-main .lf-lesson {
+  gap: 16px;
+  padding: clamp(12px, 3cqi, 24px);
+}
+:root .orbit-reader-main .lf-header {
+  position: relative;
+  padding: 0;
+  margin-bottom: 0;
+  border: 0;
+  box-shadow: none;
+}
+:root .orbit-reader-main .lf-header .bloom-friend {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 78px;
+}
+:root .orbit-reader-main .lf-header :is(.lesson-meta, h2) {
+  padding-right: 78px;
+  max-width: none;
+  margin: 0;
+}
+:root .orbit-reader-main .lf-stages-anchor {
+  margin-bottom: -16px;
+  scroll-margin-top: calc(var(--lf-sticky-top) - 10px - var(--lf-clear, 0px));
+}
+@media (max-width: 980px) {
+  .orbit-reader .orbit-outline {
+    order: 0;
+    gap: 4px;
+    padding: 8px 14px 12px;
+  }
+  .orbit-reader {
+    gap: 12px;
+  }
+  #course-choices[data-expanded='true'] {
+    max-height: 54vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@container reading (max-width:500px) {
+  :root .orbit-reader-main .lf-header .bloom-friend {
+    width: 56px;
+  }
+  :root .orbit-reader-main .lf-header .lesson-meta {
+    min-height: 36px;
+    padding-right: 58px;
+  }
+  :root .orbit-reader-main .lf-header h2 {
+    padding: 0;
+    font-size: 22px;
+  }
+  :root .orbit-reader-main .lf-header-grid:not([hidden]) {
+    align-items: center;
+    gap: 6px;
+  }
+  :root .orbit-reader-main .lf-objectives:not([open]) {
+    flex: 0 1 auto;
+    font-size: 14px;
+  }
+}
+/* The theme applies to decorative art, leaving scientific figures and data keys intact. */
+:root:not([data-theme=light]){
+ --bg:#000;--surface:#101010;--surface-2:#191919;--lx-bg:#000;--lx-paper:#101010;--lx-glass:#000f;--o-bg:#000;--o-card:#101010;--o-soft:#171717;--o-seg:#212121;--o-blue-soft:#252525;--o-blue-ink:#eee;
+}
+:root:not([data-theme=light]) :is(.bloom-friend,.bloom-valley,.study-scene,.orbit-art,.wire-globe,.pixel-star,.mascot-wrap svg,.ako-pixel,.orbit-ako svg){filter:grayscale(1) invert(1) brightness(.68) contrast(1.28) drop-shadow(0 0 1px #888)}
+:root[data-theme=light] :is(.bloom-friend,.bloom-valley,.study-scene,.orbit-art,.wire-globe,.mascot-wrap svg,.ako-pixel,.orbit-ako svg){filter:contrast(.78) brightness(1.12)}
+:root[data-theme=light] :is(.vx-btn:not(.vx-btn-ghost),.lx-btn-primary,.button-primary,.lx-btn:hover,.lx-icon-btn:hover,.lx-seg button[aria-pressed=true],.nb-clip){background:var(--accent);border-color:var(--accent);color:white}
+:root[data-theme=light] .nb-clip button{color:white}
+:root .live-dashboard.drift>.stat-grid .stat-card,:root .att-stats .att-stat{padding:13px 16px}
+:root .live-dashboard.drift>.stat-grid .stat-card strong{font-size:30px}
+:root .live-dashboard.drift>.stat-grid .stat-card>span{letter-spacing:.04em;color:var(--muted)}
+/* Notes uses the entire workspace. */
+:root main.nb-page {padding:0;min-height:0;max-width:none;width:auto}
+:root .nb-page .nb-app {margin:0;max-width:none;height:calc(100dvh - 72px);min-height:0;border:0;box-shadow:none;border-radius:0;--nb-tree:clamp(220px,18vw,280px);--nb-side:clamp(206px,15vw,246px)}
+:root .nb-page :is(.nb-welcome,.nb-doc,.nb-trash){max-width:none;padding:18px clamp(14px,2vw,32px) 60px}
+:root .nb-page .nb-welcome{border:none;box-shadow:none}
+:root .nb-page .nb-welcome .bloom-friend{width:76px}
+:root .nb-page .nb-bar{gap:6px;padding:0 8px}
+:root .nb-page .nb-icon-btn.nb-links-toggle{display:none}
+:root .nb-page .nb-tree-btn{display:inline-grid}
+:root .nb-page .nb-app[data-links-hidden=true]{--nb-side:0px}
+.nb-app[data-links-hidden=true] .nb-side{display:none}
+@media(min-width:821px){
+.nb-app[data-files-hidden=true] .nb-body{grid-template-columns:minmax(0,1fr) var(--nb-side)}
+.nb-app[data-files-hidden=true] .nb-tree{display:none}
+}
+@media(max-width:1180px){:root .nb-page .nb-app{--nb-side:0px}}
+@media(min-width:1181px){:root .nb-page .nb-icon-btn.nb-links-toggle{display:inline-grid}}
+@media(min-width:1100px){
+:root body:has(.orbit-rail) .nb-page .nb-app{height:100dvh}
+}
+/* Community charts size to the panel, including inside the two navigation columns. */
+:root .community-page .dashboard-heading h1{font-size:clamp(24px,2.3vw,36px);overflow-wrap:anywhere}
+:root .orbit-community .orbit-browse-main {grid-template-columns:minmax(0,1fr);container:community / inline-size}
+:root .orbit-community :is(.orbit-browse-main,#community-panel,.an-root,.an-card,.an-tiles,.an-bars,.an-bars li,.an-plot,.an-trend,.an-bar,.an-bar-label,.stat-card,.an-table-wrap,.team-sheet,.community-tabs){min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root .orbit-community .an-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-bottom:12px}
+:root .orbit-community .an-tiles .stat-card{padding:12px;background:var(--surface);border:1px solid var(--line);line-height:1.35}
+:root .orbit-community .an-tiles .stat-card small{display:block;line-height:1.3}
+:root .orbit-community .an-bars{grid-template-columns:minmax(0,1fr);max-height:46vh;overflow-y:auto;scrollbar-width:thin}
+:root .orbit-community .an-bar{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 76px 16px;gap:8px;text-align:left}
+:root .orbit-community .an-bar-track{width:100%;min-width:0}
+:root .orbit-community .an-card-title :is(.tabs,.an-metrics){flex-wrap:wrap;max-width:100%}
+:root .orbit-community .an-table-wrap{overflow:auto;max-height:55vh}
+:root .orbit-community .an-card{padding:16px;margin-bottom:14px}
+@media(min-width:901px){:root .orbit-community{grid-template-columns:210px minmax(0,1fr);gap:16px}}
+@container community (max-width:680px){
+:root .orbit-community .an-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root .orbit-community .an-bar{grid-template-columns:minmax(0,1fr) auto 14px;gap:4px}
+:root .orbit-community .an-bar-track{grid-column:1/-1;grid-row:2}
+:root .orbit-community .an-card-title select{max-width:100%}
+:root .orbit-community .an-select{flex-wrap:wrap;min-width:0;max-width:100%}
+}
+.sidebar-toggle {display:none}
+@media(min-width:1100px){
+:root .sidebar-toggle {display:grid;position:fixed;left:calc(var(--rail) - 44px);top:19px;z-index:45;width:34px;height:34px;place-items:center;color:var(--muted);border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.sidebar-toggle[aria-expanded=false]+:is(.orbit-rail,.event-sidebar){display:none}
+:root body:has(.sidebar-toggle[aria-controls=site-sidebar][aria-expanded=false]){--rail:0px}
+:root .sidebar-toggle[aria-expanded=false]{left:0;top:46%;border-radius:0 10px 10px 0;width:26px;height:46px;padding:0}
+:root .sidebar-toggle:hover {color:var(--text);background:var(--surface-2)}
+:root .instructor-workspace>.sidebar-toggle{left:0;top:46%;border-radius:0 10px 10px 0}
+:root .instructor-workspace:has(.sidebar-toggle[aria-expanded=false]){grid-template-columns:minmax(0,1fr)}
+}
