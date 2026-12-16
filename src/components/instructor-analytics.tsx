@@ -82,7 +82,7 @@ function Tiles({ summary, students }: { summary: AnalyticsSummary; students: num
     [
       'Lessons completed',
       percent(lessonCompletion(summary)),
-      `${summary.lessons} of ${summary.lessonTotal} lessons in their events`,
+      `${summary.lessons} of ${summary.lessonTotal}`,
     ],
     ['Lesson accuracy', percent(lessonAccuracy(summary)), 'Checkpoint, practice, and labs'],
     ['Overall accuracy', percent(accuracy(summary.overall)), 'All graded test points'],
@@ -101,10 +101,18 @@ function Tiles({ summary, students }: { summary: AnalyticsSummary; students: num
   return (
     <div className="stat-grid an-tiles">
       {tiles.map(([name, value, hint]) => (
-        <div className="stat-card" key={name}>
+        <div className="stat-card" key={name} title={hint}>
           <span>{name}</span>
           <strong>{value}</strong>
-          <small>{hint}</small>
+          <small
+            className={
+              ['Students', 'Lesson accuracy', 'Overall accuracy', 'Total points'].includes(name)
+                ? 'sr-only'
+                : undefined
+            }
+          >
+            {hint}
+          </small>
         </div>
       ))}
     </div>

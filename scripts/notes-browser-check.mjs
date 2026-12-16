@@ -163,8 +163,14 @@ try {
   await expect(page.locator('.nb-tree')).toBeHidden();
   assert.ok(await width()>initialWidth+400);
   await page.screenshot({path:shots+'/expanded.png'});
-  await page.locator('.sidebar-toggle').click();
   await page.locator('.nb-tree-btn').click();
+  await page.goto(base + '/dashboard/student');
+  await expect(page.getByRole('button', {name:'Show sidebar'})).toBeVisible();
+  await expect(page.locator('#site-sidebar')).toBeHidden();
+  await page.goto(base + '/notes');
+  await page.getByRole('button', {name:'Show sidebar'}).click();
+  await expect(page.locator('#site-sidebar')).toBeVisible();
+  await expect(page.locator('.nb-tree')).toBeVisible();
   // Auto-build: Astronomy's lessons become a notebook.
   await page.getByRole('button', { name: 'Build notes from my lessons' }).click();
   const dialog = page.getByRole('dialog');
