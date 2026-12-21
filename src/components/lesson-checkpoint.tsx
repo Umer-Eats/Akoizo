@@ -117,7 +117,7 @@ export function CheckpointView({
     >
       <header className="lc-head">
         <div>
-          <p className="eyebrow">CHECKPOINT · CHECK AS YOU GO</p>
+          <p className="eyebrow">CHECKPOINT CHECK AS YOU GO</p>
           <h3 id="lesson-practice-title">Show what you learned</h3>
           <p>
             Answer a question, then check it straight away. Each answer is marked and explained, and
@@ -129,7 +129,7 @@ export function CheckpointView({
             {progress.correct}/{progress.total}
           </strong>
           <span>
-            correct · {progress.checked} of {progress.total} checked
+            correct {progress.checked} of {progress.total} checked
           </span>
         </p>
       </header>
@@ -182,7 +182,7 @@ export function CheckpointView({
         aria-labelledby="lc-prompt"
       >
         <p className="lc-meta">
-          Question {index + 1} of {questions.length} ·{' '}
+          Question {index + 1} of {questions.length}{' '}
           {q.type === 'mcq' ? 'Multiple choice' : 'Written answer'}
         </p>
         <h4 id="lc-prompt" className="lc-prompt">

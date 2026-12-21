@@ -1,3 +1,4 @@
+import { librarySelection } from './library-selection.ts';
 import { randomUUID } from 'node:crypto';
 import type { Database } from './school-service.ts';
 import { AppError, type Profile } from './domain.ts';
@@ -41,7 +42,9 @@ export async function listBinders(
   eventId: string | null,
   before: string | null,
   divisionFilter: string | null = null,
+  selection: string | null = null,
 ) {
+  const selected = librarySelection(selection);
   if (divisionFilter !== null && divisionFilter !== 'B' && divisionFilter !== 'C')
     throw new AppError(400, 'Choose Division B or C.');
   const division = divisionFilter as BinderDivision | null;
@@ -52,19 +55,21 @@ export async function listBinders(
   // Shared with every authenticated school member across schools and divisions. An event view
   // passes its division, since Division B and C events can share an id but not their rules.
   const rows = await db.all(
-    `SELECT ${columns} FROM binders WHERE status='published' ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''} ${before ? 'AND (generated_at<? OR (generated_at=? AND id<?))' : ''} ORDER BY generated_at DESC,id DESC LIMIT 25`,
+    `SELECT ${columns} FROM binders WHERE status='published' ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''} ${selected.sql} ${before ? 'AND (generated_at<? OR (generated_at=? AND id<?))' : ''} ORDER BY generated_at DESC,id DESC LIMIT 25`,
     ...(division ? [division] : []),
     ...(eventId ? [eventId] : []),
+    ...selected.values,
     ...(before ? [date, date, id] : []),
   );
   const binders = rows.slice(0, 24).map(card),
     last = binders.at(-1);
   const jobs = (
     await db.all(
-      `SELECT ${columns} FROM binders WHERE creator_id=? AND status IN ('generating','ready') ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''} ORDER BY created_at DESC LIMIT 10`,
+      `SELECT ${columns} FROM binders WHERE creator_id=? AND status IN ('generating','ready') ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''} ${selected.sql} ORDER BY created_at DESC LIMIT 10`,
       profile.id,
       ...(division ? [division] : []),
       ...(eventId ? [eventId] : []),
+    ...selected.values,
     )
   ).map(card);
   return {

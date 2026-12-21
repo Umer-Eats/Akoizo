@@ -60,17 +60,19 @@ export function StudentDirectory() {
         </div>
       </div>
       <div className="student-filters">
-        <label className="search-field">
-          <Search size={16} />
-          <span className="sr-only">Search students or communities</span>
-          <input
-            value={search}
-            placeholder="Search students or communities"
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
-            }}
-          />
+        <label>
+          Search
+          <span className="directory-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              value={search}
+              placeholder="Student or community"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+            />
+          </span>
         </label>
         <label>
           Community
@@ -100,7 +102,9 @@ export function StudentDirectory() {
           >
             <option value="">All divisions</option>
             {['A', 'B', 'C'].map((d) => (
-              <option key={d}>{d}</option>
+              <option key={d} value={d}>
+                Division {d}
+              </option>
             ))}
           </select>
         </label>

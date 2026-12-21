@@ -671,7 +671,7 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
                 <div className="att-panel-title">
                   <div>
                     <p className="o-lbl">The schedule</p>
-                    <h2>Event days · {workshops.length}</h2>
+                    <h2>Event days {workshops.length}</h2>
                   </div>
                 </div>
                 <div className="att-toolbar">
@@ -1116,7 +1116,7 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
                 >
                   {workshops.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.title} · {workshopDate(w)}
+                      {w.title} {workshopDate(w)}
                     </option>
                   ))}
                 </select>

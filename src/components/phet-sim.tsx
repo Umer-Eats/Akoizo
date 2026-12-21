@@ -27,7 +27,7 @@ export function PhetSim({ embed, lessonId }: { embed: PhetEmbed; lessonId: strin
   return (
     <section className="phet-sim" id={id} aria-labelledby={`${id}-title`}>
       <header>
-        <p className="eyebrow">GUIDED INVESTIGATION · PHET SIMULATION</p>
+        <p className="eyebrow">GUIDED INVESTIGATION PHET SIMULATION</p>
         <h4 id={`${id}-title`}>{embed.title}</h4>
         <p>{embed.why}</p>
       </header>
@@ -88,7 +88,7 @@ export function PhetSim({ embed, lessonId }: { embed: PhetEmbed; lessonId: strin
       </div>
       <fieldset className="phet-tasks">
         <legend>
-          Lab goals · tick each one when you have done it · {checked.length} of {embed.tasks.length}{' '}
+          Lab goals tick each one when you have done it {checked.length} of {embed.tasks.length}{' '}
           done
         </legend>
         {embed.tasks.map((task, i) => (

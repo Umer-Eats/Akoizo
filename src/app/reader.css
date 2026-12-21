@@ -635,7 +635,7 @@ body:has(.orbit-rail)
     height: 100dvh;
   }
 }
-/* Community charts size to the panel, including inside the two navigation columns. */
+/* Community charts size to the panel. */
 :root .community-page .dashboard-heading h1 {
   font-size: clamp(24px, 2.3vw, 36px);
   overflow-wrap: anywhere;
@@ -708,12 +708,6 @@ body:has(.orbit-rail)
 :root .orbit-community .an-card {
   padding: 16px;
   margin-bottom: 14px;
-}
-@media (min-width: 901px) {
-  :root .orbit-community {
-    grid-template-columns: 210px minmax(0, 1fr);
-    gap: 16px;
-  }
 }
 @container community (max-width:680px) {
   :root .orbit-community .an-tiles {

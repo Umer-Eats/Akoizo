@@ -26,61 +26,33 @@ export function AkoPixel() {
   );
 }
 
-/** The frame every sidebar shares: logo, search, the page's links, then theme, motion and account. */
-export function RailFrame({
-  search,
-  children,
-  extra,
-  onSignOut,
-}: {
-  search: string;
-  children: ReactNode;
-  extra?: ReactNode;
-  onSignOut: () => void;
-}) {
+/** The frame every sidebar shares: logo, search, the page's links, then theme and motion. */
+export function RailFrame({ search, children }: { search: string; children: ReactNode }) {
   const { profile } = useAuth();
-  const { motion, toggleMotion, toggleTheme } = useSettings();
-  const instructor = profile?.role === 'instructor';
+  const { theme, motion, toggleMotion, toggleTheme } = useSettings();
   return (
-    <><SidebarToggle id="site-sidebar"/><aside id="site-sidebar" className="orbit-rail" data-role={profile?.role}>
-      <Link href="/" className="lx-brand" aria-label="Akoizo home">
-        <span className="lx-brand-mark" aria-hidden="true" />
-        akoizo
-      </Link>
-      <button type="button" className="orbit-rail-search" onClick={openCommandPalette}>
-        <span>{search}</span>
-        <kbd>Ctrl K</kbd>
-      </button>
-      <div className="orbit-rail-body">{children}</div>
-      {extra}
-      <div className="orbit-rail-toggles">
-        <button type="button" onClick={toggleTheme}>
-          Theme
+    <>
+      <SidebarToggle id="site-sidebar" />
+      <aside id="site-sidebar" className="orbit-rail" data-role={profile?.role}>
+        <Link href="/" className="lx-brand" aria-label="Akoizo home">
+          <span className="lx-brand-mark" aria-hidden="true" />
+          akoizo
+        </Link>
+        <button type="button" className="orbit-rail-search" onClick={openCommandPalette}>
+          <span>{search}</span>
+          <kbd>Ctrl K</kbd>
         </button>
-        <button type="button" onClick={toggleMotion} aria-pressed={motion}>
-          {motion ? 'Motion on' : 'Motion off'}
-        </button>
-      </div>
-      <div className="orbit-account">
-        <i className={instructor ? 'is-instructor' : ''} aria-hidden="true" />
-        <div>
-          <strong>{profile?.displayName}</strong>
-          <small>
-            {instructor
-              ? 'Instructor'
-              : [
-                  profile?.schoolCommunityName || profile?.schoolName,
-                  profile?.division && `Div ${profile.division}`,
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-          </small>
+        <div className="orbit-rail-body">{children}</div>
+        <div className="orbit-rail-toggles">
+          <button type="button" onClick={toggleTheme}>
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
+          <button type="button" onClick={toggleMotion} aria-pressed={motion}>
+            {motion ? 'Motion on' : 'Motion off'}
+          </button>
         </div>
-        <button type="button" onClick={onSignOut}>
-          Sign out
-        </button>
-      </div>
-    </aside></>
+      </aside>
+    </>
   );
 }
 
@@ -96,7 +68,7 @@ const studentLinks = [
 ] as const;
 
 /** The student sidebar, with pending work and the student's own events. */
-export function StudentRail({ onSignOut }: { onSignOut: () => void }) {
+export function StudentRail() {
   const path = usePathname();
   const { profile, request } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -132,19 +104,7 @@ export function StudentRail({ onSignOut }: { onSignOut: () => void }) {
     .sort((a, b) => b.pct - a.pct || a.event.name.localeCompare(b.event.name));
   const eventPath = path.match(/^\/dashboard\/student\/events\/([^/]+)/)?.[1];
   return (
-    <RailFrame
-      search="Search events, notes"
-      onSignOut={onSignOut}
-      extra={
-        <Link className="orbit-ako" href="/settings/student#settings-ako">
-          <AkoPixel />
-          <span>
-            <strong>Ako</strong>
-            <small>Ask Ako anything</small>
-          </span>
-        </Link>
-      }
-    >
+    <RailFrame search="Search events, notes">
       <nav aria-label="Student tools">
         {studentLinks.map(([href, label]) => (
           <Link
@@ -166,7 +126,7 @@ export function StudentRail({ onSignOut }: { onSignOut: () => void }) {
           </Link>
         ))}
       </nav>
-      <p className="orbit-rail-label">My events · {mine.length}</p>
+      <p className="orbit-rail-label">My events {mine.length}</p>
       <nav aria-label="My events" className="orbit-rail-events">
         {mine.map(({ event, pct }) => (
           <Link
@@ -174,8 +134,10 @@ export function StudentRail({ onSignOut }: { onSignOut: () => void }) {
             href={`/dashboard/student/events/${event.id}/lessons`}
             aria-current={eventPath === event.id ? 'page' : undefined}
           >
-            <span>
-              <i data-slot={slotForEvent(event.id, division)?.color ?? 'unassigned'} />
+            <span
+              className="slot-title"
+              data-slot={slotForEvent(event.id, division)?.color ?? 'unassigned'}
+            >
               {event.name}
             </span>
             <small>{pct}%</small>

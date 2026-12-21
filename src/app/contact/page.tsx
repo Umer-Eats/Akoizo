@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { pageMetadata } from '@/lib/seo';
-import { Notes, PageHero } from '@/components/landing-page';
+import { RevealOnScroll } from '@/components/landing-clips';
+import { EmailClip, RosterClip } from '@/components/page-clips';
 
 export const metadata = pageMetadata('/contact');
 
@@ -23,48 +24,98 @@ export default function ContactPage() {
       'The Registration Team replies with instructor access. From there you create your school’s study group and share its joining password with your students.',
     ],
   ];
+  const questions = [
+    ['Does it cost anything?', 'No. Akoizo is free for every school, with no paywalls and no ads.'],
+    [
+      'How long does setup take?',
+      'The Registration Team replies by email with instructor access. From there you create your study group yourself.',
+    ],
+    [
+      'Which divisions are supported?',
+      'Division A, B and C, with lessons and practice tests for every event.',
+    ],
+  ];
   return (
-    <main id="main" className="lx-page">
-      <PageHero
-        label="Teachers and schools"
-        title="Add your school to Akoizo."
-        lead="Teachers, coaches, and schools: Akoizo is free for your whole Science Olympiad team. Email the Registration Team to have your school added, and your students can start studying together."
-      />
-
-      <Notes id="email" num={1} label="Write to us">
-        <div className="lx-mail">
-          <p className="lx-mono">Email</p>
-          <span className="lx-big">{contactEmail}</span>
-          <p>Questions, corrections, or ideas for a lesson are welcome at the same address.</p>
-          <div className="lx-actions">
-            <a className="lx-btn" href={mailto}>
-              <Mail size={18} aria-hidden="true" /> Email us
+    <main id="main" className="atlas home-long">
+      <RevealOnScroll />
+      <section className="home-hero atlas-split">
+        <div>
+          <small>Contact</small>
+          <h1>
+            Bring Akoizo
+            <br />
+            <span>to your school.</span>
+          </h1>
+          <p>Coaches can request a free account for the whole team. One email is all it takes.</p>
+          <div className="atlas-actions">
+            <a href={mailto}>
+              <Mail size={18} /> Email registration
             </a>
+            <Link href="/mission#who-we-are">Who runs Akoizo?</Link>
           </div>
+          <p className="page-address">{contactEmail}</p>
         </div>
-      </Notes>
+        <EmailClip to={contactEmail} />
+      </section>
 
-      <Notes
-        id="steps"
-        num={2}
-        label="What to include"
-        title="Three things to put in your email."
-        lead={
-          <Link className="lx-link" href="/mission#who-we-are">
-            Who runs Akoizo? <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-        }
-      >
-        <div className="lx-points">
-          {steps.map(([title, body], i) => (
-            <div className="lx-point" key={title}>
-              <span>Step {String(i + 1).padStart(2, '0')}</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </div>
+      <section className="home-block">
+        <header className="home-head">
+          <div>
+            <small>What to send</small>
+            <h2>Three things, then you are set.</h2>
+          </div>
+          <p>
+            Write it however you like. These details just help us set things up right the first
+            time.
+          </p>
+        </header>
+        <ol className="page-timeline">
+          {steps.map(([h, p], i) => (
+            <li key={h}>
+              <span className="page-num">0{i + 1}</span>
+              <div>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="atlas-split home-flip">
+        <RosterClip />
+        <div>
+          <small>After setup</small>
+          <h2>Your students join in seconds.</h2>
+          <p>
+            Share the joining password and watch your roster fill in. Every student lands on your
+            team, ready to pick their events.
+          </p>
+        </div>
+      </section>
+
+      <section id="questions" className="atlas-split">
+        <h2>Before you write</h2>
+        <div>
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
           ))}
         </div>
-      </Notes>
+      </section>
+
+      <section className="home-final">
+        <h2>Questions first? Just ask.</h2>
+        <p>{contactEmail}</p>
+        <div className="atlas-actions">
+          <a href={mailto}>
+            Email registration <ArrowUpRight size={18} />
+          </a>
+          <Link href="/coaches">What coaches get</Link>
+        </div>
+      </section>
     </main>
   );
 }

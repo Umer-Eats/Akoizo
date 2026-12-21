@@ -187,7 +187,7 @@ export function ScientificModelArt({
         </Label>
         <Leader points="200,242 365,222 447,222" />
         <Label x={459} y={227}>
-          Open lumen · radius {v.radius}%
+          Open lumen radius {v.radius}%
         </Label>
         <path
           d="M460 284h220"
@@ -202,7 +202,7 @@ export function ScientificModelArt({
           Driving pressure: {v.pressure}%
         </Label>
         <Label x={40} y={380}>
-          Dashed circle: baseline radius · Tissue layers are schematic.
+          Dashed circle: baseline radius Tissue layers are schematic.
         </Label>
       </>
     );
@@ -220,7 +220,7 @@ export function ScientificModelArt({
           Alveolar exchange regions
         </Label>
         <Label x={454} y={202}>
-          ONE BREATH · {v.tidal} mL
+          ONE BREATH {v.tidal} mL
         </Label>
         <rect x="454" y="220" width="250" height="36" rx="5" fill="var(--line)" />
         <rect x="454" y="220" width={(250 * v.dead) / 900} height="36" fill={s} />
@@ -239,7 +239,7 @@ export function ScientificModelArt({
           Fresh air: {fresh} mL
         </Label>
         <Label x={44} y={385}>
-          {v.rate} breaths/min · Branches and alveolar clusters are illustrative.
+          {v.rate} breaths/min Branches and alveolar clusters are illustrative.
         </Label>
       </>
     );
@@ -330,7 +330,7 @@ export function ScientificModelArt({
     art = (
       <>
         <Label x={36} y={35}>
-          SMALL INTESTINE · BRUSH BORDER
+          SMALL INTESTINE BRUSH BORDER
         </Label>
         <Label x={490} y={35}>
           ONWARD TO THE COLON
@@ -511,10 +511,10 @@ export function ScientificModelArt({
     art = (
       <>
         <Label x={40} y={35}>
-          PLAN VIEW · IDEAL ELLIPSE
+          PLAN VIEW IDEAL ELLIPSE
         </Label>
         <Label x={431} y={35}>
-          SIDE VIEW · IMPACT GEOMETRY
+          SIDE VIEW IMPACT GEOMETRY
         </Label>
         <rect
           x="34"
@@ -586,7 +586,7 @@ export function ScientificModelArt({
           {isFeedback
             ? 'Deviation from the set point'
             : isImmune
-              ? 'Antibody response · arbitrary units'
+              ? 'Antibody response arbitrary units'
               : 'Accumulated degree-hours'}
         </Label>
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
@@ -703,7 +703,7 @@ export function ScientificModelArt({
         </svg>
       </DiagramViewer>
       <figcaption>
-        {result.equation} · {result.interpretation}
+        {result.equation} {result.interpretation}
       </figcaption>
     </figure>
   );

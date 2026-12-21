@@ -1,16 +1,15 @@
-import type { ComponentProps, ReactNode } from 'react';
-import { Friend } from './science-friends';
+import type { ReactNode } from 'react';
 
 export function PageHeading({
   title,
   description,
-  art,
   children,
   className = '',
 }: {
   title: ReactNode;
   description?: ReactNode;
-  art?: ComponentProps<typeof Friend>['kind'];
+  /** Ignored: pages no longer show illustrations. */
+  art?: string;
   children?: ReactNode;
   className?: string;
 }) {
@@ -21,7 +20,6 @@ export function PageHeading({
         {description && <p>{description}</p>}
         {children}
       </div>
-      {art && <Friend kind={art} />}
     </header>
   );
 }

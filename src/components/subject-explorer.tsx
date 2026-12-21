@@ -581,7 +581,7 @@ function EpiLab({ sim, preview }: Props) {
       </div>
       <Plot label={`Synthetic onset histogram; six one-day bins with counts ${bins.join(', ')}`}>
         <text x="25" y="25">
-          Cases by synthetic onset day · equal-width one-day bins
+          Cases by synthetic onset day equal-width one-day bins
         </text>
         <path d="M65 55 V270 H600" className="subject-axis" />
         <text x="15" y="55">
@@ -746,7 +746,7 @@ function AstronomyLab({ sim, preview }: Props) {
         label={`H–R teaching diagram: temperature ${temperature}K, luminosity ${f(s.luminosity)} Lsun; temperature decreases rightward`}
       >
         <text x="25" y="23">
-          H–R diagram · fixed logarithmic axes · schematic class guides
+          H–R diagram fixed logarithmic axes schematic class guides
         </text>
         <path d="M70 45 V285 H580" className="subject-axis" />
         {[0.000001, 0.0001, 0.01, 1, 100, 10000, 1000000, 100000000].map((l) => (
@@ -774,7 +774,7 @@ function AstronomyLab({ sim, preview }: Props) {
         </text>
         <circle cx={x(temperature)} cy={y(s.luminosity)} r="8" className="subject-point" />
         <text x="320" y="335" textAnchor="middle">
-          Effective temperature (K) · hotter ← → cooler
+          Effective temperature (K) hotter ← → cooler
         </text>
         <text x="80" y="42">
           L / Lsun
@@ -876,7 +876,7 @@ function BotanyLab({ sim, preview }: Props) {
         label={`Generalized leaf cross-section; selected ${structure}; stomatal opening ${opening}%`}
       >
         <text x="20" y="24">
-          Generalized leaf cross-section · not every plant has this arrangement
+          Generalized leaf cross-section not every plant has this arrangement
         </text>
         <rect x="65" y="65" width="510" height="20" fill="#9bba81" />
         <text x="70" y="55">
@@ -920,7 +920,7 @@ function BotanyLab({ sim, preview }: Props) {
         <ellipse cx={320 - opening * 0.3} cy="255" rx="20" ry="10" fill="#499b61" />
         <ellipse cx={320 + opening * 0.3} cy="255" rx="20" ry="10" fill="#499b61" />
         <text x="80" y="310">
-          Mesophyll above · stomatal pore below · vein at right
+          Mesophyll above stomatal pore below vein at right
         </text>
       </Plot>
       {!preview && (
@@ -976,7 +976,7 @@ function BotanyLab({ sim, preview }: Props) {
         label={`Relative light-response curve at opening ${opening}%, water ${water}%; selected carbon-gain index ${f(response.gain)}`}
       >
         <text x="25" y="25">
-          Illustrative light response · fixed water and opening
+          Illustrative light response fixed water and opening
         </text>
         <path d="M60 55 V275 H585" className="subject-axis" />
         {[0, 50, 100].map((v) => (

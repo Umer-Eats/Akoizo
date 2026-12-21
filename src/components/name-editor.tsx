@@ -41,7 +41,7 @@ export function NameEditor({
       }}
     >
       <label htmlFor={`name-${member.id}`}>
-        {own ? 'Full name' : `${member.displayName} · Division ${member.division}`}
+        {own ? 'Full name' : `${member.displayName} Division ${member.division}`}
       </label>
       <div className="settings-input-row">
         <input

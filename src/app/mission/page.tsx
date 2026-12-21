@@ -1,8 +1,9 @@
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { donationsOpen } from '@/lib/donate';
-import { Notes, PageHero } from '@/components/landing-page';
+import { CountStats, RevealOnScroll, SchoolStrip } from '@/components/landing-clips';
+import { GrowClip, PriceClip, TogetherClip } from '@/components/page-clips';
 export const metadata = pageMetadata('/mission');
 
 const personalSite = 'https://www.heyumerqureshi.com';
@@ -55,7 +56,8 @@ export default function Page() {
     ],
   ];
   return (
-    <main id="main" className="lx-page">
+    <main id="main" className="atlas home-long">
+      <RevealOnScroll />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -69,96 +71,101 @@ export default function Page() {
           }).replace(/</g, '\\u003c'),
         }}
       />
-      <PageHero
-        label="Our mission"
-        title={
-          <>
-            More curiosity. More possibility. <span className="lx-mark">Always free.</span>
-          </>
-        }
-        lead="Akoizo helps students grow in their Science Olympiad journey through free lessons, practice, and a community that learns together. We’re here to make preparation feel a little less overwhelming, and a lot more possible."
+      <section className="home-hero page-hero-center">
+        <small>Our mission</small>
+        <h1>
+          Every team deserves
+          <br />
+          <span>the same chance to practice.</span>
+        </h1>
+        <p>
+          Akoizo puts Science Olympiad lessons, labs and tests in one place, free for every school.
+        </p>
+      </section>
+
+      <CountStats
+        stats={[
+          [369, 'free lessons'],
+          [360, 'free practice tests'],
+          [44, 'event courses'],
+          [0, 'ads, ever'],
+        ]}
       />
 
-      <Notes id="values" num={1} label="What we believe">
-        <div className="lx-points">
-          {values.map(([title, body], i) => (
-            <div className="lx-point" key={title}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <h2 className="lx-point-title">{title}</h2>
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
-      </Notes>
-
-      <Notes
-        id="who-we-are"
-        num={2}
-        label="The person behind Akoizo"
-        title="One student. Built for everyone."
-        lead={
-          <>
-            <p>
-              Akoizo is not a company. It is designed, written, and run by Umer Qureshi, a high
-              school student who believes good Science Olympiad study tools should reach every
-              student, whatever their circumstances.
-            </p>
-            <a className="lx-link" href={personalSite} target="_blank" rel="noopener noreferrer">
-              Visit heyumerqureshi.com <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </>
-        }
-      >
-        <div className="lx-points">
-          {story.map(([title, body], i) => (
-            <div className="lx-point" key={title}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
-      </Notes>
-
-      <Notes
-        id="beyond"
-        num={3}
-        label="Beyond Akoizo"
-        title="The same idea, in other places."
-        lead="Akoizo is one of several projects Umer has built for people who are usually left out. Along the way he took part in MIT’s MITES Semester, researching stem cell regeneration, and earned two VEX Robotics Worlds awards."
-      >
-        <div className="lx-points lx-points-4">
-          {work.map(([title, body]) => (
-            <div className="lx-point" key={title}>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
-        <a
-          className="lx-link lx-mt"
-          href={`${personalSite}/projects`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          See all of Umer’s projects <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </Notes>
-
-      <section className="lx-close" aria-labelledby="mission-close-title">
-        <div className="lx-wrap">
-          <p className="lx-mono">Open to every school</p>
-          <h2 id="mission-close-title">Built for curious minds.</h2>
-          <div className="lx-actions">
-            <Link className="lx-btn" href="/login/student">
-              Start your journey <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            {donationsOpen && (
-              <Link className="lx-btn lx-btn-line" href="/support">
-                Support Akoizo
-              </Link>
-            )}
+      <section id="values" className="home-block">
+        <header className="home-head">
+          <div>
+            <small>What we believe</small>
+            <h2>Three ideas behind every page.</h2>
           </div>
+          <p>They decide what we build next, and what we never will.</p>
+        </header>
+        <div className="page-trio">
+          {values.map(([h, p], i) => (
+            <article key={h}>
+              {[<PriceClip key="p" />, <GrowClip key="g" />, <TogetherClip key="t" />][i]}
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="who-we-are" className="atlas-split page-founder">
+        <div>
+          <small>Founder</small>
+          <h2>Umer Qureshi</h2>
+          <p>Student engineer and researcher from Pembroke Pines, Florida.</p>
+          <div className="atlas-actions">
+            <a href={personalSite}>
+              Visit Umer’s site <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+        <ol className="page-story">
+          {story.map(([h, p], i) => (
+            <li key={h}>
+              <span className="page-num">0{i + 1}</span>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <SchoolStrip />
+
+      <section className="home-block">
+        <header className="home-head">
+          <div>
+            <small>Beyond Akoizo</small>
+            <h2>Built by someone who builds.</h2>
+          </div>
+          <p>A few of the other projects Umer leads.</p>
+        </header>
+        <div className="page-grid">
+          {work.map(([h, p]) => (
+            <article key={h}>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </article>
+          ))}
+        </div>
+        <a className="page-more" href={personalSite + '/projects'}>
+          All projects <ArrowUpRight size={16} />
+        </a>
+      </section>
+
+      <section className="home-final">
+        <h2>Start practicing today.</h2>
+        <p>Every lesson and every test is free, for every school.</p>
+        <div className="atlas-actions">
+          <Link href="/login/student">Start studying</Link>
+          {donationsOpen ? (
+            <Link href="/support">Support Akoizo</Link>
+          ) : (
+            <Link href="/contact">Add your school</Link>
+          )}
         </div>
       </section>
     </main>

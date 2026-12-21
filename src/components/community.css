@@ -3,12 +3,17 @@
     padding-top: 72px;
     padding-bottom: 80px;
   }
+  .community-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .community-status {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
-    margin: 24px 0;
+    gap: 4px 12px;
+    margin-top: 12px;
     color: var(--muted);
     font-size: 0.8rem;
   }
@@ -43,4 +48,12 @@
       padding-top: 40px;
     }
   }
+}
+
+:root .community-page .dashboard-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }

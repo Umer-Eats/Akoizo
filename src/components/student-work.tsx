@@ -1,8 +1,5 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Friend } from './science-friends';
-import { EventSym } from './event-tile';
-import type { Division } from '@/lib/events';
 import type { WorkRecord } from '@/lib/domain';
 import { useAuth, authMessage } from './auth-context';
 
@@ -63,7 +60,6 @@ function AccuracyOverTime({ records }: { records: WorkRecord[] }) {
       <p className="o-lbl">Weekly accuracy</p>
       {!latest ? (
         <div className="empty-chart">
-          <Friend kind="sprout" />
           <p>Finish a graded activity to see your first score here.</p>
         </div>
       ) : (
@@ -140,12 +136,10 @@ export function StudentWork({
   studentId,
   refreshed,
   split,
-  division = 'C',
 }: {
   studentId?: string;
   /** Shown beside the summary tiles, as on the student's own progress tab. */
   split?: ReactNode;
-  division?: Division;
   /** Changes whenever the dashboard refreshes, so the records reload with it. */
   refreshed?: unknown;
 }) {
@@ -205,7 +199,7 @@ export function StudentWork({
       <div className="o-card-head">
         <div>
           <h2>Submitted work.</h2>
-          <p className="o-lbl">Lessons · Presentations · Labs · Practice tests</p>
+          <p className="o-lbl">Lessons Presentations Labs Practice tests</p>
         </div>
         <div className="o-seg" role="group" aria-label="Work to show">
           {filters.map(([label, type]) => (
@@ -237,17 +231,14 @@ export function StudentWork({
                     <span className="o-chip">{typeName(record.type)}</span>
                   </td>
                   <td>
-                    <span className="o-event">
-                      <EventSym division={division} id={record.eventId} />
-                      {record.eventName}
-                    </span>
+                    <span className="o-event">{record.eventName}</span>
                   </td>
                   <td>
                     {record.type === 'Lab'
                       ? `${record.percentage}% accuracy`
                       : record.type === 'Lesson' || record.type === 'Presentation'
-                        ? `Completed${record.percentage === null ? '' : ` · ${record.score} / ${record.maxScore} (${record.percentage}%)`}`
-                        : `${record.score} / ${record.maxScore} · ${record.percentage ?? 0}%`}
+                        ? `Completed${record.percentage === null ? '' : ` ${record.score} / ${record.maxScore} (${record.percentage}%)`}`
+                        : `${record.score} / ${record.maxScore} ${record.percentage ?? 0}%`}
                   </td>
                   <td className="o-muted">
                     <time dateTime={record.completedAt}>

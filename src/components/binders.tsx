@@ -1,5 +1,6 @@
 'use client';
-import { EventTile } from './event-tile';
+import { LibraryEvents } from './library-events';
+import { slotForEvent } from '@/lib/event-slots';
 import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -10,7 +11,6 @@ import {
   Globe2,
   LoaderCircle,
   Printer,
-  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
@@ -112,10 +112,9 @@ export function Binders({ eventId }: { eventId?: string }) {
       const revision = ++sequence.current;
       setLoading(true);
       try {
-        const [filterDivision, filterEvent] = filter.split(':');
         const params = new URLSearchParams({
-          ...(filter ? { eventId: filterEvent, division: filterDivision } : {}),
-          ...(!filter && scope ? { division: scope } : {}),
+          ...(filter ? { events: filter } : {}),
+          ...(scope ? { division: scope } : {}),
           ...(cursor ? { before: cursor } : {}),
         });
         const result = await request<BinderLibrary>(`/api/binders?${params}`);
@@ -356,6 +355,18 @@ export function Binders({ eventId }: { eventId?: string }) {
   const jobTotal = job ? binderContentPages(job.pageCount) : 0;
   return (
     <div className="cheatsheets binders">
+      {!eventId && (
+        <div className="library-toolbar">
+          <ReferenceLibraryTabs current="binders" />
+          <button
+            className="button button-secondary"
+            disabled={loading}
+            onClick={() => void refresh()}
+          >
+            Refresh
+          </button>
+        </div>
+      )}
       {event && recommendation && canCreate && (
         <section className="sheet-create o-card">
           <div className="sheet-intro">
@@ -428,7 +439,7 @@ export function Binders({ eventId }: { eventId?: string }) {
                       aria-pressed={pageCount === pages}
                       onClick={() => setPageCount(pages)}
                     >
-                      {label} · {pages}
+                      {label} {pages}
                     </button>
                   ))}
                 </div>
@@ -500,7 +511,6 @@ export function Binders({ eventId }: { eventId?: string }) {
                       key={t}
                       style={{ '--slot': binderPalette[i] } as React.CSSProperties}
                     >
-                      <i aria-hidden="true" />
                       {t}
                     </span>
                   ))}
@@ -512,7 +522,7 @@ export function Binders({ eventId }: { eventId?: string }) {
                 part of the shared binder. Only upload material you can share.
               </p>
               <button className="button button-primary o-btn" data-tone="blue" type="submit">
-                <Sparkles size={17} /> {busy ? 'Building your binder…' : 'Generate & share binder'}
+                {busy ? 'Building your binder…' : 'Generate & share binder'}
               </button>
             </fieldset>
           </form>
@@ -525,8 +535,8 @@ export function Binders({ eventId }: { eventId?: string }) {
         <aside className="o-card binder-own-words">
           <h3>Prefer your own words?</h3>
           <p>
-            Write {event.name} notes in your own words, then attach them here so your binder
-            builds on what you already know.
+            Write {event.name} notes in your own words, then attach them here so your binder builds
+            on what you already know.
           </p>
           <Link className="o-btn" data-size="sm" href="/notes">
             Open my notes
@@ -548,7 +558,6 @@ export function Binders({ eventId }: { eventId?: string }) {
                 : job.plannedPages
                   ? `Outlining topics: ${job.plannedPages} of ${jobTotal} pages planned`
                   : 'Planning the sections and table of contents'}{' '}
-              ·{' '}
               {retrying
                 ? `Akoizo was slow to answer; retrying (${retrying} of 4)`
                 : busy
@@ -607,7 +616,7 @@ export function Binders({ eventId }: { eventId?: string }) {
             <div>
               <h2>{binder.title}</h2>
               <p>
-                {binder.pageCount} pages · {binder.plan.sections.length} tabbed sections ·{' '}
+                {binder.pageCount} pages {binder.plan.sections.length} tabbed sections{' '}
                 {binder.status === 'published'
                   ? 'Shared across all schools'
                   : ready
@@ -686,30 +695,19 @@ export function Binders({ eventId }: { eventId?: string }) {
           </div>
         </section>
       )}
-      <section className="sheet-library">
-        <div className="sheet-library-heading">
-          <div>
-            <h2>Shared binders</h2>
+      <section className="sheet-library" aria-label="binders">
+        {eventId && (
+          <div className="library-toolbar">
+            <button
+              className="button button-secondary"
+              disabled={loading}
+              onClick={() => void refresh()}
+            >
+              Refresh
+            </button>
           </div>
-          <button
-            className="button button-secondary"
-            disabled={loading}
-            onClick={() => void refresh()}
-          >
-            Refresh
-          </button>
-        </div>
-        <label className="sheet-filter">
-          Show event
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All binder events</option>
-            {filterEvents.map((e) => (
-              <option key={e.key} value={e.key}>
-                {scope ? e.name : `${e.name} (Division ${e.division})`}
-              </option>
-            ))}
-          </select>
-        </label>
+        )}
+        <LibraryEvents events={filterEvents} value={filter} onChange={setFilter} />
         {loading && (
           <p role="status">
             <LoaderCircle size={16} className="sheet-spin" /> Loading binders…
@@ -728,17 +726,20 @@ export function Binders({ eventId }: { eventId?: string }) {
         <div className="sheet-card-grid">
           {library.binders.map((b) => (
             <article className="sheet-card binder-card orbit-lib-card" key={b.id}>
-              {event ? (
-                <span className="binder-page-tile" aria-hidden="true">
-                  <strong>{b.pageCount}</strong>
-                  <small>pages</small>
-                </span>
-              ) : (
-                <EventTile division={b.division ?? 'C'} id={b.eventId} decorative />
-              )}
               <div className="orbit-lib-copy">
                 <h3>{b.title}</h3>
-                <p>{[eventName(b), `${b.pageCount} pages`].filter(Boolean).join(', ')}</p>
+                <p>
+                  <span
+                    className="slot-title"
+                    data-slot={slotForEvent(b.eventId, b.division ?? 'C')?.color}
+                  >
+                    {eventName(b)}
+                  </span>{' '}
+                  <span>
+                    {b.pageCount} {b.pageCount === 1 ? 'page' : 'pages'}
+                  </span>
+                  <span>Division {b.division ?? 'C'}</span>
+                </p>
               </div>
               <button
                 className="button button-secondary"
@@ -749,9 +750,7 @@ export function Binders({ eventId }: { eventId?: string }) {
               </button>
               <details className="orbit-lib-more">
                 <summary>Details</summary>
-                <p>
-                  Division {b.division ?? 'C'}, {b.level}, 2027 rules, illustrated
-                </p>
+                <p>{b.level}, 2027 rules, illustrated</p>
                 <p>
                   <Globe2 size={13} aria-hidden="true" /> Shared by {b.schoolName}
                 </p>
@@ -785,11 +784,8 @@ export function BinderLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
     <main id="main" className="page-container orbit-library-page">
-      <PageHeading
-        title="Study binders"
-        art="sprout"
-      />
-      <ReferenceLibraryTabs current="binders" />
+      <PageHeading title="Study binders" art="sprout" />
+      {(loading || !profile) && <ReferenceLibraryTabs current="binders" />}
       {loading ? (
         <p role="status">Loading your account…</p>
       ) : profile ? (

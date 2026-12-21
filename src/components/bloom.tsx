@@ -12,9 +12,9 @@ export function EventTable() {
   const current =
     items.find((e) => e.id === hover) ?? items.find((e) => e.id === 'astronomy') ?? items[0];
   return (
-    <section className="bloom-table" aria-label="Explore events">
+    <section className="bloom-table element-panel" aria-label="Explore events">
       <div className="bloom-bar">
-        <h2>Explore the events</h2>
+        <h2>{items.length} events</h2>
         <div className="bloom-switch">
           {(['A', 'B', 'C'] as const).map((d) => (
             <button
@@ -31,7 +31,7 @@ export function EventTable() {
           ))}
         </div>
       </div>
-      <div className="bloom-grid" data-division={division}>
+      <div className="element-grid" data-division={division}>
         {items.map((e) => (
           <Link
             key={e.id}

@@ -100,11 +100,11 @@ function StudentPicker({
         <div className="assign-modal-heading">
           <div>
             <p className="eyebrow">
-              {team.name.toUpperCase()} ·{' '}
+              {team.name.toUpperCase()}{' '}
               {slot ? eventSlotLabel(slot).toUpperCase() : 'NO TIMESLOT'}
             </p>
             <h2>
-              {event.name} · Partner {seat + 1}
+              {event.name} Partner {seat + 1}
             </h2>
             <p>Select the student who competes in this event.</p>
           </div>

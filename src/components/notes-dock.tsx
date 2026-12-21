@@ -5,7 +5,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Highlighter, NotebookPen, Plus, WandSparkles, X } from 'lucide-react';
+import { ArrowUpRight, Highlighter, NotebookPen, Plus, X } from 'lucide-react';
 import { useAuth } from './auth-context';
 import { NoteEditor, type EditorHandle } from './note-editor';
 import { createSaver, useStudyContext, type SaveState } from './notes-store';
@@ -58,7 +58,7 @@ function DockResizer() {
       aria-valuemax={900}
       aria-valuenow={width ?? undefined}
       tabIndex={0}
-      title="Drag to resize · double-click to reset"
+      title="Drag to resize double-click to reset"
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.preventDefault();
@@ -346,8 +346,8 @@ export function NotesDock() {
         <aside className="nb-dock" aria-label="Notes" data-slot={data?.notebook.color}>
           <DockResizer />
           <header className="nb-dock-head">
-            <p className="nb-dock-book">
-              <i aria-hidden="true" /> {data?.notebook.title ?? context!.eventName}
+            <p className="nb-dock-book slot-title">
+              {data?.notebook.title ?? context!.eventName}
               <span>notes</span>
             </p>
             <Link
@@ -424,7 +424,6 @@ export function NotesDock() {
                   onClick={draftFromLesson}
                   disabled={drafting}
                 >
-                  <WandSparkles size={14} aria-hidden="true" />
                   {drafting
                     ? 'Building notes…'
                     : words < 3

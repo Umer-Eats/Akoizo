@@ -95,6 +95,10 @@ test('course library pagination and division/event filters never repeat or omit 
     const second = await listCourses(db, student, 'electric-vehicle', 'C', first.nextCursor);
     assert.equal(second.courses.length, 3);
     assert.equal(second.nextCursor, null);
+    const mixed = await listCourses(db, student, null, null, first.nextCursor, 'B:scrambler,C:electric-vehicle');
+    assert.deepEqual(mixed.courses, second.courses);
+    const excluded = await listCourses(db, student, null, null, null, 'B:electric-vehicle,C:mission-possible');
+    assert.equal(excluded.courses.length, 0);
     assert.equal(new Set([...first.courses, ...second.courses].map((c) => c.id)).size, 27);
     await assert.rejects(listCourses(db, student, null, 'A', null), { status: 400 });
     await assert.rejects(listCourses(db, student, null, null, 'bad cursor'), { status: 400 });

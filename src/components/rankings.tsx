@@ -73,11 +73,26 @@ export function Rankings() {
       ? `${row.competitiveRank.placements}/${PLACEMENT_TESTS} placement tests`
       : rankLabel(row.competitiveRank);
   return (
-    <main id="main" className="page-container orbit-rankings">
-      <header className="o-rank-head">
-
-        <h1>Global Rankings</h1>
-
+    <section id="board" className="orbit-rankings rank-embed" aria-label="Leaderboard">
+      <header className="atlas-band">
+        <div>
+          <small>Live board</small>
+          <h2>Global rankings</h2>
+        </div>
+        {!loading && !error && (
+          <div className="atlas-stats">
+            {[
+              [results.length, 'Students shown'],
+              [new Set(results.map((r) => r.schoolId)).size, 'Schools shown'],
+              [results[0]?.points ?? 0, 'Top points'],
+            ].map(([n, label]) => (
+              <div key={label}>
+                <strong>{n}</strong>
+                {label}
+              </div>
+            ))}
+          </div>
+        )}
       </header>
       <section className="o-card o-rank-filters" aria-label="Find ranked students">
         <div className="o-seg" role="group" aria-label="Filter rankings by division">
@@ -116,7 +131,7 @@ export function Rankings() {
       <div className="o-rank-layout">
         <section className="o-card o-rank-board" aria-labelledby="rank-board-title">
           <div className="o-card-head">
-            <h2 id="rank-board-title">Top 500 · all time</h2>
+            <h2 id="rank-board-title">Top 500 all time</h2>
             <span className="o-muted">Up to 100 points per ranked test</span>
           </div>
           <p className="sr-only" aria-live="polite">
@@ -211,7 +226,7 @@ export function Rankings() {
               <>
                 <strong>#{mine + 1}</strong>
                 <p className="o-muted">
-                  {rows[mine].points.toLocaleString('en-US')} points · {rankLine(rows[mine])}
+                  {rows[mine].points.toLocaleString('en-US')} points {rankLine(rows[mine])}
                 </p>
                 <Link
                   className="o-btn"
@@ -262,6 +277,6 @@ export function Rankings() {
           </p>
         </aside>
       </div>
-    </main>
+    </section>
   );
 }

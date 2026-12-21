@@ -51,13 +51,13 @@ export function LessonReferenceFigure({ figure }: { figure: Figure }) {
       ) : (
         <p className="atlas-credit">
           <a href={figure.source} target="_blank" rel="noreferrer">
-            {figure.author} · source
+            {figure.author} source
           </a>{' '}
-          ·{' '}
+{' '}
           <a href={figure.licenseUrl} target="_blank" rel="noreferrer">
             {figure.license}
           </a>{' '}
-          · Unmodified
+          Unmodified
         </p>
       )}
       <p>

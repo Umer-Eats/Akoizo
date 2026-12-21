@@ -151,8 +151,7 @@ export function HomeShowcase() {
               onClick={() => setActive(index)}
             >
               <item.icon size={15} aria-hidden="true" />
-              {item.label}
-              {item.event && <i aria-hidden="true" />}
+              {item.event ? <span className="slot-title">{item.label}</span> : item.label}
             </button>
           );
         })}
@@ -179,12 +178,12 @@ export function HomeShowcase() {
         </figure>
         <div className="vx-showcase-side" key={clip.id}>
           {clip.event && slot ? (
-            <p className="vx-showcase-event">
-              <i aria-hidden="true" /> {clip.event.name} · {slot.label} timeslot
+            <p className="vx-showcase-event slot-title">
+              {clip.event.name} {slot.label} timeslot
             </p>
           ) : (
             <p className="vx-showcase-event">
-              <i aria-hidden="true" /> Student dashboard
+              Student dashboard
             </p>
           )}
           <h3>{clip.title}</h3>

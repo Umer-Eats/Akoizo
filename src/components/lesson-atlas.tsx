@@ -29,7 +29,7 @@ export function ProcessAtlas({ entry, compact = false }: { entry: AtlasEntry; co
       style={{ '--steps': entry.steps.length } as CSSProperties}
     >
       <figcaption>
-        <span className="eyebrow">HOW IT WORKS · {entry.steps.length} STEPS</span>
+        <span className="eyebrow">HOW IT WORKS {entry.steps.length} STEPS</span>
         <strong>{entry.title}</strong>
       </figcaption>
       <ol className="process-path" aria-label="Steps">
@@ -155,13 +155,13 @@ export function SourceImage({ image }: { image: AtlasImage }) {
       </button>
       <p className="atlas-credit">
         <a href={source.source} target="_blank" rel="noreferrer">
-          {source.author} · source
+          {source.author} source
         </a>{' '}
-        ·{' '}
+{' '}
         <a href={source.licenseUrl} target="_blank" rel="noreferrer">
           {source.license}
         </a>{' '}
-        · Unmodified
+        Unmodified
       </p>
       {image === 'skin-structure' && (
         <p>
@@ -219,7 +219,7 @@ export function SourceImage({ image }: { image: AtlasImage }) {
           />
         </div>
         <p className="atlas-credit">
-          <a href={source.source}>{source.author}</a> ·{' '}
+          <a href={source.source}>{source.author}</a>{' '}
           <a href={source.licenseUrl}>{source.license}</a>
         </p>
       </dialog>
@@ -321,7 +321,7 @@ export function RelationshipChart({ model }: { model: ModelId }) {
         <strong>
           {fmt(metric.value)} {metric.unit}
         </strong>{' '}
-        · {metric.label}
+        {metric.label}
       </p>
       <p className="atlas-chart-note">
         Teaching model; other inputs stay fixed at{' '}

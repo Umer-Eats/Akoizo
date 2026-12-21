@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { AuthProvider } from './auth-context';
+import { usePathname } from 'next/navigation';
+import { AuthProvider, useAuth } from './auth-context';
 
 type Settings = {
   theme: string;
@@ -73,4 +74,16 @@ export function useSettings() {
   const value = useContext(SettingsContext);
   if (!value) throw new Error('Missing settings provider');
   return value;
+}
+
+// Keep saved preferences intact while the student companion is paused.
+export function useAkoEnabled() {
+  const { profile, loading } = useAuth();
+  const path = usePathname();
+  return (
+    !loading &&
+    profile?.role !== 'student' &&
+    !path.startsWith('/dashboard/student') &&
+    !path.startsWith('/settings/student')
+  );
 }

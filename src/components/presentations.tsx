@@ -1,5 +1,5 @@
 'use client';
-import { titleSymbol } from './event-tile';
+import { presentationIcons } from './presentation-icons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -79,11 +79,11 @@ const percentOf = (progress: { earned: number; possible: number }) =>
   progress.possible ? Math.round((progress.earned / progress.possible) * 100) : 100;
 const points = (value: number) => value.toFixed(value % 1 ? 1 : 0);
 
-/** "6 of 9 points (67%) · 8 of 9 activities answered", from the best score on each slide. */
+/** "6 of 9 points (67%) 8 of 9 activities answered", from the best score on each slide. */
 const standing = (progress: PresentationProgress) =>
   `${points(progress.earned)} of ${progress.possible} points (${percentOf(progress)}%)` +
   (progress.answered < progress.possible
-    ? ` · ${progress.answered} of ${progress.possible} activities answered`
+    ? ` ${progress.answered} of ${progress.possible} activities answered`
     : '');
 
 type ViewProps = { course: EventLessons; division: Division };
@@ -118,6 +118,8 @@ function PresentationsViews({ course, division }: ViewProps) {
     [course],
   );
 
+  const lessonIds = course.units.flatMap((unit) => unit.lessonIds);
+  const icons = presentationIcons(lessonIds.map(lessonTitle));
   const refresh = useCallback(async () => {
     try {
       const data = await request<{ results: PresentationResult[]; sessions: LiveSummary[] }>(
@@ -168,20 +170,6 @@ function PresentationsViews({ course, division }: ViewProps) {
       setHosting('');
     }
   }
-  // The header's Host a live presentation button opens the first unfinished lesson's choices.
-  useEffect(() => {
-    const open = () => {
-      const lesson =
-        course.lessons.find(
-          (lesson) =>
-            deckFor(division, course.eventId, lesson.id) && !results[lesson.id]?.completedAt,
-        ) ?? course.lessons.find((lesson) => deckFor(division, course.eventId, lesson.id));
-      if (lesson) go({ kind: 'choose', lessonId: lesson.id }, 'pres-open');
-    };
-    window.addEventListener('akoizo:present-host', open);
-    return () => window.removeEventListener('akoizo:present-host', open);
-  });
-
   // Coming back to the list, bring the card that was opened into view before the new view is drawn.
   useLayoutEffect(() => {
     if (view.kind !== 'list' || !focus) return;
@@ -249,6 +237,7 @@ function PresentationsViews({ course, division }: ViewProps) {
               const live = sessions.filter((session) => session.lessonId === id).length;
               const stats = deck && deckStats(deck);
               const title = lessonTitle(id);
+              const LessonIcon = icons[lessonIds.indexOf(id)];
               return (
                 <li key={id}>
                   <button
@@ -270,13 +259,13 @@ function PresentationsViews({ course, division }: ViewProps) {
                       data-done={result?.completedAt ? 'true' : undefined}
                       aria-hidden="true"
                     >
-                      {titleSymbol(title.replace(/^Lesson [\d.]+:\s*/, ''))}
+                      <LessonIcon size={21} strokeWidth={1.8} />
                     </span>
                     <span className="presentation-lesson-body">
                       <strong>{title}</strong>
                       <small>
                         {stats
-                          ? `Unit ${unitIndex + 1} · ${stats.slides} slides · ${stats.activities} activities`
+                          ? `Unit ${unitIndex + 1} ${stats.slides} slides ${stats.activities} activities`
                           : 'Presentation coming soon'}
                       </small>
                     </span>
@@ -438,9 +427,9 @@ function ModeChooser({
         <p className="eyebrow">PRESENTATION</p>
         <h2>{title}</h2>
         <p>
-          {stats.slides} slides · {stats.activities} activities
-          {result && ` · ${result.completedAt ? 'Completed' : 'In progress'}: ${standing(result)}`}
-          {' · '}
+          {stats.slides} slides {stats.activities} activities
+          {result && ` ${result.completedAt ? 'Completed' : 'In progress'}: ${standing(result)}`}
+          {' '}
           <Link
             className="text-link"
             href={`/dashboard/student/events/${course.eventId}/lessons?lesson=${encodeURIComponent(lessonId)}`}
@@ -473,7 +462,7 @@ function ModeChooser({
                   <span>
                     <strong>{session.hostName}</strong>
                     <small>
-                      {session.members} in the room · code {session.code}
+                      {session.members} in the room code {session.code}
                     </small>
                   </span>
                   <button
@@ -847,7 +836,7 @@ function LiveRunner({
           </button>
           <strong>{title}</strong>
           <span className="presentation-live-badge">
-            <Radio size={12} aria-hidden="true" /> LIVE ·{' '}
+            <Radio size={12} aria-hidden="true" /> LIVE{' '}
             {isHost ? 'You are hosting' : `Hosted by ${state.hostName}`}
           </span>
           <FullscreenButton target={stage} />
@@ -929,8 +918,8 @@ function LiveRunner({
             <li key={member.id} className={member.active ? '' : 'away'}>
               <span>
                 {member.name}
-                {member.host && <small> · host</small>}
-                {!member.active && <small> · away</small>}
+                {member.host && <small> host</small>}
+                {!member.active && <small> away</small>}
               </span>
               {isActivity(slide) && member.answered && <Check size={14} aria-label="answered" />}
             </li>

@@ -1,5 +1,5 @@
 import { EventTile } from '@/components/event-tile';
-import { Friend } from '@/components/science-friends';
+
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { eventFocus, eventsForDivision, toolCatalog } from '@/lib/events';
@@ -111,9 +111,6 @@ export default async function EventStudyGuidePage({ params }: { params: Promise<
         <Link href="/study-tools">Study tools</Link> / Division {division} / {event.name}
       </nav>
       <section className="page-heading">
-        <Friend
-          kind={event.id === 'astronomy' ? 'planet' : event.type === 'Build' ? 'atom' : 'sprout'}
-        />
         <EventTile division={division} id={event.id} decorative />
         <h1>{event.name} study guide</h1>
         <p>

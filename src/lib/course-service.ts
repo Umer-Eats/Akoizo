@@ -1,3 +1,4 @@
+import { librarySelection } from './library-selection.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { AppError, type Profile } from './domain.ts';
 import { buildEvent, parseCourse, type BuildDivision } from './build-events.ts';
@@ -86,7 +87,9 @@ export async function listCourses(
   eventId: string | null,
   division: string | null,
   before: string | null,
+  selection: string | null = null,
 ): Promise<CourseLibrary> {
+  const selected = librarySelection(selection);
   if (division !== null && division !== 'B' && division !== 'C')
     throw new AppError(400, 'Choose Division B or C.');
   if (eventId) {
@@ -108,11 +111,12 @@ export async function listCourses(
   const [date, id] = before?.split('|') ?? [];
   const rows = await db.all(
     `SELECT ${columns} FROM saved_courses WHERE 1=1
-    ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''}
+    ${division ? 'AND division=?' : ''} ${eventId ? 'AND event_id=?' : ''} ${selected.sql}
     ${before ? 'AND (created_at<? OR (created_at=? AND id<?))' : ''}
     ORDER BY created_at DESC,id DESC LIMIT 25`,
     ...(division ? [division] : []),
     ...(eventId ? [eventId] : []),
+    ...selected.values,
     ...(before ? [date, date, id] : []),
   );
   const courses = rows.slice(0, 24).map(card),

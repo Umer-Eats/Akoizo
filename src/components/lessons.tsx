@@ -1,5 +1,4 @@
 'use client';
-import { Friend } from './science-friends';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, FlaskConical, RotateCcw } from 'lucide-react';
 import type { EventLessons, Lesson, LessonSim } from '@/lib/lessons';
@@ -62,7 +61,7 @@ import './lessons.css';
 import './lesson-motion.css';
 import { akoLessonLines, akoLessonPlan } from '@/lib/ako-lesson';
 import { askAkoAbout, setAkoStudy } from '@/lib/ako-study';
-import { useSettings } from './providers';
+import { useAkoEnabled, useSettings } from './providers';
 import { useStudyLayer } from './notes-store';
 
 function ModelLab({ sim }: { sim: Extract<LessonSim, { kind: 'model' }> }) {
@@ -212,7 +211,7 @@ function ModelLab({ sim }: { sim: Extract<LessonSim, { kind: 'model' }> }) {
             <ol className="lab-trials">
               {trials.map((trial, i) => (
                 <li key={i}>
-                  <strong>{i ? `Trial ${i + 1}` : 'Trial 1 · baseline'}</strong>
+                  <strong>{i ? `Trial ${i + 1}` : 'Trial 1 baseline'}</strong>
                   <p>{trial.settings}</p>
                   <p>→ {trial.result}</p>
                 </li>
@@ -452,7 +451,7 @@ function LabsStage({
         </p>
         <p className="la-progress" role="status">
           {complete
-            ? `Labs complete · ${score}/${maxScore} goals and first-try answers`
+            ? `Labs complete ${score}/${maxScore} goals and first-try answers`
             : `${finished} of ${entries.length} ${entries.length === 1 ? 'lab' : 'labs'} complete`}
         </p>
       </div>
@@ -472,7 +471,7 @@ function LabsStage({
                 onClick={() => onSelect(entry.id)}
               >
                 <span className="lf-lab-kind">
-                  {i + 1} · {entry.kind}
+                  {i + 1} {entry.kind}
                   <span className="lf-lab-status">
                     {lab?.done ? (
                       <>
@@ -558,6 +557,7 @@ function LessonDetail({
   onPart: (part: Exclude<LessonPart, 'checkpoint'>, score?: number, maxScore?: number) => void;
   onPosition: (questionId: string) => void;
 }) {
+  const akoEnabled = useAkoEnabled();
   const { ako, updateAko } = useSettings();
   const [teachingLine, setTeachingLine] = useState('');
   const lastTeachingLine = useRef('');
@@ -704,7 +704,6 @@ function LessonDetail({
       aria-labelledby="current-lesson-title"
     >
       <header className="lesson-title-block lf-header">
-        <Friend kind="planet" />
         <p className="lesson-meta">
           Unit {unitNumber}, {lesson.sections.length} topics, about {lesson.durationMin} minutes
           {lesson.extension ? ' (extension)' : ''}
@@ -731,17 +730,19 @@ function LessonDetail({
               ))}
             </ul>
           </details>
-          <div className="lesson-ako-intro lf-ako">
-            <button
-              type="button"
-              className="button button-small button-glass"
-              onClick={() => teachLine(teachingLine || lastTeachingLine.current || plan[0].id)}
-            >
-              {teachingLine || lastTeachingLine.current
-                ? 'Continue with Ako'
-                : 'Teach me this lesson'}
-            </button>
-          </div>
+          {akoEnabled && (
+            <div className="lesson-ako-intro lf-ako">
+              <button
+                type="button"
+                className="button button-small button-glass"
+                onClick={() => teachLine(teachingLine || lastTeachingLine.current || plan[0].id)}
+              >
+                {teachingLine || lastTeachingLine.current
+                  ? 'Continue with Ako'
+                  : 'Teach me this lesson'}
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <div ref={stagesRef} className="lf-stages-anchor" />
@@ -756,7 +757,7 @@ function LessonDetail({
           checkpoint: `${lesson.practice.length} questions`,
         }}
       />
-      {teachingLine && (
+      {akoEnabled && teachingLine && (
         <nav className="lesson-ako-guide" aria-label="Ako reading guide">
           <strong>Ako is teaching</strong>
           <span>
@@ -834,7 +835,7 @@ function LessonDetail({
           )}
           <section id="lesson-review" className="lf-review" aria-labelledby="lf-review-title">
             <p className="eyebrow">REVIEW</p>
-            <h3 id="lf-review-title">Key terms · {lesson.keyTerms.length}</h3>
+            <h3 id="lf-review-title">Key terms {lesson.keyTerms.length}</h3>
             <KeyTermsGrid terms={lesson.keyTerms} />
             {comparison && <ComparisonAtlas entry={comparison} />}
           </section>

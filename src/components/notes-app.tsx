@@ -1,7 +1,6 @@
 'use client';
 // The Notes workspace: a vault-style window with notebooks and sections on the left, open pages
 // as tabs, the editor in the middle and the page's outline, local graph and backlinks on the right.
-import { Friend } from './science-friends';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import {
@@ -26,7 +25,6 @@ import {
   Search,
   Tag,
   Trash2,
-  WandSparkles,
   X,
 } from 'lucide-react';
 import { useAuth } from './auth-context';
@@ -783,9 +781,8 @@ export function NotesApp() {
                     onClick={() => toggle(book.id)}
                   >
                     <ChevronDown size={13} aria-hidden="true" />
-                    <i aria-hidden="true" />
                     {editing?.kind === 'notebook' && editing.id === book.id ? null : (
-                      <span>{book.title}</span>
+                      <span className="slot-title">{book.title}</span>
                     )}
                     {!(editing?.kind === 'notebook' && editing.id === book.id) && (
                       <small>{pages.length}</small>
@@ -867,7 +864,7 @@ export function NotesApp() {
                             setBuilding(true);
                           }}
                         >
-                          <WandSparkles size={14} /> Build notes from lessons
+                          Build notes from lessons
                         </button>
                       )}
                       <div className="nb-swatches" role="group" aria-label="Notebook colour">
@@ -1133,7 +1130,7 @@ export function NotesApp() {
             onClick={() => setBuilding(true)}
             title="Build notebooks from your lessons"
           >
-            <WandSparkles size={14} /> <span>Build notes</span>
+            <span>Build notes</span>
           </button>
           {active && view==='notes' && <button type="button" className="nb-icon-btn nb-links-toggle" title={linksHidden?'Show page links':'Hide page links'} aria-expanded={!linksHidden} onClick={()=>setLinksHidden(!linksHidden)}><PanelRight size={17}/></button>}
         </div>
@@ -1174,7 +1171,7 @@ export function NotesApp() {
                           <div>
                             <b>{n.title}</b>
                             <small>
-                              Deleted {ago(n.trashedAt!)} · {n.words} words
+                              Deleted {ago(n.trashedAt!)} {n.words} words
                             </small>
                           </div>
                           <button
@@ -1244,7 +1241,7 @@ export function NotesApp() {
                   <div>
                     <dt>notebook</dt>
                     <dd>
-                      <i /> {activeBook?.title}
+                      <span className="slot-title">{activeBook?.title}</span>
                     </dd>
                   </div>
                   {active.source && (
@@ -1252,7 +1249,7 @@ export function NotesApp() {
                       <dt>source</dt>
                       <dd>
                         <Link className="nb-source" href={active.source.href}>
-                          {kindLabel[active.source.kind]} · {active.source.label}{' '}
+                          {kindLabel[active.source.kind]} {active.source.label}{' '}
                           <ArrowUpRight size={12} />
                         </Link>
                       </dd>
@@ -1479,7 +1476,6 @@ function Welcome({
           <h1 className="nb-heading">Your notebooks</h1>
 
         </div>
-        <Friend kind="mushroom" />
       </header>
       <div className="nb-welcome-actions">
         <button type="button" className="vx-btn" onClick={onPage}>
@@ -1487,7 +1483,7 @@ function Welcome({
         </button>
         {canBuild && (
           <button type="button" className="vx-btn vx-btn-ghost" onClick={onBuild}>
-            <WandSparkles size={16} /> Build notes from my lessons
+            Build notes from my lessons
           </button>
         )}
         <button type="button" className="vx-btn vx-btn-ghost" onClick={onNotebook}>
@@ -1508,8 +1504,7 @@ function Welcome({
                 data-slot={notebooks.find((b) => b.id === n.notebookId)?.color}
                 onClick={() => onOpen(n.id)}
               >
-                <small>
-                  <i /> {notebooks.find((b) => b.id === n.notebookId)?.title}
+                <small className="slot-title">{notebooks.find((b) => b.id === n.notebookId)?.title}
                 </small>
                 <b>{n.title}</b>
                 <span>{new Date(n.updatedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>
@@ -1599,7 +1594,7 @@ function BuildDialog({
           <X size={16} />
         </button>
         <p className="vx-crumb">
-          <WandSparkles size={12} /> Auto-build
+          Auto-build
         </p>
         <h2 id="nb-build-title">Build notebooks from your lessons</h2>
         <p className="nb-muted">
@@ -1645,7 +1640,7 @@ function BuildDialog({
             onClick={run}
             disabled={!chosen.length || !!progress}
           >
-            <WandSparkles size={15} /> Build {chosen.length || ''} notebook
+            Build {chosen.length || ''} notebook
             {chosen.length === 1 ? '' : 's'}
           </button>
         </div>

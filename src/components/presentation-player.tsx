@@ -87,7 +87,7 @@ export function SlideFrame({
               {index + 1} / {total}
             </span>
             {heading && (
-              <span className="presentation-section-chip">Lesson section · {heading}</span>
+              <span className="presentation-section-chip">Lesson section {heading}</span>
             )}
             {kindLabel[slide.kind] && (
               <span className="presentation-kind-chip">{kindLabel[slide.kind]}</span>
@@ -782,7 +782,7 @@ export function ActivityBody({
       )}
       {tally && total > 0 && slide.kind !== 'poll' && slide.kind !== 'open' && reveal && (
         <p className="presentation-room">
-          Room: {tally.correct} of {total} fully correct · average {Math.round(tally.average * 100)}
+          Room: {tally.correct} of {total} fully correct average {Math.round(tally.average * 100)}
           %
         </p>
       )}

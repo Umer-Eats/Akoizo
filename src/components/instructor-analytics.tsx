@@ -89,7 +89,7 @@ function Tiles({ summary, students }: { summary: AnalyticsSummary; students: num
     [
       'Tests completed',
       whole(summary.practiceTests + summary.rankedTests),
-      `${summary.practiceTests} practice · ${summary.rankedTests} ranked`,
+      `${summary.practiceTests} practice ${summary.rankedTests} ranked`,
     ],
     [
       'Assigned work done',
@@ -409,9 +409,9 @@ function HeatTable({
                   key={columns[index].id}
                   data-empty={cell.value === null}
                   data-seated={!!cell.seated}
-                  title={`${columns[index].label} · ${row.label}: ${
+                  title={`${columns[index].label} ${row.label}: ${
                     cell.value === null ? 'no graded tests' : `${cell.value}% accuracy`
-                  }${cell.seated ? ' · competes in this event' : ''}`}
+                  }${cell.seated ? ' competes in this event' : ''}`}
                   style={
                     cell.value === null
                       ? undefined

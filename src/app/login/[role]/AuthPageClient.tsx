@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { StudyScene } from '@/components/science-friends';
 import { useAuth, authMessage } from '@/components/auth-context';
 import { animateInPlace } from '@/components/page-transitions';
 import type { Enrollment, Profile, Role } from '@/lib/domain';
 import type { Division } from '@/lib/events';
 import { schoolCommunities, getSchoolCommunity } from '@/lib/school-communities';
+import { PublicTable } from '@/components/public-table';
+import { TeamSheetPreview } from '@/components/page-clips';
 
 export function AuthPageClient({ role }: { role: Role }) {
   const router = useRouter();
@@ -132,16 +133,15 @@ export function AuthPageClient({ role }: { role: Role }) {
     }
   }
   return (
-    <main id="main" className="auth-page">
+    <main id="main" className="auth-page auth-split" data-account={role}>
       <section className="auth-art">
-        <StudyScene space={!student} />
-
         <h1>{student ? 'Ready for team practice?' : 'Plan your team’s next practice'}</h1>
         <p>
           {student
             ? 'Sign in to open your events, check what’s due and pick up your notes.'
             : 'Assign a lesson, schedule a ranked test or check who needs help.'}
         </p>
+        {student ? <PublicTable compact /> : <TeamSheetPreview />}
       </section>
       <div>
         <section className="auth-card">

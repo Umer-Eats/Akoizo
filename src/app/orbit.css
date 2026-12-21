@@ -167,14 +167,6 @@ body:has(.orbit-rail) .lx-footer {
     align-items: center;
     min-width: 0;
   }
-  .orbit-rail-events i {
-    flex: none;
-    width: 9px;
-    height: 9px;
-    margin-right: 9px;
-    border-radius: 3px;
-    background: var(--slot, #9aa0ad);
-  }
   .orbit-rail-events small {
     color: #8a8fa0;
     font-size: 11.5px;
@@ -629,7 +621,7 @@ body:has(.orbit-rail) .lx-footer {
   background: var(--surface-2);
   color: var(--text);
 }
-:root .orbit-event-head .event-feature-link[aria-current='page'] {
+:root .orbit-event-head .event-feature-link:is([aria-current='page'], [aria-selected='true']) {
   background: none;
   color: var(--text);
   box-shadow: inset 0 -3px var(--accent);
@@ -1139,9 +1131,23 @@ body:has(.orbit-rail) .lx-footer {
   overflow: hidden;
 }
 :root .orbit-lib-copy p {
-  margin: 3px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 6px 0 0;
+  line-height: 1.4;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: 0.9rem;
+}
+.orbit-lib-copy p > span:not(.slot-title) {
+  white-space: nowrap;
+}
+.orbit-lib-copy {
+  overflow-wrap: anywhere;
+}
+:root .orbit-lib-card .orbit-lib-more[open] {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
 }
 :root .orbit-lib-card > .button {
   margin: 0;
@@ -1268,29 +1274,6 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
   background: color-mix(in srgb, var(--accent) 11%, var(--surface, #fff));
   color: var(--accent);
 }
-:root .orbit-filters .orbit-side-link {
-  justify-self: start;
-}
-:root .orbit-filters .community-status {
-  display: grid;
-  gap: 6px;
-  margin: 4px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-:root .orbit-filters .community-status span {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-:root .orbit-filters .community-status svg {
-  flex: none;
-  margin-top: 2px;
-}
-
 /* Community. */
 .orbit-community .orbit-browse-main {
   display: grid;
@@ -1383,8 +1366,7 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
 @media (min-width: 861px) {
   :root .orbit-library-page .sheet-library {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
-    column-gap: 22px;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 0;
     align-items: start;
     padding: 0;
@@ -1393,7 +1375,7 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
     box-shadow: none;
   }
   :root .orbit-library-page .sheet-library > * {
-    grid-column: 2;
+    min-width: 0;
     margin-bottom: 16px;
   }
   :root .orbit-library-page .sheet-library > .sheet-library-heading {
@@ -1508,42 +1490,30 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
 }
 
 /* Settings. */
-.orbit-settings {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
+.settings-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 12px;
 }
-.orbit-settings-nav a {
-  padding: 9px 12px;
-  border-radius: 12px;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-.orbit-settings-nav a:hover {
-  background: var(--surface-2);
-}
-.orbit-settings-main {
-  display: grid;
-  gap: 18px;
+:root .settings-header .study-heading {
   min-width: 0;
-}
-:root .orbit-settings-main .settings-layout {
-  grid-template-columns: 1fr;
   margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .orbit-settings-main.settings-layout,
+:root .orbit-settings-main .settings-layout {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+:root .orbit-settings-main > [hidden] {
+  display: none;
 }
 :root .orbit-settings-main .settings-card {
-  scroll-margin-top: 20px;
   margin: 0;
-}
-@media (max-width: 860px) {
-  .orbit-settings {
-    grid-template-columns: 1fr;
-  }
-  .orbit-settings-nav {
-    position: static;
-  }
 }
 
 :root .orbit-filters .orbit-views.tabs {
@@ -2030,7 +2000,7 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
   background: none;
   color: var(--o-ink);
 }
-:root .orbit-event-head .event-feature-link[aria-current='page'] {
+:root .orbit-event-head .event-feature-link:is([aria-current='page'], [aria-selected='true']) {
   color: var(--o-ink);
   box-shadow: inset 0 -2.5px var(--o-blue);
 }
@@ -2118,10 +2088,10 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
   display: grid;
   flex: none;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--slot, #8b5cf6) 20%, var(--o-card));
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--slot, #8b5cf6) 10%, var(--o-card));
   color: color-mix(in srgb, var(--slot, #6d28d9) 70%, #000);
   font: 800 17px var(--font-body);
 }
@@ -2285,12 +2255,7 @@ body:has(.orbit-rail) :is(.study-heading, .dashboard-heading) > .bloom-friend {
   flex-wrap: wrap;
   gap: 6px;
 }
-.binder-sections .o-chip i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--slot);
-}
+
 :root .binders .sheet-create button[type='submit'] {
   width: 100%;
   padding: 13px 16px;

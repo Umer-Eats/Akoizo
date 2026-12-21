@@ -1,23 +1,11 @@
 'use client';
-import { Valley } from './science-friends';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import {
-  ArrowRight,
-  CalendarCheck2,
-  Menu,
-  Moon,
-  NotebookPen,
-  Pause,
-  Play,
-  Search,
-  Sun,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Menu, Moon, NotebookPen, Pause, Play, Search, Sun, X } from 'lucide-react';
 import { CommandPalette, openCommandPalette } from './command-palette';
 import { useSettings } from './providers';
-import { useAuth, authMessage } from './auth-context';
+import { useAuth } from './auth-context';
 import { donationsOpen } from '@/lib/donate';
 import { eventsForDivision } from '@/lib/events';
 import { slotForEvent } from '@/lib/event-slots';
@@ -30,6 +18,7 @@ const StudentRail = dynamic(() => import('./orbit-rail').then((m) => m.StudentRa
 import './attendance-nav.css';
 
 const links = [
+  { href: '/coaches', label: 'For coaches' },
   { href: '/study-tools', label: 'Study tools' },
   { href: '/rankings', label: 'Rankings' },
   { href: '/mission', label: 'Mission' },
@@ -40,9 +29,8 @@ const links = [
 export function LandingNav() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState('');
   const { toggleTheme } = useSettings();
-  const { profile, logOut } = useAuth();
+  const { profile } = useAuth();
   const isWorkspace = [
     '/dashboard',
     '/notes',
@@ -58,7 +46,6 @@ export function LandingNav() {
     division && eventId
       ? eventsForDivision(division).find((item) => item.id === eventId)
       : undefined;
-  const logout = () => logOut().catch((e) => setError(authMessage(e)));
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -89,8 +76,7 @@ export function LandingNav() {
               data-slot={slotForEvent(event.id, division)?.color ?? 'unassigned'}
               href={`/dashboard/student/events/${event.id}`}
             >
-              <i aria-hidden="true" />
-              {event.name}
+              <span className="slot-title">{event.name}</span>
             </Link>
           ) : !isWorkspace ? (
             <nav className="lx-nav-links" aria-label="Main navigation">
@@ -103,18 +89,6 @@ export function LandingNav() {
             </nav>
           ) : null}
           <div className="lx-nav-right">
-            {profile && (
-              <Link
-                className="lx-nav-notes lx-nav-attendance"
-                href="/attendance"
-                title="Attendance"
-                aria-label="Attendance"
-                aria-current={current('/attendance')}
-              >
-                <CalendarCheck2 size={15} aria-hidden="true" />
-                <span>Attendance</span>
-              </Link>
-            )}
             <button className="vx-nav-search" type="button" onClick={openCommandPalette}>
               <Search size={14} aria-hidden="true" />
               <span>Search</span>
@@ -166,9 +140,6 @@ export function LandingNav() {
                 >
                   Settings
                 </Link>
-                <button className="lx-nav-text lx-nav-hide" onClick={logout}>
-                  Sign out
-                </button>
               </>
             )}
             {profile ? (
@@ -220,9 +191,7 @@ export function LandingNav() {
                 <Link href="/notes">
                   Notes <ArrowRight size={20} aria-hidden="true" />
                 </Link>
-                <Link href="/attendance">
-                  Attendance <ArrowRight size={20} aria-hidden="true" />
-                </Link>
+
                 <Link href="/community">
                   Community <ArrowRight size={20} aria-hidden="true" />
                 </Link>
@@ -246,11 +215,6 @@ export function LandingNav() {
                   <Link className="lx-btn lx-btn-primary" href={`/dashboard/${profile.role}`}>
                     My dashboard
                   </Link>
-                  {isWorkspace && (
-                    <button className="lx-btn lx-btn-line" onClick={logout}>
-                      Sign out
-                    </button>
-                  )}
                 </>
               ) : (
                 <>
@@ -266,13 +230,8 @@ export function LandingNav() {
           </nav>
         )}
         <CommandPalette />
-        {error && (
-          <p className="form-error lx-nav-error" role="alert">
-            {error}
-          </p>
-        )}
       </header>
-      {profile?.role === 'student' && isWorkspace && <StudentRail onSignOut={logout} />}
+      {profile?.role === 'student' && isWorkspace && <StudentRail />}
     </>
   );
 }
@@ -322,7 +281,6 @@ export function LandingFooter() {
           </button>
         </div>
       </div>
-      <Valley />
     </footer>
   );
 }

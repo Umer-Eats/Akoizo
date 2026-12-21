@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { AkoCharacter } from './ako-character';
+
 import { AkoChat } from './ako-chat';
-import { useSettings } from './providers';
+import { useAkoEnabled, useSettings } from './providers';
 import {
   AKO_ACTIONS,
   AKO_SIZE,
@@ -34,6 +34,10 @@ type Scene = {
   nextWalk: number;
 };
 export function AkoCompanion() {
+  return useAkoEnabled() ? <ActiveCompanion /> : null;
+}
+
+function ActiveCompanion() {
   const { motion, ako, updateAko } = useSettings();
   const [reduced, setReduced] = useState(false);
   const muted = ako.muted;
@@ -494,10 +498,7 @@ export function AkoCompanion() {
             );
         }}
       >
-        <AkoCharacter action={view.action} look={view.facing} motion={canMove} paused={false} />
-        <span className="ako-nameplate">
-          AKO <span>{muted ? '· quiet' : '· your lab pal'}</span>
-        </span>
+        Ako
       </button>
       {study && (
         <AkoChat

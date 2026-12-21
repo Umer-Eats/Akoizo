@@ -1,5 +1,6 @@
 'use client';
-import { EventTile } from './event-tile';
+import { LibraryEvents } from './library-events';
+import { slotForEvent } from '@/lib/event-slots';
 import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -22,11 +23,8 @@ export function CourseLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
     <main id="main" className="page-container orbit-library-page">
-      <PageHeading
-        title="Practice courses"
-        art="planet"
-      />
-      <ReferenceLibraryTabs current="courses" />
+      <PageHeading title="Practice courses" art="planet" />
+      {(loading || !profile) && <ReferenceLibraryTabs current="courses" />}
       {loading ? (
         <p role="status">Loading your account…</p>
       ) : profile ? (
@@ -56,11 +54,10 @@ function Courses() {
   const sequence = useRef(0);
   const query = useCallback(
     (before?: string) => {
-      const [division, eventId] = filter.split(':');
       return (
         '/api/courses?' +
         new URLSearchParams({
-          ...(filter ? { division, eventId } : {}),
+          ...(filter ? { events: filter } : {}),
           ...(before ? { before } : {}),
         })
       );
@@ -101,28 +98,18 @@ function Courses() {
   }
   return (
     <div className="cheatsheets">
-      <section className="sheet-library">
-        <div className="sheet-library-heading">
-          <h2>Saved practice courses</h2>
-          <button
-            className="button button-secondary"
-            disabled={loading}
-            onClick={() => void refresh()}
-          >
-            Refresh
-          </button>
-        </div>
-        <label className="sheet-filter">
-          Show event
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All Division B and C events</option>
-            {events.map((e) => (
-              <option key={e.key} value={e.key}>
-                {e.name} · Division {e.division}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="library-toolbar">
+        <ReferenceLibraryTabs current="courses" />
+        <button
+          className="button button-secondary"
+          disabled={loading}
+          onClick={() => void refresh()}
+        >
+          Refresh
+        </button>
+      </div>
+      <section className="sheet-library" aria-label="courses">
+        <LibraryEvents events={events} value={filter} onChange={setFilter} />
         {error && (
           <p role="alert" className="sheet-error">
             {error}
@@ -134,16 +121,17 @@ function Courses() {
           <div className="sheet-card-grid">
             {library.courses.map((c) => (
               <article className="sheet-card orbit-lib-card" key={c.id}>
-                <EventTile division={c.division} id={c.eventId} decorative />
                 <div className="orbit-lib-copy">
                   <h3>{c.title}</h3>
                   <p>
-                    {[
-                      events.find((e) => e.id === c.eventId && e.division === c.division)?.name,
-                      `Division ${c.division}`,
-                    ]
-                      .filter(Boolean)
-                      .join(', ')}
+                    <span
+                      className="slot-title"
+                      data-slot={slotForEvent(c.eventId, c.division)?.color}
+                    >
+                      {events.find((e) => e.id === c.eventId && e.division === c.division)?.name}
+                    </span>{' '}
+                    <span>1 page</span>
+                    <span>Division {c.division}</span>
                   </p>
                 </div>
                 <button
@@ -159,7 +147,12 @@ function Courses() {
                   <p>Shared by {c.schoolName}</p>
                   <p>
                     Saved{' '}
-                    <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>
+                    <time dateTime={c.createdAt}>
+                      {new Date(c.createdAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
                   </p>
                 </details>
               </article>
@@ -202,7 +195,7 @@ function Courses() {
             <div>
               <h2>{selected.title}</h2>
               <p>
-                Division {selected.division} · {selected.level} · {selected.schoolName}
+                Division {selected.division} {selected.level} {selected.schoolName}
               </p>
             </div>
             <button className="button button-secondary" onClick={() => setSelected(null)}>

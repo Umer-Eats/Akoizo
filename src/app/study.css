@@ -526,9 +526,6 @@
 :root .account-settings {
   max-width: 1020px;
 }
-:root .account-settings > .study-heading {
-  margin-top: 16px;
-}
 :root .att-stat {
   border: var(--study-border);
   border-radius: 16px;

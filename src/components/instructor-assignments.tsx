@@ -37,7 +37,7 @@ const practiceWork = (test: PracticeSummary): Work => ({
   kind: 'Practice',
   id: test.id,
   title: practiceTitle(test),
-  meta: `${test.questionCount} answer fields · ${test.maxScore} points`,
+  meta: `${test.questionCount} answer fields ${test.maxScore} points`,
 });
 
 export function InstructorEventCatalog({
@@ -64,7 +64,7 @@ export function InstructorEventCatalog({
       <div className="dashboard-section-title">
         <h2>Choose an event to assign.</h2>
         <span className="tag">
-          {division === 'A' ? 'FLORIDA · 15 EVENTS + 2 SPECIAL' : '2027 SEASON · 23 EVENTS'}
+          {division === 'A' ? 'FLORIDA 15 EVENTS + 2 SPECIAL' : '2027 SEASON 23 EVENTS'}
         </span>
       </div>
       <div className="event-toolbar">
@@ -319,9 +319,9 @@ function InstructorTestList({
                       >
                         {test.difficulty}
                       </span>
-                      <p>{test.topics.join(' · ')}</p>
+                      <p>{test.topics.join(' ')}</p>
                       <span>
-                        {test.questionCount} answer fields <b>·</b> {test.maxScore} points
+                        {test.questionCount} answer fields {test.maxScore} points
                       </span>
                     </div>
                     <button
@@ -506,16 +506,16 @@ function AssignedWork({
                 <div>
                   <h3>{group.title}</h3>
                   <p>
-                    {group.eventName} · {group.kind} · {group.members.length}{' '}
+                    {group.eventName} {group.kind} {group.members.length}{' '}
                     {group.members.length === 1 ? 'student' : 'students'}
-                    {done ? ` · ${done} completed` : ''}
+                    {done ? ` ${done} completed` : ''}
                     {dues.length === 1 && (
                       <>
                         {' '}
-                        · Due <time dateTime={dues[0]}>{dues[0]}</time>
+                        Due <time dateTime={dues[0]}>{dues[0]}</time>
                       </>
                     )}
-                    {dues.length > 1 && ` · Due dates vary (${dues[0]} to ${dues.at(-1)})`}
+                    {dues.length > 1 && ` Due dates vary (${dues[0]} to ${dues.at(-1)})`}
                   </p>
                   <small>
                     {names.slice(0, 6).join(', ')}
@@ -752,7 +752,7 @@ export function InstructorAssignments({
     kind: 'Lab' as const,
     id: lab.id,
     title: lab.title,
-    meta: `${lab.minutes} minutes · ${lab.summary}`,
+    meta: `${lab.minutes} minutes ${lab.summary}`,
   }));
   const phet = labs.length ? phetActivities[activeEvent.id] : undefined;
   if (phet) labs.push({ kind: 'Lab', id: PHET_LAB, title: `PhET: ${phet.title}`, meta: phet.task });
@@ -850,7 +850,7 @@ export function InstructorAssignments({
                       kind: 'Lesson',
                       id,
                       title: lessonLabel(course, id) ?? lesson.title,
-                      meta: `${lesson.durationMin} minutes · ${lesson.practice.length} practice questions`,
+                      meta: `${lesson.durationMin} minutes ${lesson.practice.length} practice questions`,
                     };
                     return (
                       <li key={id}>
@@ -901,7 +901,7 @@ export function InstructorAssignments({
                         kind: 'Presentation',
                         id,
                         title: lessonLabel(course, id) ?? lesson.title,
-                        meta: `${deck.slides.length} slides · ${activities} activities`,
+                        meta: `${deck.slides.length} slides ${activities} activities`,
                       };
                       return (
                         <li key={id}>
@@ -957,7 +957,7 @@ export function InstructorAssignments({
           division={division}
           eventId={activeEvent.id}
           eventName={activeEvent.name}
-          eyebrow={`${activeEvent.name.toUpperCase()} · DIVISION ${division} · ${work.kind.toUpperCase()}`}
+          eyebrow={`${activeEvent.name.toUpperCase()} DIVISION ${division} ${work.kind.toUpperCase()}`}
           title={work.title}
           meta={work.meta}
           noun={

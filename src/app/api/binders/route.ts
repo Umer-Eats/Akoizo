@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   try {
     const { db, profile } = await memberFor(request);
     const p = new URL(request.url).searchParams;
-    return json(p.get('id') ? await readBinder(db, profile, p.get('id')!) : await listBinders(db, profile, p.get('eventId'), p.get('before'), p.get('division')));
+    return json(p.get('id') ? await readBinder(db, profile, p.get('id')!) : await listBinders(db, profile, p.get('eventId'), p.get('before'), p.get('division'), p.get('events')));
   } catch (e) { return failure(e); }
 }
 export async function POST(request: Request) {

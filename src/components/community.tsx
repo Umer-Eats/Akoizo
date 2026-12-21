@@ -72,34 +72,38 @@ function CommunityView() {
         <div>
           <p className="eyebrow">Community</p>
           <h1>{data?.name ?? 'Community'}</h1>
-
         </div>
-        <button
-          className="button button-small button-glass"
-          disabled={loading}
-          onClick={() => setRevision((n) => n + 1)}
-        >
-          <RefreshCw size={15} /> {loading ? 'Refreshing…' : 'Refresh'}
-        </button>
+        <div className="community-actions">
+          {profile?.role === 'student' && (
+            <Link
+              className="button button-small button-primary"
+              href={`/students/${encodeURIComponent(profile.id)}`}
+            >
+              My ranked profile
+            </Link>
+          )}
+          <button
+            className="button button-small button-glass"
+            disabled={loading}
+            onClick={() => setRevision((n) => n + 1)}
+          >
+            <RefreshCw size={15} /> {loading ? 'Refreshing…' : 'Refresh'}
+          </button>
+        </div>
       </div>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <div className="orbit-browse orbit-community">
-        <aside className="orbit-filters" aria-label="Community views">
-
+      <div className="orbit-community">
+        <div className="orbit-event-head">
           {data && (
-            <div
-              className="tabs community-tabs orbit-views"
-              role="tablist"
-              aria-label="Community views"
-              aria-orientation="vertical"
-            >
+            <div className="event-feature-nav" role="tablist" aria-label="Community views">
               {['analytics', 'teams', 'members', 'students'].map((id) => (
                 <button
                   key={id}
+                  className="event-feature-link"
                   id={`community-${id}-tab`}
                   role="tab"
                   aria-selected={tab === id}
@@ -117,14 +121,6 @@ function CommunityView() {
               ))}
             </div>
           )}
-          {profile?.role === 'student' && (
-            <Link
-              className="bloom-go orbit-side-link"
-              href={`/students/${encodeURIComponent(profile.id)}`}
-            >
-              My ranked profile
-            </Link>
-          )}
           <div className="community-status">
             <span>
               <LockKeyhole size={14} /> Instructors manage team rosters.
@@ -137,7 +133,7 @@ function CommunityView() {
                   : 'Loading community…'}
             </span>
           </div>
-        </aside>
+        </div>
         <div className="orbit-browse-main">
           {data && (
             <>
