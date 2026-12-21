@@ -19,11 +19,12 @@
 body {
   font-family: var(--font-body) !important;
 }
+/* The wordmark reads in black; the logo mark beside it stays Akoizo blue. */
 :root[data-theme='light'] .lx-brand {
-  color: #2455f5;
+  color: #12141a;
 }
 :root[data-theme='light'] .lx-brand-mark {
-  background-color: currentColor;
+  background-color: #2455f5;
 }
 :root body :is(h1, h2, h3) {
   font-weight: 800;

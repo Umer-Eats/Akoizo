@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 const themeScript = `(function(){document.documentElement.dataset.entry='';try{var t=localStorage.getItem('akoizo-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';var m=localStorage.getItem('akoizo-motion');document.documentElement.dataset.motion=m||(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on');}catch(e){document.documentElement.dataset.theme='light';}})();`;
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
