@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth, authMessage } from './auth-context';
 import type { Role } from '@/lib/domain';
 import { TeacherStudy } from './study-mode';
+import { LoadingScreen } from './loading-screen';
 /**
  * Signed-in pages for one role. `learner` pages are student tools: students use them, and
  * instructors open them too, seeing them as a student of the division they choose.
@@ -44,9 +45,7 @@ export function AccountGate({ role, children }: { role: Role | 'learner'; childr
   if (auth.loading || !auth.profile || !allowed(auth.profile.role))
     return (
       <main id="main" className="page-container">
-        <p className="loading-state" role="status">
-          Opening your study space…
-        </p>
+        <LoadingScreen />
       </main>
     );
   if (role === 'learner' && auth.profile.role === 'instructor')

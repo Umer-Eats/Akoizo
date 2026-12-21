@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Orbit } from '@/components/art';
 import { useAuth, authMessage } from '@/components/auth-context';
 import { animateInPlace } from '@/components/page-transitions';
 import type { Enrollment, Profile, Role } from '@/lib/domain';
 import type { Division } from '@/lib/events';
 import { schoolCommunities, getSchoolCommunity } from '@/lib/school-communities';
+import { PublicTable } from '@/components/public-table';
+import { TeamSheetPreview } from '@/components/page-clips';
 
 export function AuthPageClient({ role }: { role: Role }) {
   const router = useRouter();
@@ -132,33 +133,35 @@ export function AuthPageClient({ role }: { role: Role }) {
     }
   }
   return (
-    <main id="main" className="auth-page">
+    <main id="main" className="auth-page auth-split" data-account={role}>
       <section className="auth-art">
-        <Orbit />
-
-        <h1>
-          {student ? 'Your next chapter starts with curiosity.' : 'Help your team take flight.'}
-        </h1>
+        <h1>{student ? 'Ready for team practice?' : 'Plan your team’s next practice'}</h1>
         <p>
           {student
-            ? 'One place to learn, practice, and grow alongside your team.'
-            : 'A shared school. A clear view of every student’s progress.'}
+            ? 'Sign in to open your events, check what’s due and pick up your notes.'
+            : 'Assign a lesson, schedule a ranked test or check who needs help.'}
         </p>
+        {student ? <PublicTable compact /> : <TeamSheetPreview />}
       </section>
       <div>
         <section className="auth-card">
-          <span className="tag">{student ? 'OLYMPIAD / STUDENT' : 'INSTRUCTOR / TEACHER'}</span>
           <h2>
             {completing
               ? 'Finish joining your school.'
               : creating
-                ? 'Start your next chapter.'
-                : 'Welcome to your orbit.'}
+                ? student
+                  ? 'Create your student account'
+                  : 'Create your instructor account'
+                : student
+                  ? 'Student login'
+                  : 'Instructor login'}
           </h2>
           <p>
-            {student
-              ? 'Join your instructor’s school and choose your division.'
-              : 'Choose your school community and guide your students.'}
+            {creating || completing
+              ? student
+                ? 'Choose your school and division to join your team.'
+                : 'Choose the school where you coach.'
+              : 'Use the email address you registered with Akoizo.'}
           </p>
           {auth.profile ? (
             <div className="account-ready">

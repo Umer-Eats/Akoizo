@@ -9,7 +9,14 @@
   --pr-bad: #ff6b6b;
   --pr-bad-soft: color-mix(in srgb, #ff6b6b 14%, transparent);
 }
-:root[data-theme='light'] :is(.presentations, .presentation-chooser, .presentation-stage, .presentation-live, .presentation-finished) {
+:root[data-theme='light']
+  :is(
+    .presentations,
+    .presentation-chooser,
+    .presentation-stage,
+    .presentation-live,
+    .presentation-finished
+  ) {
   --pr-good: #17834a;
   --pr-good-soft: #e3f6eb;
   --pr-bad: #c43c3c;
@@ -870,7 +877,6 @@
   gap: 0.75rem;
 }
 
-
 .presentation-total {
   max-width: 36rem;
   margin: 0.25rem auto 0;
@@ -1190,7 +1196,7 @@
   padding: 0 0.12em;
   border-radius: 0.2em;
   border-bottom-style: solid;
-  background: linear-gradient(transparent 52%, color-mix(in srgb, var(--accent) 32%, transparent) 52%);
+  background: var(--accent-soft);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

@@ -46,6 +46,11 @@ export function StageNav({
 }) {
   return (
     <nav className="lf-stages" aria-label="Lesson stages">
+      <div className="reader-meter" aria-hidden="true">
+        {lessonStages.map((item) => (
+          <span key={item.id} data-done={done[item.id]} />
+        ))}
+      </div>
       <div role="tablist" aria-label="Lesson stages">
         {lessonStages.map((item, i) => {
           const Icon = item.icon;
@@ -82,7 +87,7 @@ export function StageNav({
                 <strong>
                   <span className="lf-stage-num">{i + 1}</span> {item.label}
                 </strong>
-                <small>{counts[item.id] ?? item.hint}</small>
+                <small>{done[item.id] ? 'Complete' : (counts[item.id] ?? item.hint)}</small>
               </span>
               {done[item.id] && <span className="sr-only"> (done)</span>}
             </button>
@@ -104,8 +109,26 @@ export function TermTip({
   definition: string;
 }) {
   const id = useId();
+  function positionDefinition(term: HTMLElement) {
+    const tip = term.querySelector<HTMLElement>('[role="tooltip"]');
+    if (!tip) return;
+    const column = term.closest('.lf-learn-main')?.getBoundingClientRect();
+    const edge = Math.max(10, column?.left ?? 0);
+    const right = Math.min(document.documentElement.clientWidth - 10, column?.right ?? Infinity);
+    tip.style.maxWidth = Math.min(300, right - edge) + 'px';
+    tip.style.left = '50%';
+    const rect = tip.getBoundingClientRect();
+    const shift = Math.max(edge - rect.left, Math.min(0, right - rect.right));
+    tip.style.left = 'calc(50% + ' + shift + 'px)';
+  }
   return (
-    <span className="lf-term" tabIndex={0} aria-describedby={id}>
+    <span
+      className="lf-term"
+      tabIndex={0}
+      aria-describedby={id}
+      onFocus={(e) => positionDefinition(e.currentTarget)}
+      onMouseEnter={(e) => positionDefinition(e.currentTarget)}
+    >
       {text}
       <span role="tooltip" id={id} className="lf-term-tip">
         <strong>{term}</strong> {definition}

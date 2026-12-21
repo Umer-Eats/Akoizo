@@ -11,6 +11,7 @@ export type NavKind =
   | 'zone-in'
   | 'zone-out'
   | 'swap'
+  | 'tool'
   | 'auth-in'
   | 'auth-out'
   | 'role-next'
@@ -67,6 +68,9 @@ export function navKind(from: string, to: string): NavKind {
     if (ia === -1 || ib === -1 || ia === ib) return 'swap';
     return ib > ia ? 'next' : 'prev';
   }
+  // Another study tool of the same event: the tool swaps in place.
+  if (a[2] === 'events' && b[2] === 'events' && a[3] === b[3] && a.length === 5 && b.length === 5)
+    return 'tool';
   if (b.length > a.length) return 'forward';
   if (b.length < a.length) return 'back';
   return 'swap';

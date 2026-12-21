@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, Sparkles, Trophy, Users } from 'lucide-react';
+import { ChevronLeft, Trophy, Users } from 'lucide-react';
 import { eventsForDivision, type Division } from '@/lib/events';
 import type { Student } from '@/lib/domain';
 import {
@@ -22,6 +22,7 @@ import { RankedReview } from './ranked-review';
 import { RankedReferencePanel, firstView, type ReferenceView } from './ranked-references';
 import './practice.css';
 import './ranked.css';
+import { LoadingScreen } from './loading-screen';
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const difficultyHelp: Record<RankedDifficulty, string> = {
@@ -113,7 +114,7 @@ function CreateRankedTest({
   return (
     <form className="ranked-create" onSubmit={create}>
       <h3>
-        <Sparkles size={18} aria-hidden="true" /> Build a ranked test with Akoizo
+        Build a ranked test with Akoizo
       </h3>
       <p>
         Akoizo picks questions from several converted tests of one event and combines them into a
@@ -147,7 +148,7 @@ function CreateRankedTest({
             <option value="">{pool ? 'Choose an event' : 'Loading events…'}</option>
             {events.map((event) => (
               <option key={event.id} value={event.id}>
-                {event.name} · {event.questions} questions in {count(event.sources, 'test')}
+                {event.name} {event.questions} questions in {count(event.sources, 'test')}
               </option>
             ))}
           </select>
@@ -261,9 +262,9 @@ function AssignRankedModal({
       division={test.division}
       eventId={test.eventId}
       eventName={test.eventName}
-      eyebrow={`${test.eventName.toUpperCase()} · DIVISION ${test.division} · RANKED`}
+      eyebrow={`${test.eventName.toUpperCase()} DIVISION ${test.division} RANKED`}
       title={test.title}
-      meta={`${count(test.questionCount, 'question')} · ${test.maxScore} points · ${test.minutes} minutes`}
+      meta={`${count(test.questionCount, 'question')} ${test.maxScore} points ${test.minutes} minutes`}
       noun="test"
       footer="Students take it in a locked full-screen window."
       already={new Set(test.assignments.map((row) => row.studentId))}
@@ -342,18 +343,18 @@ function RankedResults({
       <div className="dashboard-section-title">
         <h2>{test.title}</h2>
         <span className="tag">
-          {test.eventName.toUpperCase()} · DIVISION {test.division}
+          {test.eventName.toUpperCase()} DIVISION {test.division}
         </span>
       </div>
       <p className="ranked-test-meta">
-        {count(test.questionCount, 'question')} · {test.maxScore} points · {test.minutes} minutes ·{' '}
-        {test.level ? `${test.level} level · ` : ''}
-        {test.difficulty} difficulty · combined from {count(test.sources.length, 'test')}
+        {count(test.questionCount, 'question')} {test.maxScore} points {test.minutes} minutes{' '}
+        {test.level ? `${test.level} level ` : ''}
+        {test.difficulty} difficulty combined from {count(test.sources.length, 'test')}
       </p>
       <div className="ranked-sources">
         {test.sources.map((source) => (
           <span className="assign-event-chip" key={source.testId}>
-            {source.title} · {source.questions}
+            {source.title} {source.questions}
           </span>
         ))}
       </div>
@@ -413,7 +414,7 @@ function RankedResults({
                     <td>
                       {row.score ? (
                         <>
-                          {row.score.score} / {row.score.maxScore} · {row.score.percentage}%
+                          {row.score.score} / {row.score.maxScore} {row.score.percentage}%
                           {row.score.pendingPoints > 0 && (
                             <small>
                               {row.score.pendingPoints} points{' '}
@@ -698,7 +699,7 @@ export function InstructorRanked({
         </button>
       </div>
     ) : (
-      <p role="status">Loading ranked tests…</p>
+      <LoadingScreen />
     );
   const opened = tests.find((test) => test.id === openId);
   const assigning = tests.find((test) => test.id === assignId);
@@ -757,13 +758,13 @@ export function InstructorRanked({
                   <div className="instructor-test-body">
                     <h2>{test.title}</h2>
                     <p>
-                      {test.eventName} · Division {test.division} ·{' '}
-                      {count(test.questionCount, 'question')} · {test.maxScore} points ·{' '}
-                      {test.minutes} minutes · {test.level ? `${test.level} · ` : ''}
-                      {test.difficulty} · from {count(test.sources.length, 'test')}
+                      {test.eventName} Division {test.division}{' '}
+                      {count(test.questionCount, 'question')} {test.maxScore} points{' '}
+                      {test.minutes} minutes {test.level ? `${test.level} ` : ''}
+                      {test.difficulty} from {count(test.sources.length, 'test')}
                     </p>
                     <span>
-                      {test.assignments.length} assigned <b>·</b> {done} submitted <b>·</b>{' '}
+                      {test.assignments.length} assigned {done} submitted{' '}
                       {released} released
                     </span>
                   </div>

@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     return json(
       id
         ? await readSheet(db, profile, id)
-        : await listSheets(db, profile, params.get('eventId'), params.get('before')),
+        : await listSheets(db, profile, params.get('eventId'), params.get('before'), params.get('events')),
     );
   } catch (error) {
     return failure(error);

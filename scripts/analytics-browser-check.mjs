@@ -235,13 +235,16 @@ await page.route('**/api/**', async (route) =>
 async function fits(name) {
   for (const theme of ['dark', 'light']) {
     await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-    for (const width of [1440, 390]) {
+    for (const width of name==='community-analytics'?[1536,1440,1152,390]:[1440,390]) {
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,
         `${name} ${theme} ${width}: horizontal overflow`,
       );
+      if(name==='community-analytics'){
+        assert.ok(await page.locator('#community-panel :is(.an-bar-value,.stat-card)').evaluateAll(nodes=>nodes.length>0 && nodes.every(n=>n.getBoundingClientRect().right<=innerWidth+1)), 'Community results fit at '+width);
+      }
       await page.screenshot({ path: `${shots}/${name}-${theme}-${width}.png`, fullPage: true });
     }
   }
@@ -256,17 +259,14 @@ try {
   await page.locator('form').getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/instructor$/);
 
-  // The Analytics button sits in the blue sidebar with the other instructor sections.
+  // The Analytics button sits in the sidebar with the other instructor sections.
   const button = page
     .getByRole('navigation', { name: 'Instructor sections' })
     .getByRole('button', { name: /Analytics/ });
-  assert.equal(
-    await button.evaluate((node) => getComputedStyle(node).backgroundColor),
-    'rgb(36, 85, 245)',
-  );
   await button.click();
+  await expect(button).toHaveAttribute('aria-current','page');
   const overview = page.getByRole('region', { name: 'School analytics' });
-  await expect(overview.getByText('2 TEAMS')).toBeVisible();
+  await expect(overview.getByText('2 teams')).toBeVisible();
   const tile = (scope, name) =>
     scope.locator('.stat-card', { has: page.getByText(name, { exact: true }) }).locator('strong');
   await expect(tile(overview, 'Students')).toHaveText('6');
@@ -441,13 +441,13 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.getByRole('tab', { name: 'Teams (3)' })).toBeVisible();
   await page.getByRole('tab', { name: 'Teams (3)' }).click();
-  await expect(page.getByRole('button', { name: 'New live team · C' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New live team, Division C' })).toBeVisible();
   await updateTeam(db, teacher.profile, { teamId: newTeam.id, name: 'Automatically updated' });
   await page.clock.fastForward(31_000);
-  await expect(page.getByRole('button', { name: 'Automatically updated · C' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Automatically updated, Division C' })).toBeVisible();
   await updateTeam(db, teacher.profile, { teamId: newTeam.id, name: 'Manually refreshed' });
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Manually refreshed · C' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manually refreshed, Division C' })).toBeVisible();
   assert.deepEqual(mutations, []);
 
   assert.deepEqual(errors, []);

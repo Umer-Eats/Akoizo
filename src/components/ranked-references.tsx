@@ -103,7 +103,7 @@ export function RankedReferencePanel({
             <figure className="practice-figure" key={id}>
               <img src={q.figure!.url} alt={q.figure!.alt} loading="lazy" />
               <figcaption>
-                <strong>{questionLabels[id] ?? id}</strong> · {q.figure!.caption}
+                <strong>{questionLabels[id] ?? id}</strong> {q.figure!.caption}
               </figcaption>
               <details>
                 <summary>Text description</summary>
@@ -118,7 +118,7 @@ export function RankedReferencePanel({
             <p className="ranked-reference-title">
               <strong>{current.title}</strong>
               <span>
-                Page {page} · Used by question{usedBy(current.key).length === 1 ? '' : 's'}{' '}
+                Page {page} Used by question{usedBy(current.key).length === 1 ? '' : 's'}{' '}
                 {usedBy(current.key).join(', ')}
               </span>
             </p>

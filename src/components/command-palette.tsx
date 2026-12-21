@@ -39,7 +39,7 @@ const pages: Item[] = [
 const events: Item[] = (['C', 'B', 'A'] as Division[]).flatMap((division) =>
   eventsForDivision(division).map((event) => ({
     label: event.name,
-    hint: `Division ${division} · ${event.category}`,
+    hint: `Division ${division} ${event.category}`,
     href: eventPagePath(division, event.id),
     kind: 'event' as const,
   })),

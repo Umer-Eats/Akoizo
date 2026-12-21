@@ -1,4 +1,5 @@
 'use client';
+import { slotForEvent } from '@/lib/event-slots';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -42,7 +43,7 @@ function ScoreLine({ test }: { test: StudentRankedTest }) {
   if (!test.score) return null;
   return (
     <strong className="ranked-score-line">
-      {test.score.score} / {test.score.maxScore} points · {test.score.percentage}%
+      {test.score.score} / {test.score.maxScore} points {test.score.percentage}%
     </strong>
   );
 }
@@ -104,15 +105,15 @@ export function RankedTestList({ eventId }: { eventId: string }) {
                     {statusLabel[test.status]}
                   </span>
                   <p>
-                    {test.questionCount} questions <b>·</b> {test.maxScore} points <b>·</b>{' '}
-                    {test.minutes} minutes <b>·</b> Due <time dateTime={test.due}>{test.due}</time>
+                    {test.questionCount} questions {test.maxScore} points {test.minutes} minutes Due{' '}
+                    <time dateTime={test.due}>{test.due}</time>
                   </p>
                   {test.score ? (
                     <p>
                       <ScoreLine test={test} />
                       {test.status === 'released'
-                        ? ' · Open to review every answer.'
-                        : ' · Answers stay locked until your instructor releases results.'}
+                        ? ' Open to review every answer.'
+                        : ' Answers stay locked until your instructor releases results.'}
                     </p>
                   ) : (
                     <p>
@@ -498,7 +499,7 @@ export function RankedTestView({ eventId, testId }: { eventId: string; testId: s
             <strong>{formatClock(remaining ?? 0)}</strong>
           </span>
           <span className="ranked-lock-status" role="status">
-            {answered} of {questions.length} answered ·{' '}
+            {answered} of {questions.length} answered{' '}
             {saveState === 'saved'
               ? 'Saved'
               : saveState === 'saving'
@@ -657,12 +658,11 @@ export function RankedTestView({ eventId, testId }: { eventId: string; testId: s
         <ChevronLeft size={16} /> Ranked tests
       </Link>
       <header className="practice-heading">
-        <p className="eyebrow">
-          {event?.name} / DIVISION {test.division} / RANKED TEST
-        </p>
-        <h1>{test.title}</h1>
+        <h1 className="slot-title" data-slot={slotForEvent(eventId, test.division)?.color}>
+          {test.title}
+        </h1>
         <p>
-          {test.questionCount} questions · {test.maxScore} points · {test.minutes} minutes · Due{' '}
+          {test.questionCount} questions {test.maxScore} points {test.minutes} minutes Due{' '}
           <time dateTime={test.due}>{test.due}</time>
         </p>
       </header>
@@ -782,7 +782,7 @@ export function RankedTestView({ eventId, testId }: { eventId: string; testId: s
             <summary>Where these questions came from</summary>
             {review.sources.map((source) => (
               <p key={source.testId}>
-                {source.title} · {source.questions}{' '}
+                {source.title} {source.questions}{' '}
                 {source.questions === 1 ? 'question' : 'questions'}
               </p>
             ))}

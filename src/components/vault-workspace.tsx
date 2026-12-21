@@ -11,7 +11,7 @@ import {
   PenLine,
   RotateCcw,
   Search,
-  Sparkles,
+  NotebookPen,
 } from 'lucide-react';
 import { useSettings } from './providers';
 
@@ -32,7 +32,7 @@ const steps = [
     body: 'Links turn into a map of what you know. Backlinks show every place an idea came up, across every event.',
   },
   {
-    icon: Sparkles,
+    icon: NotebookPen,
     title: 'Test what stuck.',
     body: 'Quick checks, real past papers and ranked tests tell you what to read again before tournament day.',
   },
@@ -322,7 +322,7 @@ export function VaultWorkspace() {
                   Thermodynamics <span>1</span>
                 </li>
                 <li>
-                  Unit 4 · Galaxies <span>3</span>
+                  Unit 4 Galaxies <span>3</span>
                 </li>
               </ul>
             </aside>

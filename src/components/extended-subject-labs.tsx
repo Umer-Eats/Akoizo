@@ -759,7 +759,7 @@ export function CircuitLab({ sim, preview }: Props) {
               </>
             )}
             <text x="200" y="305">
-              Ideal DC circuit · {closed ? 'closed path' : 'open path'}
+              Ideal DC circuit {closed ? 'closed path' : 'open path'}
             </text>
           </>
         )}
@@ -1132,7 +1132,7 @@ export function ProteinLab({ sim, preview }: Props) {
             </g>
           ))}
         <text x="40" y="280">
-          N → C backbone · dashed lines: nonlocal geometric contacts
+          N → C backbone dashed lines: nonlocal geometric contacts
         </text>
         <text x="40" y="305">
           Rotation preserves connectivity; compaction changes coordinates.
@@ -1230,7 +1230,7 @@ export function GeneticsLab({ sim, preview }: Props) {
         label={`Punnett square ${p1} by ${p2}; AA ${result.AA}, Aa ${result.Aa}, aa ${result.aa}`}
       >
         <text x="80" y="35">
-          Independent one-locus cross · each cell has probability 1/4
+          Independent one-locus cross each cell has probability 1/4
         </text>
         {[...p2].map((a, i) => (
           <text key={i} x={280 + i * 140} y="75">
@@ -1263,7 +1263,7 @@ export function GeneticsLab({ sim, preview }: Props) {
       <div className="subject-metrics">
         <Metric
           label="Cross genotype probabilities"
-          value={`AA ${f(result.AA)} · Aa ${f(result.Aa)} · aa ${f(result.aa)}`}
+          value={`AA ${f(result.AA)} Aa ${f(result.Aa)} aa ${f(result.aa)}`}
         />
         <Metric
           label="Phenotype probabilities"
@@ -1475,7 +1475,7 @@ export function HydrologyLab({ sim, preview }: Props) {
               Flow →
             </text>
             <text x="110" y="285">
-              L = {length} m · Δh = {drop} m
+              L = {length} m Δh = {drop} m
             </text>
             <text x="110" y="310">
               Homogeneous saturated medium; schematic geometry
@@ -1577,7 +1577,7 @@ export function GasPathPanel({
           0
         </text>
         <text x="250" y="60">
-          One mole · initial 300 K
+          One mole initial 300 K
         </text>
         <circle
           className="subject-point"
@@ -1705,7 +1705,7 @@ export function ThermodynamicsLab({ sim, preview }: Props) {
               cy={280 - ((h.temperature + 20) / 150) * 240}
             />
             <text x="200" y="60">
-              Start: ice at −20 °C · about 1 atm
+              Start: ice at −20 °C about 1 atm
             </text>
           </Plot>
           <div className="subject-metrics">

@@ -1,3 +1,4 @@
+import { librarySelection } from './library-selection.ts';
 import { randomUUID } from 'node:crypto';
 import type { Database } from './school-service.ts';
 import { AppError, type Profile } from './domain.ts';
@@ -22,7 +23,9 @@ export async function listSheets(
   profile: Profile,
   eventId: string | null,
   before: string | null,
+  selection: string | null = null,
 ) {
+  const selected = librarySelection(selection);
   const division = requireSheetStudent(profile);
   if (eventId) sheetEvent(eventId, division);
   if (before && !/^\d{4}-\d\d-\d\dT[\d:.]+Z\|[a-f0-9-]{36}$/.test(before))
@@ -32,11 +35,12 @@ export async function listSheets(
   // own library, because sheets follow that division's rules.
   const rows = await db.all(
     `SELECT id,event_id,title,level,created_at,school_name,has_exclusions,image_count FROM cheat_sheets
-    WHERE status='published' AND division=? ${eventId ? 'AND event_id=?' : ''}
+    WHERE status='published' AND division=? ${eventId ? 'AND event_id=?' : ''} ${selected.sql}
     ${before ? 'AND (created_at < ? OR (created_at = ? AND id < ?))' : ''}
     ORDER BY created_at DESC,id DESC LIMIT 25`,
     division,
     ...(eventId ? [eventId] : []),
+    ...selected.values,
     ...(before ? [date, date, id] : []),
   );
   const more = rows.length > 24;
@@ -44,10 +48,11 @@ export async function listSheets(
   const last = items.at(-1);
   const drafts = (
     await db.all(
-      `SELECT id,event_id,title,level,created_at,school_name,has_exclusions,image_count FROM cheat_sheets WHERE creator_id=? AND status='draft' AND division=? ${eventId ? 'AND event_id=?' : ''} ORDER BY created_at DESC LIMIT 10`,
+      `SELECT id,event_id,title,level,created_at,school_name,has_exclusions,image_count FROM cheat_sheets WHERE creator_id=? AND status='draft' AND division=? ${eventId ? 'AND event_id=?' : ''} ${selected.sql} ORDER BY created_at DESC LIMIT 10`,
       profile.id,
       division,
       ...(eventId ? [eventId] : []),
+    ...selected.values,
     )
   ).map(card);
   return {

@@ -491,7 +491,7 @@
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-strong) 70%, #ffffff 100%);
+  background: var(--accent);
   box-shadow:
     0 0 10px var(--accent),
     0 0 2px var(--accent-strong);
@@ -513,4 +513,192 @@
   :root[data-page-enter] main.page-container > * {
     animation: none;
   }
+}
+
+/* The loading screen (loading-screen.tsx): a plain page, the Akoizo mark, "Loading". */
+.akz-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: var(--bg, #f3f4f7);
+  color: var(--text, #12141a);
+  --akz-blue: #2455f5;
+  animation: akz-loading-in 260ms var(--vt-ease-out) both;
+}
+:root:not([data-theme='light']) .akz-loading {
+  --akz-blue: #8aaeff;
+}
+.akz-loading-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--akz-blue);
+  font: 600 2.4rem / 1 var(--font-display, var(--font-body));
+  letter-spacing: -0.075em;
+}
+.akz-loading-mark {
+  width: 46px;
+  height: 46px;
+  background: var(--akz-blue);
+  -webkit-mask: url('/akoizo-logo.svg?v=rat-blue-1') center / contain no-repeat;
+  mask: url('/akoizo-logo.svg?v=rat-blue-1') center / contain no-repeat;
+  animation: akz-loading-breathe 1.6s ease-in-out infinite;
+}
+.akz-loading-label {
+  color: var(--muted, #5b6478);
+  font: 600 0.78rem / 1 var(--font-body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.akz-loading-bar {
+  position: relative;
+  width: 64px;
+  height: 2px;
+  margin-top: -2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line, #e6e8ee);
+}
+.akz-loading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: var(--accent, #2f5bea);
+  animation: akz-loading-sweep 1.1s ease-in-out infinite;
+}
+@keyframes akz-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes akz-loading-breathe {
+  50% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
+@keyframes akz-loading-sweep {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .akz-loading,
+  .akz-loading-mark,
+  .akz-loading-bar::after {
+    animation: none;
+  }
+}
+
+/* ---- In-page motion. Each kind of change gets its own move so the app never
+   feels like one animation on repeat. ---- */
+
+/* Another study tool of the same event: the page pulls into focus in place. */
+:root[data-nav='tool']::view-transition-old(.page-exit) {
+  animation: 200ms var(--vt-ease-in) both vt-blur-out;
+}
+:root[data-nav='tool']::view-transition-new(.page-enter) {
+  animation: 460ms var(--vt-ease-out) 60ms both vt-focus-in;
+}
+@keyframes vt-blur-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes vt-focus-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(1.008);
+  }
+}
+
+/* Lesson stages (Learn, Practice, Labs, Checkpoint): the panel slides in from the side
+   the tabs moved toward. A hidden panel restarts its animation when it is shown. */
+.lf-stage[role='tabpanel']:not([hidden]) {
+  animation: 380ms var(--vt-ease-out) backwards stage-in-next;
+}
+.lf-stage[role='tabpanel'][data-dir='prev']:not([hidden]) {
+  animation-name: stage-in-prev;
+}
+@keyframes stage-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes stage-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+/* After the loading screen: the waiting page blooms in. */
+:root[data-loaded] main#main {
+  animation: 520ms var(--vt-ease-out) backwards content-bloom;
+}
+@keyframes content-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+/* Pickers over the page (assign a student, assign an event): the card pops up. */
+.assign-modal-overlay {
+  animation: 200ms ease-out backwards overlay-in;
+}
+.assign-modal {
+  animation: 320ms var(--vt-ease-out) backwards modal-pop;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+/* Figures and maps open from the middle, like a zoom. */
+dialog:is(.diagram-dialog, .atlas-image-dialog, .att-dialog)[open] {
+  animation: 340ms var(--vt-ease-out) backwards figure-zoom;
+}
+dialog:is(.diagram-dialog, .atlas-image-dialog, .att-dialog)[open]::backdrop {
+  animation: 240ms ease-out backwards overlay-in;
+}
+@keyframes figure-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-stage[role='tabpanel'],
+  :root[data-loaded] main#main,
+  .assign-modal-overlay,
+  .assign-modal,
+  dialog:is(.diagram-dialog, .atlas-image-dialog, .att-dialog),
+  dialog:is(.diagram-dialog, .atlas-image-dialog, .att-dialog)::backdrop {
+    animation: none !important;
+  }
+}
+:root[data-motion='off'] :is(.lf-stage, main#main, .assign-modal-overlay, .assign-modal, dialog),
+:root[data-motion='off'] dialog::backdrop {
+  animation: none !important;
 }

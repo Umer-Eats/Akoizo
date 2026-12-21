@@ -37,6 +37,8 @@ for (let i = 0; i < 27; i++) {
       i === 0 ? 'one' : 'two',
       'C',
     );
+  // The simulated directory members have opted in to appearing in search.
+  raw.prepare('UPDATE users SET public_profile=1 WHERE id=?').run(id);
   const count = i === 0 ? 0 : i === 1 ? 50 : 8;
   for (let n = 0; n < count; n++) {
     const points = i === 1 ? 100 : Math.min(100, 10 + i * 4);

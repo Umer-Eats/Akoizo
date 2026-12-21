@@ -298,7 +298,8 @@ try {
   await expect(p.getByText('Recommended for Dynamic Planet: 50–400 pages')).toBeVisible();
   // Another school's binder is listed with its school and generation date.
   const card = p.locator('.binder-card').filter({ hasText: 'Freshwater systems reference' });
-  await expect(card.getByText('North Science Academy', { exact: true })).toBeVisible();
+  await card.getByText('Details', { exact: true }).click();
+  await expect(card.getByText('Shared by North Science Academy')).toBeVisible();
   await expect(card.locator('time')).toHaveAttribute('datetime', shared.generatedAt);
 
   const pages = p.getByLabel('Number of pages');
@@ -321,11 +322,12 @@ try {
   );
   assert.ok(published);
   const own = p.locator('.binder-card').filter({ hasText: 'My freshwater binder' });
-  await expect(own.getByText('South Science School', { exact: true })).toBeVisible();
+  await own.getByText('Details', { exact: true }).click();
+  await expect(own.getByText('Shared by South Science School')).toBeVisible();
   await expect(own.locator('time')).toHaveAttribute('datetime', published);
 
   // Reading and exporting someone else's binder.
-  await card.getByRole('button', { name: 'Read & export' }).click();
+  await card.getByRole('button', { name: 'Read', exact: true }).click();
   await expect(p.getByRole('button', { name: 'Print / save PDF' })).toBeEnabled();
   const frame = p.frameLocator('.binder-preview iframe');
   await expect(frame.locator('.page')).toHaveCount(shared.pageCount);
@@ -359,7 +361,7 @@ try {
   profile.role = 'instructor';
   await p.setViewportSize({ width: 1440, height: 1000 });
   await p.goto(base + '/dashboard/binders');
-  await expect(p.getByRole('heading', { name: 'The binder library.' })).toBeVisible();
+  await expect(p.getByRole('heading', { name: 'Shared binders' })).toBeVisible();
   await expect(p.locator('.binder-card')).toHaveCount(2);
   await expect(p.getByRole('button', { name: 'Generate & share binder' })).toHaveCount(0);
   assert.equal(errors.length, 0, errors.join('\n'));

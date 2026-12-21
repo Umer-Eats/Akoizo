@@ -121,7 +121,7 @@ export function AssignEventModal({
             <p className="eyebrow">{eyebrow}</p>
             <h2>Assign {title}</h2>
             <p>
-              {meta} · Due{' '}
+              {meta} Due{' '}
               <input
                 type="date"
                 aria-label="Due date"
@@ -173,9 +173,9 @@ export function AssignEventModal({
         <p className="selection-summary" role="status">
           {count(checked.length, 'student')} selected
           {recipients.size > checked.length
-            ? ` · ${count(recipients.size, 'student')} with their event partners`
+            ? ` ${count(recipients.size, 'student')} with their event partners`
             : ''}{' '}
-          · Partners always receive the same {noun}.
+          Partners always receive the same {noun}.
         </p>
         <div className="assign-student-list" role="group" aria-label="Select students">
           {visible.map((student) => {

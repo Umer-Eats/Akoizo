@@ -43,7 +43,7 @@ export function RankedReview({
               {question.label}{' '}
               <span>
                 {preview ? '' : `${graded.earned} / `}
-                {question.points} points{pending ? ' · Pending review' : ''}
+                {question.points} points{pending ? ' Pending review' : ''}
               </span>
             </legend>
             {(origins?.[question.id] || onRemove) && (

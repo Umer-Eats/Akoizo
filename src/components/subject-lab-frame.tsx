@@ -109,7 +109,7 @@ export function LabFrame({
   if (preview)
     return (
       <div className="subject-explorer subject-preview" data-subject={sim.lab}>
-        <p className="subject-model-note">EXPLANATORY DIAGRAM · {note}</p>
+        <p className="subject-model-note">EXPLANATORY DIAGRAM {note}</p>
         {children}
       </div>
     );
@@ -172,7 +172,7 @@ export function LabFrame({
                 const changed = i ? settingsChanged(baseline.settings, trial.settings) : 0;
                 return (
                   <li key={i}>
-                    <strong>{i ? `Trial ${i + 1}` : 'Trial 1 · baseline'}</strong>
+                    <strong>{i ? `Trial ${i + 1}` : 'Trial 1 baseline'}</strong>
                     <p>{trial.settings}</p>
                     <p>→ {trial.result}</p>
                     {i > 0 && (

@@ -1,4 +1,7 @@
 'use client';
+import { LibraryEvents } from './library-events';
+import { slotForEvent } from '@/lib/event-slots';
+import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { ReferenceLibraryTabs } from './reference-library-tabs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -7,10 +10,9 @@ import {
   FileText,
   Globe2,
   LoaderCircle,
-  Plus,
   Printer,
   RefreshCw,
-  Sparkles,
+  NotepadText,
   Upload,
   X,
 } from 'lucide-react';
@@ -21,6 +23,7 @@ import { fitSheetDocument, sheetDocument } from '@/lib/cheatsheet-document';
 import { exportPreview, saveFile, type ExportFormat } from '@/lib/document-export';
 import type { CheatSheet, SheetCard, SheetLevel, SheetUpload } from '@/lib/cheatsheet-types';
 import './cheatsheets.css';
+import { LoadingScreen } from './loading-screen';
 
 type Library = { sheets: SheetCard[]; drafts?: SheetCard[]; nextCursor: string | null };
 
@@ -54,15 +57,11 @@ export function CheatSheetLibraryPage() {
   const eligible =
     profile?.role === 'student' && (profile.division === 'B' || profile.division === 'C');
   return (
-    <main id="main" className="page-container">
-      <section className="page-heading">
-        <p className="eyebrow">AKOIZO / SHARED REFERENCES</p>
-        <h1>The cheat sheet library.</h1>
-        <p>Find two-sided event references, shared across your division’s school communities.</p>
-      </section>
-      <ReferenceLibraryTabs current="cheatsheets" />
+    <main id="main" className="page-container orbit-library-page">
+      <PageHeading title="Cheat sheets" art="atom" />
+      {(loading || (!teacher && !eligible)) && <ReferenceLibraryTabs current="cheatsheets" />}
       {loading ? (
-        <p role="status">Loading your account…</p>
+        <LoadingScreen />
       ) : teacher ? (
         <TeacherSheetLibrary />
       ) : eligible ? (
@@ -157,7 +156,7 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
   const division = profile?.division === 'B' ? 'B' : 'C';
   const sheetEvents = sheetEventsByDivision[division];
   const [library, setLibrary] = useState<Library>({ sheets: [], nextCursor: null });
-  const [filter, setFilter] = useState(eventId ?? '');
+  const [filter, setFilter] = useState(eventId ? division + ':' + eventId : '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -192,7 +191,7 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
       if (!quiet) setLoading(true);
       try {
         const result = await request<Library>(
-          `/api/cheatsheets${filter ? `?eventId=${encodeURIComponent(filter)}` : ''}`,
+          `/api/cheatsheets${filter ? `?events=${encodeURIComponent(filter)}` : ''}`,
         );
         if (current === sequence.current) {
           setLibrary((previous) =>
@@ -398,14 +397,25 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
 
   return (
     <div className="cheatsheets">
+      {!eventId && (
+        <div className="library-toolbar">
+          <ReferenceLibraryTabs current="cheatsheets" />
+          <button
+            className="button button-secondary"
+            onClick={() => void refresh()}
+            disabled={loading}
+          >
+            <RefreshCw size={16} /> Refresh
+          </button>
+        </div>
+      )}
       {eventId && (
         <section className="sheet-create" aria-labelledby="sheet-create-title">
           <div className="sheet-intro">
             <span className="sheet-icon">
-              <Sparkles size={23} />
+              <NotepadText size={23} />
             </span>
             <div>
-              <span className="eyebrow">ONE SHEET. BOTH SIDES.</span>
               <h2 id="sheet-create-title">Your event, condensed.</h2>
               <p>
                 Build a dense {event.name} reference with Akoizo, grounded in the 2027 Division{' '}
@@ -415,7 +425,7 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
           </div>
           <div className="sheet-spec">
             <span>8.5 × 11 in</span>
-            <span>2 sides · 4 columns</span>
+            <span>2 sides 4 columns</span>
             <span>Figures, tables + diagrams</span>
           </div>
           <form onSubmit={generate}>
@@ -510,11 +520,7 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
               className="button button-primary"
               disabled={generating || reading}
             >
-              {generating ? (
-                <LoaderCircle className="sheet-spin" size={17} />
-              ) : (
-                <Sparkles size={17} />
-              )}{' '}
+              {generating && <LoaderCircle className="sheet-spin" size={17} />}{' '}
               {generating ? 'Building your two-sided sheet…' : 'Generate & share sheet'}
             </button>
             {generating && (
@@ -545,11 +551,10 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
         <section className="sheet-viewer" aria-label="Cheat sheet preview">
           <div className="sheet-library-heading">
             <div>
-              <span className="eyebrow">FRONT + BACK</span>
               <h2>{sheet.title}</h2>
               <p>
                 {ready
-                  ? `Exactly 2 pages · ${fontSize.toFixed(1)} pt text · ${sheet.published ? `Shared with everyone in Division ${division}` : 'Sharing…'}`
+                  ? `Exactly 2 pages ${fontSize.toFixed(1)} pt text ${sheet.published ? `Shared with everyone in Division ${division}` : 'Sharing…'}`
                   : 'Loading figures and checking that all content fits on two sides…'}
               </p>
             </div>
@@ -632,32 +637,23 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
           </div>
         </section>
       )}
-      <section className="sheet-library" aria-labelledby="sheet-library-title">
-        <div className="sheet-library-heading">
-          <div>
-            <span className="eyebrow">SHARED ACROSS COMMUNITIES</span>
-            <h2 id="sheet-library-title">The Division {division} sheet library</h2>
-            <p>Open, print, or export any sheet. New sheets appear automatically.</p>
+      <section className="sheet-library" aria-label="cheatsheets">
+        {eventId && (
+          <div className="library-toolbar">
+            <button
+              className="button button-secondary"
+              onClick={() => void refresh()}
+              disabled={loading}
+            >
+              <RefreshCw size={16} /> Refresh
+            </button>
           </div>
-          <button
-            className="button button-secondary"
-            onClick={() => void refresh()}
-            disabled={loading}
-          >
-            <RefreshCw size={16} /> Refresh
-          </button>
-        </div>
-        <label className="sheet-filter">
-          Show event
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All Division {division} events</option>
-            {sheetEvents.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        )}
+        <LibraryEvents
+          events={sheetEvents.map((e) => ({ ...e, division }))}
+          value={filter}
+          onChange={setFilter}
+        />
         {loading ? (
           <p role="status">Loading shared sheets…</p>
         ) : !library.sheets.length ? (
@@ -673,44 +669,49 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
         ) : (
           <div className="sheet-card-grid">
             {library.sheets.map((s) => (
-              <article className="sheet-card cheatsheet-card" key={s.id}>
-                <div className="sheet-card-top">
-                  <FileText size={24} />
-                  <span>2 SIDES</span>
+              <article className="sheet-card cheatsheet-card orbit-lib-card" key={s.id}>
+                <div className="orbit-lib-copy">
+                  <h3>{s.title}</h3>
+                  <p>
+                    <span
+                      className="slot-title"
+                      data-slot={slotForEvent(s.eventId, division)?.color}
+                    >
+                      {sheetEvents.find((e) => e.id === s.eventId)?.name}
+                    </span>{' '}
+                    <span>2 pages</span>
+                    <span>Division {division}</span>
+                  </p>
                 </div>
-                <p className="sheet-event-name">
-                  {sheetEvents.find((e) => e.id === s.eventId)?.name}
-                </p>
-                <h3>{s.title}</h3>
-                <p className="sheet-card-meta">
-                  {s.level} · 2027 rules
-                  {s.imageCount > 0
-                    ? ` · ${s.imageCount} uploaded image${s.imageCount === 1 ? '' : 's'}`
-                    : ''}
-                </p>
-                {s.hasExclusions && (
-                  <span className="sheet-customized">Some known topics omitted</span>
-                )}
-                <p className="sheet-school">
-                  <Globe2 size={13} /> {s.schoolName}
-                </p>
-                <p className="sheet-date">
-                  Generated{' '}
-                  <time dateTime={s.createdAt}>
-                    {new Date(s.createdAt).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
-                  </time>
-                </p>
                 <button
                   className="button button-secondary"
                   disabled={Boolean(opening)}
                   onClick={() => void open(s.id)}
                 >
-                  {opening === s.id ? 'Opening…' : 'Open & export'}
-                  <Plus size={15} />
+                  {opening === s.id ? 'Opening…' : 'Open'}
                 </button>
+                <details className="orbit-lib-more">
+                  <summary>Details</summary>
+                  <p>
+                    {s.level}, 2027 rules
+                    {s.imageCount > 0
+                      ? `, ${s.imageCount} uploaded image${s.imageCount === 1 ? '' : 's'}`
+                      : ''}
+                  </p>
+                  {s.hasExclusions && <p>Some known topics omitted</p>}
+                  <p>
+                    <Globe2 size={13} aria-hidden="true" /> Shared by {s.schoolName}
+                  </p>
+                  <p>
+                    Generated{' '}
+                    <time dateTime={s.createdAt}>
+                      {new Date(s.createdAt).toLocaleString(undefined, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </time>
+                  </p>
+                </details>
               </article>
             ))}
           </div>
@@ -724,7 +725,7 @@ export function CheatSheets({ eventId }: { eventId?: string }) {
               setLoading(true);
               try {
                 const next = await request<Library>(
-                  `/api/cheatsheets?${new URLSearchParams({ ...(filter ? { eventId: filter } : {}), before: library.nextCursor! })}`,
+                  `/api/cheatsheets?${new URLSearchParams({ ...(filter ? { events: filter } : {}), before: library.nextCursor! })}`,
                 );
                 if (current === sequence.current)
                   setLibrary({

@@ -125,8 +125,8 @@ function BenchDiagram({
           <rect x="140" y="190" width="65" height="30" fill="var(--bg)" />
           <path d={v.closed ? 'M140 205H205' : 'M140 205L195 178'} className="bench-wire" />
           <text x="300" y="249" textAnchor="middle">
-            {v.closed ? 'Closed' : 'Open'} switch ·{' '}
-            {v.parallel ? 'Parallel branches' : 'Series loop'} · I = {number(data[0] * 1000)} mA
+            {v.closed ? 'Closed' : 'Open'} switch{' '}
+            {v.parallel ? 'Parallel branches' : 'Series loop'} I = {number(data[0] * 1000)} mA
           </text>
         </>
       ) : lab.model === 'bridge' ? (
@@ -241,10 +241,10 @@ function BenchDiagram({
             {number(data[0])} g curd
           </text>
           <text x="450" y="75" textAnchor="middle">
-            Cheesecloth · 15 min drain
+            Cheesecloth 15 min drain
           </text>
           <text x="300" y="248" textAnchor="middle">
-            {data[1] >= 1 ? 'All casein curdled' : `${number(data[1] * 100)}% of casein curdled`} ·
+            {data[1] >= 1 ? 'All casein curdled' : `${number(data[1] * 100)}% of casein curdled`}{' '}
             milk {v.milk} g
           </text>
         </>
@@ -263,7 +263,7 @@ function BenchDiagram({
             />
           ))}
           <text x="300" y="247" textAnchor="middle">
-            Sealed bottle · Day {v.day} of 5 · {number(data[0])} mg/L oxygen
+            Sealed bottle Day {v.day} of 5 {number(data[0])} mg/L oxygen
           </text>
         </>
       ) : (
@@ -288,7 +288,7 @@ function BenchDiagram({
             Absorbed water mass
           </text>
           <text x="425" y="122" textAnchor="middle">
-            Soak {v.soak} s · Trial {v.replicate}
+            Soak {v.soak} s Trial {v.replicate}
           </text>
         </>
       )}
@@ -316,7 +316,7 @@ function BenchDiagram({
               Optical path
             </text>
             <text x="185" y="182" textAnchor="middle">
-              Slit · I₀
+              Slit I₀
             </text>
             <text x="386" y="182" textAnchor="middle">
               I transmitted
@@ -703,7 +703,7 @@ function LabStation({ lab, studentId }: { lab: LabActivity; studentId: string })
     <article className="archive-lab-station" aria-label={lab.title}>
       <header className="archive-lab-heading">
         <div>
-          <p className="eyebrow">ARCHIVE INVESTIGATION · {lab.minutes} MIN</p>
+          <p className="eyebrow">ARCHIVE INVESTIGATION {lab.minutes} MIN</p>
           <h2>{lab.title}</h2>
           <p>{lab.summary}</p>
         </div>
@@ -711,7 +711,7 @@ function LabStation({ lab, studentId }: { lab: LabActivity; studentId: string })
       </header>
       <details className="archive-source">
         <summary>
-          <BookOpen size={16} aria-hidden="true" /> Source & adaptation · {lab.source.title}
+          <BookOpen size={16} aria-hidden="true" /> Source & adaptation {lab.source.title}
         </summary>
         <p>
           <strong>{lab.source.section}</strong>
@@ -788,7 +788,7 @@ function LabStation({ lab, studentId }: { lab: LabActivity; studentId: string })
           </div>
         </div>
         <div className="archive-instrument">
-          <p className="eyebrow">02 / OBSERVE · SYNTHETIC READINGS</p>
+          <p className="eyebrow">02 / OBSERVE SYNTHETIC READINGS</p>
           <DiagramViewer label={lab.title + ' apparatus'}>
             <BenchDiagram lab={lab} values={values} data={result.diagram} />
           </DiagramViewer>

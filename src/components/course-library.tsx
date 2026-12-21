@@ -1,4 +1,7 @@
 'use client';
+import { LibraryEvents } from './library-events';
+import { slotForEvent } from '@/lib/event-slots';
+import { PageHeading } from './page-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth, authMessage } from './auth-context';
@@ -10,6 +13,7 @@ import { ReferenceLibraryTabs } from './reference-library-tabs';
 import { saveFile } from '@/lib/document-export';
 import { courseSvg } from '@/lib/build-events';
 import './cheatsheets.css';
+import { LoadingScreen } from './loading-screen';
 
 const events = (['B', 'C'] as const).flatMap((division) =>
   eventsForDivision(division)
@@ -19,17 +23,11 @@ const events = (['B', 'C'] as const).flatMap((division) =>
 export function CourseLibraryPage() {
   const { loading, profile, sessionError } = useAuth();
   return (
-    <main id="main" className="page-container">
-      <section className="page-heading">
-        <p className="eyebrow">AKOIZO / SHARED REFERENCES</p>
-        <h1>The course library.</h1>
-        <p>
-          Find saved Division B and C practice setups. Open, export, or use a course in your event.
-        </p>
-      </section>
-      <ReferenceLibraryTabs current="courses" />
+    <main id="main" className="page-container orbit-library-page">
+      <PageHeading title="Practice courses" art="planet" />
+      {(loading || !profile) && <ReferenceLibraryTabs current="courses" />}
       {loading ? (
-        <p role="status">Loading your account…</p>
+        <LoadingScreen />
       ) : profile ? (
         <Courses key={profile.id} />
       ) : (
@@ -57,11 +55,10 @@ function Courses() {
   const sequence = useRef(0);
   const query = useCallback(
     (before?: string) => {
-      const [division, eventId] = filter.split(':');
       return (
         '/api/courses?' +
         new URLSearchParams({
-          ...(filter ? { division, eventId } : {}),
+          ...(filter ? { events: filter } : {}),
           ...(before ? { before } : {}),
         })
       );
@@ -102,28 +99,18 @@ function Courses() {
   }
   return (
     <div className="cheatsheets">
-      <section className="sheet-library">
-        <div className="sheet-library-heading">
-          <h2>Saved practice courses</h2>
-          <button
-            className="button button-secondary"
-            disabled={loading}
-            onClick={() => void refresh()}
-          >
-            Refresh
-          </button>
-        </div>
-        <label className="sheet-filter">
-          Show event
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All Division B and C events</option>
-            {events.map((e) => (
-              <option key={e.key} value={e.key}>
-                {e.name} · Division {e.division}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="library-toolbar">
+        <ReferenceLibraryTabs current="courses" />
+        <button
+          className="button button-secondary"
+          disabled={loading}
+          onClick={() => void refresh()}
+        >
+          Refresh
+        </button>
+      </div>
+      <section className="sheet-library" aria-label="courses">
+        <LibraryEvents events={events} value={filter} onChange={setFilter} />
         {error && (
           <p role="alert" className="sheet-error">
             {error}
@@ -134,25 +121,41 @@ function Courses() {
         ) : library.courses.length ? (
           <div className="sheet-card-grid">
             {library.courses.map((c) => (
-              <article className="sheet-card" key={c.id}>
-                <p className="sheet-event-name">
-                  {events.find((e) => e.id === c.eventId && e.division === c.division)?.name} ·
-                  Division {c.division}
-                </p>
-                <h3>{c.title}</h3>
-                <p className="sheet-card-meta">{c.level} · 2027 rules</p>
-                <p className="sheet-school">{c.schoolName}</p>
-                <p className="sheet-date">
-                  Saved{' '}
-                  <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString()}</time>
-                </p>
+              <article className="sheet-card orbit-lib-card" key={c.id}>
+                <div className="orbit-lib-copy">
+                  <h3>{c.title}</h3>
+                  <p>
+                    <span
+                      className="slot-title"
+                      data-slot={slotForEvent(c.eventId, c.division)?.color}
+                    >
+                      {events.find((e) => e.id === c.eventId && e.division === c.division)?.name}
+                    </span>{' '}
+                    <span>1 page</span>
+                    <span>Division {c.division}</span>
+                  </p>
+                </div>
                 <button
                   className="button button-secondary"
                   disabled={!!opening}
                   onClick={() => void open(c.id)}
                 >
-                  {opening === c.id ? 'Opening…' : 'Open & export'}
+                  {opening === c.id ? 'Opening…' : 'Open'}
                 </button>
+                <details className="orbit-lib-more">
+                  <summary>Details</summary>
+                  <p>{c.level}, 2027 rules</p>
+                  <p>Shared by {c.schoolName}</p>
+                  <p>
+                    Saved{' '}
+                    <time dateTime={c.createdAt}>
+                      {new Date(c.createdAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
+                  </p>
+                </details>
               </article>
             ))}
           </div>
@@ -193,7 +196,7 @@ function Courses() {
             <div>
               <h2>{selected.title}</h2>
               <p>
-                Division {selected.division} · {selected.level} · {selected.schoolName}
+                Division {selected.division} {selected.level} {selected.schoolName}
               </p>
             </div>
             <button className="button button-secondary" onClick={() => setSelected(null)}>

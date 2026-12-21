@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     return json(
       p.get('id')
         ? await readCourse(db, profile, p.get('id')!)
-        : await listCourses(db, profile, p.get('eventId'), p.get('division'), p.get('before')),
+        : await listCourses(db, profile, p.get('eventId'), p.get('division'), p.get('before'), p.get('events')),
     );
   } catch (e) {
     return failure(e);

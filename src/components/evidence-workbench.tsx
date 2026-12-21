@@ -178,7 +178,7 @@ function SpecimenDrawing({
       </defs>
       <text x="20" y="28">
         {known
-          ? 'Illustrative exhibit • interpret using the recorded findings below'
+          ? 'Illustrative exhibit interpret using the recorded findings below'
           : 'Collect the selected observation to reveal its exhibit'}
       </text>
       {!known ? (
@@ -207,7 +207,7 @@ function SpecimenDrawing({
               {labels && (
                 <>
                   <text x="140" y="188" textAnchor="middle">
-                    {kind === 'fiber' ? 'Ribbon and convolutions' : 'Cuticle · cortex · medulla'}
+                    {kind === 'fiber' ? 'Ribbon and convolutions' : 'Cuticle cortex medulla'}
                   </text>
                   {reference > 0 && (
                     <text x="455" y="188" textAnchor="middle">

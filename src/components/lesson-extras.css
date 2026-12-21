@@ -847,14 +847,7 @@
 .tl-svg,
 .subject-plot {
   border-radius: 12px;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1.4px)
-      0 0 / 24px 24px,
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--accent) 7%, var(--bg)),
-      var(--bg) 70%
-    );
+  background: var(--surface);
 }
 .tl-stroke,
 .subject-line,

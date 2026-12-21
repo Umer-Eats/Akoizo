@@ -230,7 +230,7 @@ export function BuildTools({
       });
       const chunk = 2 * 1024 * 1024;
       for (let offset = 0; offset < video.size; offset += chunk) {
-        setStage(`Uploading video · ${Math.round((offset / video.size) * 100)}%`);
+        setStage(`Uploading video ${Math.round((offset / video.size) * 100)}%`);
         const result = await request<{ ticket?: string }>('/api/build-tools', {
           method: 'POST',
           signal: abort.signal,
@@ -295,7 +295,7 @@ export function BuildTools({
   return (
     <div className="build-tools" aria-busy={busy}>
       <div className="build-intro">
-        <span className="tag">2027 · DIVISION {division}</span>
+        <span className="tag">2027 DIVISION {division}</span>
         <h2>
           {mode === 'course'
             ? 'Set up your next practice run.'
@@ -442,7 +442,7 @@ export function BuildTools({
                     <strong>
                       {map?.name || 'Add a course map (optional with a generated diagram)'}
                     </strong>
-                    <span>PNG, JPEG, WebP or PDF · up to 1 MB</span>
+                    <span>PNG, JPEG, WebP or PDF up to 1 MB</span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,application/pdf"
@@ -467,7 +467,7 @@ export function BuildTools({
                   <label className="build-upload">
                     <Video size={24} />
                     <strong>{video?.name || 'Choose your build video'}</strong>
-                    <span>MP4, WebM, MOV or MPEG · up to 100 MB</span>
+                    <span>MP4, WebM, MOV or MPEG up to 100 MB</span>
                     <input
                       type="file"
                       required={!video}
@@ -632,7 +632,7 @@ export function BuildTools({
               </h3>
               <p>{grade.result.summary}</p>
               <p className="build-muted">
-                AI practice estimate · {grade.result.direction} · {grade.result.tier}
+                AI practice estimate {grade.result.direction} {grade.result.tier}
               </p>
               <h4>Scoring calculation</h4>
               <p className="build-calculation">{grade.result.formula}</p>
@@ -647,7 +647,7 @@ export function BuildTools({
                     <p>{c.value}</p>
                     <p>{c.evidence}</p>
                     <small>
-                      Video: {c.timestamp || 'Not visible'} · Rule: {c.rule}
+                      Video: {c.timestamp || 'Not visible'} Rule: {c.rule}
                     </small>
                   </article>
                 ))}

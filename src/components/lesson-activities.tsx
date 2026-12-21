@@ -587,7 +587,7 @@ export function LessonActivities({
       className="lesson-activities"
       aria-labelledby="lesson-activities-title"
     >
-      <p className="eyebrow">ACTIVE RECALL · FIRST TRY COUNTS</p>
+      <p className="eyebrow">ACTIVE RECALL FIRST TRY COUNTS</p>
       <h3 id="lesson-activities-title">Recall it before you test it</h3>
       <p>
         Short activities built from this lesson, with instant feedback. Your first try at each one
@@ -595,7 +595,7 @@ export function LessonActivities({
       </p>
       <p className="la-progress" role="status">
         {complete
-          ? `Practice complete · first-try accuracy ${score}/${maxScore}${maxScore ? ` (${Math.round((score / maxScore) * 100)}%)` : ''}`
+          ? `Practice complete first-try accuracy ${score}/${maxScore}${maxScore ? ` (${Math.round((score / maxScore) * 100)}%)` : ''}`
           : `${finished.length} of ${activities.length} activities tried`}
       </p>
       {sortActivity && (

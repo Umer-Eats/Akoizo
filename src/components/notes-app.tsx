@@ -17,7 +17,7 @@ import {
   Link2,
   ListTree,
   Network,
-  PanelLeft,
+  PanelLeft, PanelRight,
   Pin,
   PinOff,
   Plus,
@@ -25,7 +25,6 @@ import {
   Search,
   Tag,
   Trash2,
-  WandSparkles,
   X,
 } from 'lucide-react';
 import { useAuth } from './auth-context';
@@ -160,6 +159,16 @@ export function NotesApp() {
   const [building, setBuilding] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
   const [treeOpen, setTreeOpen] = useState(false);
+
+  const [filesHidden,setFilesHidden]=useState(false);
+  const [linksHidden,setLinksHidden]=useState(false);
+  const [compact,setCompact]=useState(false);
+  useEffect(()=>{
+    const query=window.matchMedia('(max-width: 820px)');
+    const sync=()=>setCompact(query.matches);
+    sync();query.addEventListener('change',sync);
+    return ()=>query.removeEventListener('change',sync);
+  },[]);
   const [dropTarget, setDropTarget] = useState('');
   const editor = useRef<EditorHandle>(null);
   const titleTimer = useRef(0);
@@ -274,7 +283,9 @@ export function NotesApp() {
       );
       if (e.key === '/' && !typing) {
         e.preventDefault();
-        searchInput.current?.focus();
+        if(window.matchMedia('(max-width: 820px)').matches)setTreeOpen(true);
+        setFilesHidden(false);
+        requestAnimationFrame(()=>searchInput.current?.focus());
       }
       if (e.key === 'Escape') setMenu(null);
     };
@@ -770,9 +781,8 @@ export function NotesApp() {
                     onClick={() => toggle(book.id)}
                   >
                     <ChevronDown size={13} aria-hidden="true" />
-                    <i aria-hidden="true" />
                     {editing?.kind === 'notebook' && editing.id === book.id ? null : (
-                      <span>{book.title}</span>
+                      <span className="slot-title">{book.title}</span>
                     )}
                     {!(editing?.kind === 'notebook' && editing.id === book.id) && (
                       <small>{pages.length}</small>
@@ -854,7 +864,7 @@ export function NotesApp() {
                             setBuilding(true);
                           }}
                         >
-                          <WandSparkles size={14} /> Build notes from lessons
+                          Build notes from lessons
                         </button>
                       )}
                       <div className="nb-swatches" role="group" aria-label="Notebook colour">
@@ -1069,19 +1079,15 @@ export function NotesApp() {
 
   return (
     <main id="main" className="nb-page">
-      <div className="nb-app" data-tree={treeOpen}>
+      <div className="nb-app" data-tree={treeOpen} data-files-hidden={filesHidden} data-links-hidden={!active || view!=='notes'||linksHidden}>
         <div className="nb-bar">
-          <span className="vx-lights" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+
           <button
             type="button"
             className="nb-icon-btn nb-tree-btn"
-            aria-label="Show notebooks"
-            aria-expanded={treeOpen}
-            onClick={() => setTreeOpen(!treeOpen)}
+            title={(compact?treeOpen:!filesHidden)?'Hide notebooks':'Show notebooks'}
+            aria-expanded={compact?treeOpen:!filesHidden}
+            onClick={() => compact?setTreeOpen(!treeOpen):setFilesHidden(!filesHidden)}
           >
             <PanelLeft size={16} />
           </button>
@@ -1124,8 +1130,9 @@ export function NotesApp() {
             onClick={() => setBuilding(true)}
             title="Build notebooks from your lessons"
           >
-            <WandSparkles size={14} /> <span>Auto-build</span>
+            <span>Build notes</span>
           </button>
+          {active && view==='notes' && <button type="button" className="nb-icon-btn nb-links-toggle" title={linksHidden?'Show page links':'Hide page links'} aria-expanded={!linksHidden} onClick={()=>setLinksHidden(!linksHidden)}><PanelRight size={17}/></button>}
         </div>
 
         <div className="nb-body">
@@ -1164,7 +1171,7 @@ export function NotesApp() {
                           <div>
                             <b>{n.title}</b>
                             <small>
-                              Deleted {ago(n.trashedAt!)} · {n.words} words
+                              Deleted {ago(n.trashedAt!)} {n.words} words
                             </small>
                           </div>
                           <button
@@ -1234,7 +1241,7 @@ export function NotesApp() {
                   <div>
                     <dt>notebook</dt>
                     <dd>
-                      <i /> {activeBook?.title}
+                      <span className="slot-title">{activeBook?.title}</span>
                     </dd>
                   </div>
                   {active.source && (
@@ -1242,7 +1249,7 @@ export function NotesApp() {
                       <dt>source</dt>
                       <dd>
                         <Link className="nb-source" href={active.source.href}>
-                          {kindLabel[active.source.kind]} · {active.source.label}{' '}
+                          {kindLabel[active.source.kind]} {active.source.label}{' '}
                           <ArrowUpRight size={12} />
                         </Link>
                       </dd>
@@ -1464,22 +1471,19 @@ function Welcome({
 }) {
   return (
     <div className="nb-welcome">
-      <p className="vx-crumb">akoizo / notes</p>
-      <h1 className="nb-heading">
-        Write it in <em>your</em> words.
-      </h1>
-      <p className="nb-muted">
-        Notebooks for every event, with sections and pages. Highlight, paste screenshots and
-        diagrams, tick off checklists, and link ideas with <kbd>[[</kbd>. Open a lesson, practice
-        test or lab and the Notes tab on the right keeps a page for it.
-      </p>
+      <header className="notebook-title">
+        <div>
+          <h1 className="nb-heading">Your notebooks</h1>
+
+        </div>
+      </header>
       <div className="nb-welcome-actions">
         <button type="button" className="vx-btn" onClick={onPage}>
           <FilePlus2 size={16} /> New page
         </button>
         {canBuild && (
           <button type="button" className="vx-btn vx-btn-ghost" onClick={onBuild}>
-            <WandSparkles size={16} /> Build notes from my lessons
+            Build notes from my lessons
           </button>
         )}
         <button type="button" className="vx-btn vx-btn-ghost" onClick={onNotebook}>
@@ -1489,7 +1493,7 @@ function Welcome({
       {hasNotes ? (
         <>
           <p className="nb-side-title">
-            <Clock3 size={12} /> Pick up where you left off
+            <Clock3 size={12} /> Recent pages
           </p>
           <div className="nb-cards">
             {recent.map((n) => (
@@ -1500,11 +1504,10 @@ function Welcome({
                 data-slot={notebooks.find((b) => b.id === n.notebookId)?.color}
                 onClick={() => onOpen(n.id)}
               >
-                <small>
-                  <i /> {notebooks.find((b) => b.id === n.notebookId)?.title}
+                <small className="slot-title">{notebooks.find((b) => b.id === n.notebookId)?.title}
                 </small>
                 <b>{n.title}</b>
-                <span>{n.excerpt || 'Empty page'}</span>
+                <span>{new Date(n.updatedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>
               </button>
             ))}
           </div>
@@ -1591,7 +1594,7 @@ function BuildDialog({
           <X size={16} />
         </button>
         <p className="vx-crumb">
-          <WandSparkles size={12} /> Auto-build
+          Auto-build
         </p>
         <h2 id="nb-build-title">Build notebooks from your lessons</h2>
         <p className="nb-muted">
@@ -1637,7 +1640,7 @@ function BuildDialog({
             onClick={run}
             disabled={!chosen.length || !!progress}
           >
-            <WandSparkles size={15} /> Build {chosen.length || ''} notebook
+            Build {chosen.length || ''} notebook
             {chosen.length === 1 ? '' : 's'}
           </button>
         </div>

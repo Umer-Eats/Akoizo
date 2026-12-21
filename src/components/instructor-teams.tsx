@@ -8,6 +8,7 @@ import { partnerLimit, rosterDivision, TEAM_SIZE, type TeamSheet } from '@/lib/t
 import { useAuth, authMessage } from './auth-context';
 import { groupBySlot } from './landing-data';
 import './teams.css';
+import { LoadingScreen } from './loading-screen';
 
 const initials = (name: string) => name.slice(0, 2).toUpperCase();
 const seatedIn = (team: TeamSheet, studentId: string) =>
@@ -100,11 +101,11 @@ function StudentPicker({
         <div className="assign-modal-heading">
           <div>
             <p className="eyebrow">
-              {team.name.toUpperCase()} ·{' '}
+              {team.name.toUpperCase()}{' '}
               {slot ? eventSlotLabel(slot).toUpperCase() : 'NO TIMESLOT'}
             </p>
             <h2>
-              {event.name} · Partner {seat + 1}
+              {event.name} Partner {seat + 1}
             </h2>
             <p>Select the student who competes in this event.</p>
           </div>
@@ -498,7 +499,7 @@ export function InstructorTeams({
         </button>
       </div>
     ) : (
-      <p role="status">Loading your teams…</p>
+      <LoadingScreen />
     );
   const active = teams.find((team) => team.id === activeId) ?? teams[0];
   return (

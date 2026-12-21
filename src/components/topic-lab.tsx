@@ -419,7 +419,7 @@ export function TopicLabView({ lab }: { lab: TopicLab }) {
       aria-labelledby={`${uid}-title`}
     >
       <header>
-        <p className="eyebrow">VIRTUAL LAB · CHANGE ONE VARIABLE AT A TIME</p>
+        <p className="eyebrow">VIRTUAL LAB CHANGE ONE VARIABLE AT A TIME</p>
         <h4 id={`${uid}-title`}>{lab.title}</h4>
         <p>{lab.lead}</p>
       </header>
@@ -590,7 +590,7 @@ export function TopicLabView({ lab }: { lab: TopicLab }) {
             aria-label="Recorded lab data"
           >
             <table className="tl-table">
-              <caption>Recorded data · compare rows to see what each variable changed</caption>
+              <caption>Recorded data compare rows to see what each variable changed</caption>
               <thead>
                 <tr>
                   <th scope="col">Row</th>

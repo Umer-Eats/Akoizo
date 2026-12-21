@@ -61,8 +61,9 @@ import './lessons.css';
 import './lesson-motion.css';
 import { akoLessonLines, akoLessonPlan } from '@/lib/ako-lesson';
 import { askAkoAbout, setAkoStudy } from '@/lib/ako-study';
-import { useSettings } from './providers';
+import { useAkoEnabled, useSettings } from './providers';
 import { useStudyLayer } from './notes-store';
+import { LoadingScreen } from './loading-screen';
 
 function ModelLab({ sim }: { sim: Extract<LessonSim, { kind: 'model' }> }) {
   const [values, setValues] = useState(() => modelDefaults(sim.model));
@@ -211,7 +212,7 @@ function ModelLab({ sim }: { sim: Extract<LessonSim, { kind: 'model' }> }) {
             <ol className="lab-trials">
               {trials.map((trial, i) => (
                 <li key={i}>
-                  <strong>{i ? `Trial ${i + 1}` : 'Trial 1 · baseline'}</strong>
+                  <strong>{i ? `Trial ${i + 1}` : 'Trial 1 baseline'}</strong>
                   <p>{trial.settings}</p>
                   <p>→ {trial.result}</p>
                 </li>
@@ -451,7 +452,7 @@ function LabsStage({
         </p>
         <p className="la-progress" role="status">
           {complete
-            ? `Labs complete · ${score}/${maxScore} goals and first-try answers`
+            ? `Labs complete ${score}/${maxScore} goals and first-try answers`
             : `${finished} of ${entries.length} ${entries.length === 1 ? 'lab' : 'labs'} complete`}
         </p>
       </div>
@@ -471,7 +472,7 @@ function LabsStage({
                 onClick={() => onSelect(entry.id)}
               >
                 <span className="lf-lab-kind">
-                  {i + 1} · {entry.kind}
+                  {i + 1} {entry.kind}
                   <span className="lf-lab-status">
                     {lab?.done ? (
                       <>
@@ -557,6 +558,7 @@ function LessonDetail({
   onPart: (part: Exclude<LessonPart, 'checkpoint'>, score?: number, maxScore?: number) => void;
   onPosition: (questionId: string) => void;
 }) {
+  const akoEnabled = useAkoEnabled();
   const { ako, updateAko } = useSettings();
   const [teachingLine, setTeachingLine] = useState('');
   const lastTeachingLine = useRef('');
@@ -566,8 +568,16 @@ function LessonDetail({
   const resumeCheckpoint = checkpointInProgress(attempt, lesson.practice);
   const [stage, setStageState] = useState<LessonStage>(resumeCheckpoint ? 'checkpoint' : 'learn');
   const stageChosen = useRef(false);
+  // Which way the stage tabs moved, so the new panel slides in from that side.
+  const [stageDir, setStageDir] = useState<'next' | 'prev'>('next');
+  const stageNow = useRef(stage);
+  useEffect(() => {
+    stageNow.current = stage;
+  }, [stage]);
   const setStage = useCallback((next: LessonStage) => {
     stageChosen.current = true;
+    const order: LessonStage[] = ['learn', 'practice', 'labs', 'checkpoint'];
+    setStageDir(order.indexOf(next) >= order.indexOf(stageNow.current) ? 'next' : 'prev');
     setStageState(next);
   }, []);
   // Progress from another device can arrive after the lesson opens; follow it until the
@@ -703,10 +713,9 @@ function LessonDetail({
       aria-labelledby="current-lesson-title"
     >
       <header className="lesson-title-block lf-header">
-        <p className="eyebrow">
-          <BookOpen size={16} aria-hidden="true" /> UNIT {unitNumber} · {lesson.sections.length}{' '}
-          TOPICS · ~{lesson.durationMin} MIN
-          {lesson.extension ? ' · EXTENSION' : ''}
+        <p className="lesson-meta">
+          Unit {unitNumber}, {lesson.sections.length} topics, about {lesson.durationMin} minutes
+          {lesson.extension ? ' (extension)' : ''}
         </p>
         <h2 id="current-lesson-title" tabIndex={-1}>
           {lesson.title}
@@ -717,9 +726,10 @@ function LessonDetail({
             {bigIdea}
           </p>
         )}
-        <div className="lf-header-grid">
-          <section className="lf-objectives" aria-labelledby="lf-objectives-title">
-            <h3 id="lf-objectives-title">By the end, you can</h3>
+        <div className="lf-header-grid" hidden={stage !== 'learn' && !teachingLine}>
+          <details className="lf-objectives">
+            <summary>Lesson goals ({lesson.objectives.length})</summary>
+
             <ul>
               {lesson.objectives.map((objective) => (
                 <li key={objective}>
@@ -728,20 +738,20 @@ function LessonDetail({
                 </li>
               ))}
             </ul>
-          </section>
-          <div className="lesson-ako-intro lf-ako">
-            <strong>Learn with Ako</strong>
-            <p>Ako walks you through each topic, gives an example, then checks you understood.</p>
-            <button
-              type="button"
-              className="button button-small button-glass"
-              onClick={() => teachLine(teachingLine || lastTeachingLine.current || plan[0].id)}
-            >
-              {teachingLine || lastTeachingLine.current
-                ? 'Continue with Ako'
-                : 'Teach me this lesson'}
-            </button>
-          </div>
+          </details>
+          {akoEnabled && (
+            <div className="lesson-ako-intro lf-ako">
+              <button
+                type="button"
+                className="button button-small button-glass"
+                onClick={() => teachLine(teachingLine || lastTeachingLine.current || plan[0].id)}
+              >
+                {teachingLine || lastTeachingLine.current
+                  ? 'Continue with Ako'
+                  : 'Teach me this lesson'}
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <div ref={stagesRef} className="lf-stages-anchor" />
@@ -750,13 +760,13 @@ function LessonDetail({
         onChange={(next) => goTo(next)}
         done={done}
         counts={{
-          learn: `${lesson.sections.length} topics + example`,
+          learn: `${lesson.sections.length} topics`,
           practice: `${practiceCount} ${practiceCount === 1 ? 'activity' : 'activities'}`,
           labs: `${labEntries.length} ${labEntries.length === 1 ? 'lab' : 'labs'}`,
           checkpoint: `${lesson.practice.length} questions`,
         }}
       />
-      {teachingLine && (
+      {akoEnabled && teachingLine && (
         <nav className="lesson-ako-guide" aria-label="Ako reading guide">
           <strong>Ako is teaching</strong>
           <span>
@@ -788,6 +798,7 @@ function LessonDetail({
       <div
         id="lesson-stage-learn"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-learn"
         className={`lf-stage lf-learn${tocOpen ? '' : ' is-toc-collapsed'}`}
         hidden={stage !== 'learn'}
@@ -834,7 +845,7 @@ function LessonDetail({
           )}
           <section id="lesson-review" className="lf-review" aria-labelledby="lf-review-title">
             <p className="eyebrow">REVIEW</p>
-            <h3 id="lf-review-title">Key terms · {lesson.keyTerms.length}</h3>
+            <h3 id="lf-review-title">Key terms {lesson.keyTerms.length}</h3>
             <KeyTermsGrid terms={lesson.keyTerms} />
             {comparison && <ComparisonAtlas entry={comparison} />}
           </section>
@@ -858,6 +869,7 @@ function LessonDetail({
       <div
         id="lesson-stage-practice"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-practice"
         className="lf-stage"
         hidden={stage !== 'practice'}
@@ -877,6 +889,7 @@ function LessonDetail({
       <div
         id="lesson-stage-labs"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-labs"
         className="lf-stage"
         hidden={stage !== 'labs'}
@@ -897,6 +910,7 @@ function LessonDetail({
       <div
         id="lesson-stage-checkpoint"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-checkpoint"
         className="lf-stage"
         hidden={stage !== 'checkpoint'}
@@ -930,6 +944,7 @@ export function LessonsView({ course, studentId }: { course: EventLessons; stude
   const ordered = course.units
     .flatMap((unit) => unit.lessonIds)
     .map((id) => course.lessons.find((lesson) => lesson.id === id)!);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [lessonId, setLessonId] = useState(ordered[0].id);
   const [attempts, setAttempts] = useState<Record<string, LessonAttempt>>({});
   // Checkpoint answers changed here but not yet saved to the server. They outlive a reload, so
@@ -1232,6 +1247,7 @@ export function LessonsView({ course, studentId }: { course: EventLessons; stude
 
   function selectLesson(id: string, focus = false) {
     setLessonId(id);
+    if (focus) setOutlineOpen(false);
     if (focus)
       requestAnimationFrame(() => {
         const heading = document.getElementById('current-lesson-title');
@@ -1245,156 +1261,165 @@ export function LessonsView({ course, studentId }: { course: EventLessons; stude
       data-lesson-slot={slot?.color}
       aria-label={`${course.eventName} lessons`}
     >
-      <div className="lessons-intro">
-        <p className="eyebrow">
-          <span className="lesson-slot-dot" /> DIVISION {course.division}
-          {slot ? ` · ${eventSlotLabel(slot).toUpperCase()}` : ' · LESSONS'}
-        </p>
-        <h2>{course.eventName}</h2>
-        <p>{course.intro}</p>
-        <div className="course-facts">
-          <span>{course.units.length} units</span>
-          <span>{course.lessons.length} in-depth lessons</span>
-          <span>Interactive labs + practice</span>
-        </div>
-        <div className="course-progress">
-          <label htmlFor="course-progress">
-            {completed} of {course.lessons.length} lessons complete
-          </label>
-          <progress id="course-progress" value={completed} max={course.lessons.length} />
-        </div>
-        <p className="lesson-save-note" role="status">
-          {storageUnavailable
-            ? 'Browser storage is unavailable. You can keep studying, but this session’s progress may not survive a reload.'
-            : 'Each checkpoint answer is marked as you check it and saved for your instructor. Unfinished checkpoints are saved as you go, so you can pick up where you left off on any device. A lesson is complete once its checkpoint is finished.'}
-        </p>
-      </div>
       {!loaded ? (
-        <p role="status">Loading your lesson progress…</p>
+        <LoadingScreen />
       ) : (
-        <>
-          <div className="lessons-navigation">
-            <div className="lessons-nav-label">
-              <h3>Choose a unit</h3>
-              <span>{course.units.length} sections</span>
+        <div className="orbit-reader">
+          <aside className="orbit-outline" aria-label="Course outline">
+            <button
+              type="button"
+              className="outline-toggle"
+              aria-expanded={outlineOpen}
+              aria-controls="course-choices"
+              onClick={() => setOutlineOpen(!outlineOpen)}
+            >
+              {outlineOpen ? 'Hide lessons' : 'Choose a lesson'}
+              <ChevronRight size={17} aria-hidden="true" />
+            </button>
+            <div className="course-progress">
+              <label htmlFor="course-progress">
+                {completed} of {course.lessons.length} lessons complete
+              </label>
+              <progress id="course-progress" value={completed} max={course.lessons.length} />
             </div>
-            <div className="lessons-units" role="group" aria-label="Unit sections">
-              {course.units.map((item, i) => {
-                const count = item.lessonIds.filter(isComplete).length;
-                return (
-                  <button
-                    key={item.id}
-                    className="unit-button"
-                    aria-pressed={unit.id === item.id}
-                    onClick={() => selectLesson(item.lessonIds[0])}
-                  >
-                    <span className="unit-number">{String(i + 1).padStart(2, '0')}</span>
-                    <span>
-                      {item.title.replace(/^Unit \d+:\s*/, '')}
-                      <small>
-                        {count}/{item.lessonIds.length} lessons complete
-                      </small>
-                    </span>
-                    {count === item.lessonIds.length && <Check size={16} aria-label="Complete" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <section className="lessons-unit-detail" aria-label="Selected unit">
-            <p className="eyebrow">YOUR CURRENT UNIT</p>
-            <h3>{unit.title}</h3>
-            <p>{unit.description}</p>
-            <div className="lessons-list" role="group" aria-label="Lessons in this unit">
-              {unit.lessonIds.map((id, i) => {
-                const item = course.lessons.find((candidate) => candidate.id === id)!;
-                const done = isComplete(id);
-                const record = records[id];
-                return (
-                  <button
-                    key={id}
-                    className="lesson-button"
-                    aria-pressed={lesson.id === id}
-                    onClick={() => selectLesson(id, true)}
-                  >
-                    <span className="lesson-index">
-                      {done ? (
-                        <Check size={18} aria-label="Lesson complete" />
-                      ) : (
-                        String(i + 1).padStart(2, '0')
+            <div id="course-choices" data-expanded={outlineOpen}>
+              <div className="lessons-units" role="group" aria-label="Unit sections">
+                {course.units.map((item, i) => {
+                  const count = item.lessonIds.filter(isComplete).length;
+                  const open = unit.id === item.id;
+                  return (
+                    <div className="orbit-outline-unit" key={item.id} data-open={open}>
+                      <button
+                        className="unit-button"
+                        aria-pressed={open}
+                        onClick={() => selectLesson(item.lessonIds[0])}
+                      >
+                        <span className="unit-number">{i + 1}</span>
+                        <span>
+                          {item.title.replace(/^Unit \d+:\s*/, '')}
+                          <small>
+                            {count} of {item.lessonIds.length} done
+                          </small>
+                        </span>
+                        {count === item.lessonIds.length && (
+                          <Check size={16} aria-label="Complete" />
+                        )}
+                      </button>
+                      {open && (
+                        <div
+                          className="lessons-list"
+                          role="group"
+                          aria-label="Lessons in this unit"
+                        >
+                          {item.lessonIds.map((id, n) => {
+                            const entry = course.lessons.find((candidate) => candidate.id === id)!;
+                            const record = records[id];
+                            return (
+                              <button
+                                key={id}
+                                className="lesson-button"
+                                aria-pressed={lesson.id === id}
+                                onClick={() => selectLesson(id, true)}
+                              >
+                                <span className="lesson-index">
+                                  {isComplete(id) ? (
+                                    <Check size={15} aria-label="Lesson complete" />
+                                  ) : (
+                                    `${i + 1}.${n + 1}`
+                                  )}
+                                </span>
+                                <span>
+                                  {entry.title}
+                                  <small>
+                                    {entry.durationMin} min
+                                    {record
+                                      ? `, ${record.score} of ${record.maxScore} correct`
+                                      : ''}
+                                  </small>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       )}
-                    </span>
-                    <span>
-                      {item.title}
-                      <small>
-                        {item.durationMin} min · {item.practice.length} checkpoint questions
-                        {item.extension ? ' · Extension' : ''}
-                        {record ? ` · Complete · ${record.score}/${record.maxScore} correct` : ''}
-                      </small>
-                    </span>
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                );
-              })}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="lesson-save-note" role="status">
+                {storageUnavailable
+                  ? 'Browser storage is unavailable. Keep this tab open to avoid losing progress.'
+                  : 'Your answers save as you go. Finish the checkpoint to complete a lesson.'}
+              </p>
+              <details className="course-overview">
+                <summary>About this course</summary>
+                <p>{course.intro}</p>
+                <p>
+                  Division {course.division}
+                  {slot ? ', ' + eventSlotLabel(slot) : ''}. Includes interactive labs and practice.
+                </p>
+              </details>
+              <details className="lesson-disclosure course-sources">
+                <summary>Sources and scope</summary>
+                <p>
+                  Organized from the supplied {course.syllabus}. Expanded explanations, worked
+                  examples, and virtual exercises support that syllabus. Check the current
+                  tournament rules for competition scope.
+                </p>
+                <ul>
+                  {course.references.map((reference) => (
+                    <li key={reference.url}>
+                      <a href={reference.url} target="_blank" rel="noreferrer">
+                        {reference.title} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </div>
-          </section>
-          <LessonDetail
-            key={lesson.id}
-            lesson={lesson}
-            eventId={course.eventId}
-            glossary={course.glossary}
-            unitNumber={course.units.findIndex((item) => item.id === lesson.unitId) + 1}
-            attempt={attempts[lesson.id] ?? emptyAttempt}
-            completed={!!records[lesson.id]}
-            parts={parts[lesson.id] ?? []}
-            onAnswer={(questionId, answer) => answerQuestion(lesson.id, questionId, answer)}
-            onPosition={(questionId) =>
-              updateAttempt(lesson.id, (attempt) => ({ ...attempt, at: questionId }))
-            }
-            onCheck={(questionId, answer, selfMark) =>
-              checkAnswer(lesson.id, questionId, answer, selfMark)
-            }
-            onRetake={() => retake(lesson.id)}
-            onPart={onPart}
-          />
-          <nav className="lesson-pagination" aria-label="Course lesson navigation">
-            <button
-              className="button button-glass"
-              disabled={currentIndex === 0}
-              onClick={() => selectLesson(ordered[currentIndex - 1].id, true)}
-            >
-              <ChevronLeft size={16} aria-hidden="true" /> Previous lesson
-            </button>
-            <span>
-              Lesson {currentIndex + 1} of {ordered.length}
-            </span>
-            <button
-              className="button button-primary"
-              disabled={currentIndex === ordered.length - 1}
-              onClick={() => selectLesson(ordered[currentIndex + 1].id, true)}
-            >
-              Next lesson <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </nav>
-        </>
+          </aside>
+          <div className="orbit-reader-main">
+            <LessonDetail
+              key={lesson.id}
+              lesson={lesson}
+              eventId={course.eventId}
+              glossary={course.glossary}
+              unitNumber={course.units.findIndex((item) => item.id === lesson.unitId) + 1}
+              attempt={attempts[lesson.id] ?? emptyAttempt}
+              completed={!!records[lesson.id]}
+              parts={parts[lesson.id] ?? []}
+              onAnswer={(questionId, answer) => answerQuestion(lesson.id, questionId, answer)}
+              onPosition={(questionId) =>
+                updateAttempt(lesson.id, (attempt) => ({ ...attempt, at: questionId }))
+              }
+              onCheck={(questionId, answer, selfMark) =>
+                checkAnswer(lesson.id, questionId, answer, selfMark)
+              }
+              onRetake={() => retake(lesson.id)}
+              onPart={onPart}
+            />
+            <nav className="lesson-pagination" aria-label="Course lesson navigation">
+              <button
+                className="button button-glass"
+                disabled={currentIndex === 0}
+                onClick={() => selectLesson(ordered[currentIndex - 1].id, true)}
+              >
+                <ChevronLeft size={16} aria-hidden="true" /> Previous lesson
+              </button>
+              <span>
+                Lesson {currentIndex + 1} of {ordered.length}
+              </span>
+              <button
+                className="button button-primary"
+                disabled={currentIndex === ordered.length - 1}
+                onClick={() => selectLesson(ordered[currentIndex + 1].id, true)}
+              >
+                Next lesson <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </nav>
+          </div>
+        </div>
       )}
-      <details className="lesson-disclosure course-sources">
-        <summary>Course sources and scope</summary>
-        <p>
-          Organized from the supplied {course.syllabus}. Expanded explanations, worked examples, and
-          virtual exercises support that syllabus. This course follows those topics; consult the
-          current tournament rules for competition scope.
-        </p>
-        <ul>
-          {course.references.map((reference) => (
-            <li key={reference.url}>
-              <a href={reference.url} target="_blank" rel="noreferrer">
-                {reference.title} ↗
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
     </section>
   );
 }

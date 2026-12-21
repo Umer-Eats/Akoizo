@@ -136,7 +136,7 @@ export function AssignedStudentsModal({
         <div className="assign-modal-heading">
           <div>
             <p className="eyebrow">
-              {target.eventName.toUpperCase()} · DIVISION {target.division} ·{' '}
+              {target.eventName.toUpperCase()} DIVISION {target.division}{' '}
               {target.kind.toUpperCase()}
             </p>
             <h2>Students assigned {target.title}</h2>
@@ -187,9 +187,9 @@ export function AssignedStudentsModal({
         </div>
         <p className="selection-summary" role="status">
           {count(checked.size, 'student')} will have it
-          {finished.size ? ` · ${finished.size} finished` : ''}
-          {added.length ? ` · ${added.length} to add` : ''}
-          {removed.length ? ` · ${removed.length} to remove` : ''}
+          {finished.size ? ` ${finished.size} finished` : ''}
+          {added.length ? ` ${added.length} to add` : ''}
+          {removed.length ? ` ${removed.length} to remove` : ''}
         </p>
         <div className="assign-student-list" role="group" aria-label="Assigned students">
           {visible.map((student) => {

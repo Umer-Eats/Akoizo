@@ -266,7 +266,7 @@ try {
       new Date().toISOString(),
     );
   await coach.goto(`${base}/dashboard/cheatsheets`);
-  await expect(coach.getByRole('heading', { name: 'The cheat sheet library.' })).toBeVisible();
+  await expect(coach.getByRole('heading', { name: 'Cheat sheets', exact: true })).toBeVisible();
   await expect(coach.getByText('Cheat sheets are available to Division B and C')).toHaveCount(0);
   await expect(coach.getByLabel('Cheat sheet library division')).toHaveValue('C');
   await expect(coach.getByText('Forensics QA Sheet')).toBeVisible();

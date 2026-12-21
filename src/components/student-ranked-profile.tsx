@@ -95,20 +95,21 @@ function ProfileView({ studentId }: { studentId: string }) {
       </div>
       <header className="ranked-profile-hero">
         <div>
-          <p className="eyebrow">AKOIZO / RANKED PROFILE</p>
           <h1>{data.name}</h1>
           <p>
-            {data.community} <span>· Division {data.division}</span>
+            {data.community} <span>, Division {data.division}</span>
           </p>
-          <span className="tag">{data.tests} RELEASED RANKED TESTS</span>
+          <p>
+            {data.tests} ranked {data.tests === 1 ? 'test' : 'tests'} released
+          </p>
         </div>
         <div className="ranked-profile-emblem">
-          <RankBadge rank={data.rank} size={150} />
+          <RankBadge rank={data.rank} size={90} />
           <div>
             <h2>{rankLabel(data.rank)}</h2>
             <p>
               {ranked
-                ? `${data.rank.rr} RR${data.rank.leaderboardPosition ? ` · #${data.rank.leaderboardPosition} on the elite ladder` : ''}`
+                ? `${data.rank.rr} RR${data.rank.leaderboardPosition ? ` #${data.rank.leaderboardPosition} on the elite ladder` : ''}`
                 : `${data.rank.placements} of 5 placement tests complete`}
             </p>
           </div>
@@ -132,7 +133,7 @@ function ProfileView({ studentId }: { studentId: string }) {
         />
         <p>
           {ranked
-            ? `Best tier by RR: ${data.peak} · ${data.rank.shields} rank shields`
+            ? `Best tier by RR: ${data.peak} ${data.rank.shields} rank shields`
             : 'Every ranked journey starts with five tests.'}
         </p>
       </section>
@@ -249,7 +250,7 @@ function ProfileView({ studentId }: { studentId: string }) {
                 </div>
                 <progress max="100" value={e.accuracy} aria-label={`${e.name} accuracy`} />
                 <small>
-                  {e.tests} tests · {e.points} ranked points
+                  {e.tests} tests {e.points} ranked points
                 </small>
               </div>
             ))

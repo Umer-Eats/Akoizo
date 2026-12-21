@@ -376,9 +376,7 @@
     height: 300px;
     overflow: hidden;
     isolation: isolate;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-image: none;
     background-size: 30px 30px;
   }
   .specimen-field:before,
@@ -425,7 +423,7 @@
     inset: 0;
     border: 1px solid var(--accent);
     background: var(--bg);
-    background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-image: none;
     background-size: 24px 100%;
   }
   .vector-stack i:nth-child(1) {
@@ -486,13 +484,7 @@
     display: block;
     width: 54px;
     height: 17px;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--faint) 0 1px,
-      transparent 1px 3px,
-      var(--faint) 3px 5px,
-      transparent 5px 8px
-    );
+    background: var(--accent);
   }
   .marquee-strip {
     background: var(--blue);
@@ -522,7 +514,7 @@
     height: 72px;
     right: 80px;
     top: 145px;
-    background: repeating-linear-gradient(125deg, var(--accent) 0 7px, transparent 7px 16px);
+    background: var(--accent);
     opacity: 0.65;
   }
   .discovery-index {
@@ -614,9 +606,7 @@
     position: relative;
     height: 210px;
     margin-block: 8px;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-image: none;
     background-size: 24px 24px;
   }
   .diagram-label,
@@ -764,7 +754,7 @@
     inset: 0;
     border: 1px solid var(--accent);
     border-left: 8px solid var(--blue);
-    background: repeating-linear-gradient(90deg, transparent 0 39px, var(--grid) 39px 40px);
+    background: none;
   }
   .community-structure i:nth-child(2) {
     inset: 40px;
@@ -1050,7 +1040,7 @@
     z-index: 3;
     pointer-events: none;
     border-top: 1px solid var(--accent);
-    background: linear-gradient(var(--accent-soft), transparent 18%);
+    background: none;
     animation: grid-scan 6s linear infinite;
   }
   .specimen-point {
@@ -1117,13 +1107,7 @@
     width: 100%;
     height: 2px;
     pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent 35%,
-      var(--accent) 49%,
-      var(--blue) 51%,
-      transparent 65%
-    );
+    background: none;
     background-size: 300% 100%;
     animation: border-transmit 7s ease-in-out infinite;
   }
@@ -2241,11 +2225,7 @@
     padding: 28px;
     border-left: 4px solid var(--slot);
     border-radius: 0 16px 16px 0;
-    background: linear-gradient(
-      110deg,
-      color-mix(in srgb, var(--slot) 14%, var(--surface)),
-      transparent
-    );
+    background: none;
   }
   .event-heading > .slot-chip {
     margin-bottom: 18px;
@@ -2284,11 +2264,7 @@
   .tool-card {
     border-top: 3px solid var(--slot);
     border-radius: 8px;
-    background: linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--slot) 10%, var(--surface)),
-      var(--surface)
-    );
+    background: var(--surface);
   }
   .tool-card:hover {
     box-shadow:
@@ -2302,23 +2278,14 @@
   .auth-card,
   .school-panel,
   .private-callout {
-    background: linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--purple) 9%, var(--surface)),
-      var(--surface) 60%,
-      color-mix(in srgb, var(--slot-blue) 8%, var(--surface))
-    );
+    background: var(--surface);
   }
   .settings-card:not(.settings-danger) {
     border-top: 3px solid var(--purple);
   }
   .tools-band,
   .closing-section {
-    background: radial-gradient(
-      ellipse at 80% 50%,
-      color-mix(in srgb, var(--purple) 9%, transparent),
-      transparent 65%
-    );
+    background: none;
   }
   .tool-pills > span {
     color: var(--accent);

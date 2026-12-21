@@ -18,6 +18,7 @@ import {
 } from '@/lib/analytics';
 import { useAuth, authMessage } from './auth-context';
 import './analytics.css';
+import { LoadingScreen } from './loading-screen';
 
 const metrics = [
   {
@@ -82,14 +83,14 @@ function Tiles({ summary, students }: { summary: AnalyticsSummary; students: num
     [
       'Lessons completed',
       percent(lessonCompletion(summary)),
-      `${summary.lessons} of ${summary.lessonTotal} lessons in their events`,
+      `${summary.lessons} of ${summary.lessonTotal}`,
     ],
     ['Lesson accuracy', percent(lessonAccuracy(summary)), 'Checkpoint, practice, and labs'],
     ['Overall accuracy', percent(accuracy(summary.overall)), 'All graded test points'],
     [
       'Tests completed',
       whole(summary.practiceTests + summary.rankedTests),
-      `${summary.practiceTests} practice · ${summary.rankedTests} ranked`,
+      `${summary.practiceTests} practice ${summary.rankedTests} ranked`,
     ],
     [
       'Assigned work done',
@@ -101,10 +102,18 @@ function Tiles({ summary, students }: { summary: AnalyticsSummary; students: num
   return (
     <div className="stat-grid an-tiles">
       {tiles.map(([name, value, hint]) => (
-        <div className="stat-card" key={name}>
+        <div className="stat-card" key={name} title={hint}>
           <span>{name}</span>
           <strong>{value}</strong>
-          <small>{hint}</small>
+          <small
+            className={
+              ['Students', 'Lesson accuracy', 'Overall accuracy', 'Total points'].includes(name)
+                ? 'sr-only'
+                : undefined
+            }
+          >
+            {hint}
+          </small>
         </div>
       ))}
     </div>
@@ -401,9 +410,9 @@ function HeatTable({
                   key={columns[index].id}
                   data-empty={cell.value === null}
                   data-seated={!!cell.seated}
-                  title={`${columns[index].label} · ${row.label}: ${
+                  title={`${columns[index].label} ${row.label}: ${
                     cell.value === null ? 'no graded tests' : `${cell.value}% accuracy`
-                  }${cell.seated ? ' · competes in this event' : ''}`}
+                  }${cell.seated ? ' competes in this event' : ''}`}
                   style={
                     cell.value === null
                       ? undefined
@@ -575,7 +584,7 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
         </button>
       </div>
     ) : (
-      <p role="status">Loading your analytics…</p>
+      <LoadingScreen />
     );
 
   const names = new Map(data.students.map((student) => [student.id, student]));
@@ -624,7 +633,7 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
         </button>
         <div className="dashboard-section-title an-title">
           <h2>{group.name}</h2>
-          <span className="tag">DIVISION {group.division}</span>
+          <span className="tag">Division {group.division}</span>
           {refresh}
         </div>
         {error && (
@@ -826,9 +835,9 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
   return (
     <section aria-label="School analytics" className="an-root">
       <div className="dashboard-section-title an-title">
-        <h2>See how every team is doing.</h2>
+        <h2>Team analytics</h2>
         <span className="tag">
-          {teamCount} {teamCount === 1 ? 'TEAM' : 'TEAMS'}
+          {teamCount} {teamCount === 1 ? 'team' : 'teams'}
         </span>
         {refresh}
       </div>

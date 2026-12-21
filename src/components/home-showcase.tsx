@@ -21,7 +21,7 @@ export const clips = [
     label: 'Your events',
     icon: LayoutGrid,
     event: null,
-    title: 'Every event, colour-coded by timeslot.',
+    title: 'Find your events by timeslot',
     body: 'Filter your study space by tournament timeslot, then open an event and its toolkit of lessons, tests, labs and rules.',
     address: 'akoizo / dashboard',
   },
@@ -30,8 +30,8 @@ export const clips = [
     label: 'Lessons',
     icon: BookOpen,
     event: { id: 'anatomy-and-physiology', name: 'Anatomy and Physiology' },
-    title: 'Read it, see it, then try it.',
-    body: 'Every lesson moves from Learn to Practice to Labs to a Checkpoint. Key ideas, diagrams and step-by-step examples come first, then models you push and pull yourself.',
+    title: 'Inside a lesson',
+    body: 'Read a worked example, adjust a model and use the checkpoint to decide what to review.',
     address: 'akoizo / anatomy-and-physiology / lessons',
   },
   {
@@ -39,7 +39,7 @@ export const clips = [
     label: 'Past tests',
     icon: FileText,
     event: { id: 'astronomy', name: 'Astronomy' },
-    title: 'The real paper, next to your answer sheet.',
+    title: 'Practice with a tournament paper',
     body: 'Past competition tests open beside a timed answer sheet. Drafts save as you go, and scoring follows the published key.',
     address: 'akoizo / astronomy / practice-tests',
   },
@@ -48,7 +48,7 @@ export const clips = [
     label: 'Labs',
     icon: FlaskConical,
     event: { id: 'chemistry-lab', name: 'Chemistry Lab' },
-    title: 'Change a variable. Record what happens.',
+    title: 'Run your first experiment',
     body: 'Write a hypothesis, move the controls, and keep every trial in a lab notebook you can export.',
     address: 'akoizo / chemistry-lab / lab-practice',
   },
@@ -151,8 +151,7 @@ export function HomeShowcase() {
               onClick={() => setActive(index)}
             >
               <item.icon size={15} aria-hidden="true" />
-              {item.label}
-              {item.event && <i aria-hidden="true" />}
+              {item.event ? <span className="slot-title">{item.label}</span> : item.label}
             </button>
           );
         })}
@@ -179,12 +178,12 @@ export function HomeShowcase() {
         </figure>
         <div className="vx-showcase-side" key={clip.id}>
           {clip.event && slot ? (
-            <p className="vx-showcase-event">
-              <i aria-hidden="true" /> {clip.event.name} · {slot.label} timeslot
+            <p className="vx-showcase-event slot-title">
+              {clip.event.name} {slot.label} timeslot
             </p>
           ) : (
             <p className="vx-showcase-event">
-              <i aria-hidden="true" /> Student dashboard
+              Student dashboard
             </p>
           )}
           <h3>{clip.title}</h3>

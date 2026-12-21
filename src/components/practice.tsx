@@ -1,4 +1,5 @@
 'use client';
+import { slotForEvent } from '@/lib/event-slots';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -11,7 +12,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useAuth, authMessage } from './auth-context';
-import { useSettings } from './providers';
+import { useAkoEnabled, useSettings } from './providers';
 import { askAkoAbout, setAkoStudy } from '@/lib/ako-study';
 import { eventsForDivision } from '@/lib/events';
 import {
@@ -170,7 +171,7 @@ export function PracticeLibrary({ eventId }: { eventId: string }) {
           </button>
         )}
         <span className="practice-season">
-          Division {profile?.division} · {PRACTICE_SEASON} study library
+          Division {profile?.division} {PRACTICE_SEASON} study library
         </span>
       </div>
       {error ? (
@@ -197,39 +198,42 @@ export function PracticeLibrary({ eventId }: { eventId: string }) {
                     </span>
                     <div>
                       <h2>{practiceTitle(test)}</h2>
-                      {test.origin && (
-                        <p>
-                          {test.origin === 'original'
-                            ? 'Akoizo original practice'
-                            : 'Repaired practice edition · authored replacements included'}
-                        </p>
-                      )}
-                      <span
-                        className={`practice-difficulty practice-difficulty-${test.difficulty.toLowerCase()}`}
-                        title={`Estimated difficulty: ${test.difficultyReason}`}
-                      >
-                        {test.difficulty}
-                      </span>
-                      <p>{test.topics.join(' · ')}</p>
-                      {test.gradingMode === 'ai-generated' && (
-                        <p>Auto Grade · AI-generated reference answers</p>
-                      )}
-                      <p>
-                        {test.topicMatch === 'current'
-                          ? `${PRACTICE_SEASON} topic match`
-                          : test.topicMatch === 'different'
-                            ? 'Historical topic rotation'
-                            : 'Topic alignment not verified'}
-                      </p>
-                      <span>
-                        {test.questionCount} answer fields <b>·</b> {test.maxScore} points <b>·</b>{' '}
-                        {test.minutes} minutes
-                        <br />
-                        {test.scoringBasis}
-                      </span>
+                      <div className="paper-facts">
+                        <span
+                          className={`practice-difficulty practice-difficulty-${test.difficulty.toLowerCase()}`}
+                          title={`Estimated difficulty: ${test.difficultyReason}`}
+                        >
+                          {test.difficulty}
+                        </span>
+                        <span>{test.questionCount} answer fields</span>
+                        <span>{test.maxScore} points</span>
+                        <span>{test.minutes} minutes</span>
+                      </div>
                     </div>
                     <ChevronRight size={20} />
                   </Link>
+                  <details className="paper-details">
+                    <summary>Topics and scoring</summary>{' '}
+                    {test.origin && (
+                      <p>
+                        {test.origin === 'original'
+                          ? 'Akoizo original practice'
+                          : 'Repaired practice edition authored replacements included'}
+                      </p>
+                    )}
+                    <p>{test.topics.join(' ')}</p>
+                    {test.gradingMode === 'ai-generated' && (
+                      <p>Auto Grade AI-generated reference answers</p>
+                    )}
+                    <p>
+                      {test.topicMatch === 'current'
+                        ? `${PRACTICE_SEASON} topic match`
+                        : test.topicMatch === 'different'
+                          ? 'Historical topic rotation'
+                          : 'Topic alignment not verified'}
+                    </p>
+                    <p>{test.scoringBasis}</p>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -264,7 +268,7 @@ export function PracticeLibrary({ eventId }: { eventId: string }) {
                     <a href={test.sourceUrl} target="_blank" rel="noreferrer">
                       {practiceTitle(test)} <ArrowUpRight size={14} />
                     </a>
-                    <p>{test.topics.join(' · ') || 'Topics not reported'}</p>
+                    <p>{test.topics.join(' ') || 'Topics not reported'}</p>
                     <span>
                       {test.status === 'missing-key'
                         ? 'Answer key not listed'
@@ -306,6 +310,7 @@ function formatElapsed(seconds: number) {
 
 export function PracticeTestView({ eventId, testId }: { eventId: string; testId: string }) {
   const { profile, request } = useAuth();
+  const akoEnabled = useAkoEnabled();
   const { ako } = useSettings();
   const [paper, setPaper] = useState<PracticePaper | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
@@ -512,13 +517,12 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
       ) : (
         <>
           <header className="practice-heading">
-            <p className="eyebrow">
-              {event?.name} / DIVISION {paper.division}
-            </p>
-            <h1>{practiceTitle(paper)}</h1>
+            <h1 className="slot-title" data-slot={slotForEvent(eventId, paper.division)?.color}>
+              {practiceTitle(paper)}
+            </h1>
             <p>
-              {paper.questionCount} answer fields · {paper.maxScore} points · {paper.minutes}{' '}
-              minutes suggested
+              {paper.questionCount} answer fields {paper.maxScore} points {paper.minutes} minutes
+              suggested
             </p>
           </header>
           <details className="practice-alignment" open>
@@ -568,8 +572,7 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
                 >
                   <span>{new Date(a.completedAt).toLocaleString()}</span>
                   <strong>
-                    {a.score}/{a.maxScore} · {a.percentage}%
-                    {a.pendingPoints ? ' · Review needed' : ''}
+                    {a.score}/{a.maxScore} {a.percentage}%{a.pendingPoints ? ' Review needed' : ''}
                   </strong>
                 </button>
               ))}
@@ -735,7 +738,7 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
                 <p>
                   {result
                     ? 'Question numbers follow the original paper.'
-                    : `${answered} of ${paper.questionCount} answered · ${saveWarning ? 'Draft not saved' : 'Draft saved in this browser'}`}
+                    : `${answered} of ${paper.questionCount} answered ${saveWarning ? 'Draft not saved' : 'Draft saved in this browser'}`}
                 </p>
               </div>
               {saveWarning && !result && (
@@ -757,9 +760,9 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
                       {question.label}{' '}
                       <span>
                         {graded ? `${graded.earned} / ` : ''}
-                        {question.points} points{review ? ' · Pending review' : ''}
+                        {question.points} points{review ? ' Pending review' : ''}
                       </span>
-                      {ako.visible && (
+                      {akoEnabled && ako.visible && (
                         <button
                           type="button"
                           className="practice-ask-ako"
@@ -772,7 +775,7 @@ export function PracticeTestView({ eventId, testId }: { eventId: string; testId:
                     </legend>
                     <p className="practice-question-reference">
                       Paper page {question.page}
-                      {question.prompt ? ` · ${question.prompt}` : ''}
+                      {question.prompt ? ` ${question.prompt}` : ''}
                     </p>
                     {question.context && (
                       <p className="practice-question-context">{question.context}</p>

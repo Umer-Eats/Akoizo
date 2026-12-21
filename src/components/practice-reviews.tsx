@@ -84,7 +84,7 @@ function Review({ review, onSaved }: { review: PracticeReview; onSaved: () => vo
   return (
     <details className="practice-alignment">
       <summary>
-        {review.studentName} · {review.title} · {review.result.pendingPoints} points pending
+        {review.studentName} {review.title} {review.result.pendingPoints} points pending
       </summary>
       {review.result.keyUrl ? (
         <a href={review.result.keyUrl} target="_blank" rel="noreferrer">

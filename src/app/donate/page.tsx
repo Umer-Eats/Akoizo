@@ -31,7 +31,7 @@ export default function DonatePage() {
         lead="Donations go straight to Umer Qureshi, who builds and pays for Akoizo. PayPal handles the payment, so Akoizo never sees or stores your card or banking details."
       />
 
-      <Notes id="give" num={1} label="PayPal · Debit · Credit">
+      <Notes id="give" num={1} label="PayPal Debit Credit">
         <div className="lx-mail">
           {paypalDonateUrl ? (
             <>

@@ -153,6 +153,23 @@ try {
   const learn = page.locator('#lesson-stage-learn');
   const main = learn.locator('.lf-learn-main');
   await expect(learn.locator('.lf-toc')).toBeVisible({ timeout: 20000 });
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:940});
+    if(width===390){
+      await page.locator('.outline-toggle').click();
+      await expect(page.locator('#course-choices')).toBeVisible();
+      await page.locator('.outline-toggle').click();
+      await expect(page.locator('#course-choices')).toBeHidden();
+    }
+    for(const stage of ['practice','labs','checkpoint','learn']){
+      await page.locator('#lesson-tab-'+stage).click();
+      await expect(page.locator('#lesson-stage-'+stage)).toBeVisible();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),stage+' overflow at '+width);
+    }
+    await page.evaluate(()=>scrollTo(0,0));
+    await page.screenshot({path:shots+'/reader-'+width+'.png'});
+  }
+  await page.setViewportSize({width:1440,height:1000});
   const openWidth = (await main.boundingBox()).width;
 
   // The contents rail collapses to a button on the right; the reading column widens.

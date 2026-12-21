@@ -14,7 +14,7 @@ export function DiagramViewer({ label, children }: { label: string; children: Re
   const close = () => dialog.current?.close();
   return (
     <div className="diagram-inspector">
-      <div className="diagram-frame">
+      <div className="diagram-frame" role="region" aria-label={label} tabIndex={0}>
         <div className="diagram-inspector-canvas">{children}</div>
         <button
           type="button"
