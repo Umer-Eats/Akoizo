@@ -27,6 +27,7 @@ import {
   type AttendanceData,
   type Workshop,
 } from '@/lib/attendance';
+import { LoadingScreen } from './loading-screen';
 
 const LOCATION_HELP =
   'On a Chromebook, turn on Settings → Security and privacy → Location access and make sure Wi-Fi is on. On a phone, turn on Location Services for your browser.';
@@ -653,11 +654,13 @@ export function AttendanceWorkspace({ embedded = false }: { embedded?: boolean }
           ))}
         </div>
       )}
-      {!data ? (
+      {!data && !error ? (
+        <LoadingScreen />
+      ) : !data ? (
         <div className="att-empty">
           <RefreshCw size={28} />
-          <h2>{error ? 'Attendance is unavailable.' : 'Loading attendance…'}</h2>
-          <p>{error ? 'Use Refresh to try again.' : 'Getting your community’s events.'}</p>
+          <h2>Attendance is unavailable.</h2>
+          <p>Use Refresh to try again.</p>
         </div>
       ) : (
         <div

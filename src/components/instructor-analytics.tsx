@@ -18,6 +18,7 @@ import {
 } from '@/lib/analytics';
 import { useAuth, authMessage } from './auth-context';
 import './analytics.css';
+import { LoadingScreen } from './loading-screen';
 
 const metrics = [
   {
@@ -583,7 +584,7 @@ export function InstructorAnalytics({ data: suppliedData }: { data?: SchoolAnaly
         </button>
       </div>
     ) : (
-      <p role="status">Loading your analytics…</p>
+      <LoadingScreen />
     );
 
   const names = new Map(data.students.map((student) => [student.id, student]));

@@ -22,6 +22,7 @@ import { RankedReview } from './ranked-review';
 import { RankedReferencePanel, firstView, type ReferenceView } from './ranked-references';
 import './practice.css';
 import './ranked.css';
+import { LoadingScreen } from './loading-screen';
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const difficultyHelp: Record<RankedDifficulty, string> = {
@@ -698,7 +699,7 @@ export function InstructorRanked({
         </button>
       </div>
     ) : (
-      <p role="status">Loading ranked tests…</p>
+      <LoadingScreen />
     );
   const opened = tests.find((test) => test.id === openId);
   const assigning = tests.find((test) => test.id === assignId);

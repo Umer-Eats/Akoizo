@@ -52,3 +52,13 @@ test('siblings at the same depth swap in place', () => {
   );
   assert.equal(navKind('/dashboard/binders', '/dashboard/courses'), 'swap');
 });
+
+test('switching study tools within one event swaps the tool in place', () => {
+  const tool = (event: string, id: string) => `/dashboard/student/events/${event}/${id}`;
+  assert.equal(navKind(tool('astronomy', 'lessons'), tool('astronomy', 'practice-tests')), 'tool');
+  assert.notEqual(navKind(tool('astronomy', 'lessons'), tool('forensics', 'lessons')), 'tool');
+  assert.equal(
+    navKind(tool('astronomy', 'practice-tests'), tool('astronomy', 'practice-tests') + '/t1'),
+    'forward',
+  );
+});

@@ -63,6 +63,7 @@ import { akoLessonLines, akoLessonPlan } from '@/lib/ako-lesson';
 import { askAkoAbout, setAkoStudy } from '@/lib/ako-study';
 import { useAkoEnabled, useSettings } from './providers';
 import { useStudyLayer } from './notes-store';
+import { LoadingScreen } from './loading-screen';
 
 function ModelLab({ sim }: { sim: Extract<LessonSim, { kind: 'model' }> }) {
   const [values, setValues] = useState(() => modelDefaults(sim.model));
@@ -567,8 +568,16 @@ function LessonDetail({
   const resumeCheckpoint = checkpointInProgress(attempt, lesson.practice);
   const [stage, setStageState] = useState<LessonStage>(resumeCheckpoint ? 'checkpoint' : 'learn');
   const stageChosen = useRef(false);
+  // Which way the stage tabs moved, so the new panel slides in from that side.
+  const [stageDir, setStageDir] = useState<'next' | 'prev'>('next');
+  const stageNow = useRef(stage);
+  useEffect(() => {
+    stageNow.current = stage;
+  }, [stage]);
   const setStage = useCallback((next: LessonStage) => {
     stageChosen.current = true;
+    const order: LessonStage[] = ['learn', 'practice', 'labs', 'checkpoint'];
+    setStageDir(order.indexOf(next) >= order.indexOf(stageNow.current) ? 'next' : 'prev');
     setStageState(next);
   }, []);
   // Progress from another device can arrive after the lesson opens; follow it until the
@@ -789,6 +798,7 @@ function LessonDetail({
       <div
         id="lesson-stage-learn"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-learn"
         className={`lf-stage lf-learn${tocOpen ? '' : ' is-toc-collapsed'}`}
         hidden={stage !== 'learn'}
@@ -859,6 +869,7 @@ function LessonDetail({
       <div
         id="lesson-stage-practice"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-practice"
         className="lf-stage"
         hidden={stage !== 'practice'}
@@ -878,6 +889,7 @@ function LessonDetail({
       <div
         id="lesson-stage-labs"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-labs"
         className="lf-stage"
         hidden={stage !== 'labs'}
@@ -898,6 +910,7 @@ function LessonDetail({
       <div
         id="lesson-stage-checkpoint"
         role="tabpanel"
+        data-dir={stageDir}
         aria-labelledby="lesson-tab-checkpoint"
         className="lf-stage"
         hidden={stage !== 'checkpoint'}
@@ -1249,7 +1262,7 @@ export function LessonsView({ course, studentId }: { course: EventLessons; stude
       aria-label={`${course.eventName} lessons`}
     >
       {!loaded ? (
-        <p role="status">Loading your lesson progress…</p>
+        <LoadingScreen />
       ) : (
         <div className="orbit-reader">
           <aside className="orbit-outline" aria-label="Course outline">

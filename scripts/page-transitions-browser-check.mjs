@@ -193,15 +193,27 @@ await go('login-to-mission', nav('Mission'), /\/mission$/, 'auth-out', [
   'new vt-settle-in',
 ]);
 
-// A direct visit plays the login page's own entrance.
+// A direct visit plays the login page's own entrance. The card's animations are
+// recorded as they start, so a slow page load can't finish the float-in before we look.
+await page.addInitScript(() => {
+  window.__cardAnimations = [];
+  document.addEventListener('animationstart', (event) => {
+    if (event.target instanceof Element && event.target.matches('.auth-card'))
+      window.__cardAnimations.push(event.animationName);
+  });
+});
 await page.goto(`${base}/login/student`);
-const entrance = await page.evaluate(() =>
-  document
-    .querySelector('.auth-card')
-    .getAnimations()
-    .map((a) => a.animationName),
-);
-assert.ok(entrance.includes('vt-card-float-in'), `login entrance: ${entrance}`);
+const entrance = await page
+  .waitForFunction(
+    () => window.__cardAnimations?.includes('vt-card-float-in') && window.__cardAnimations,
+    null,
+    {
+      timeout: 15000,
+    },
+  )
+  .then((handle) => handle.jsonValue())
+  .catch(() => page.evaluate(() => window.__cardAnimations));
+assert.ok(entrance?.includes('vt-card-float-in'), `login entrance: ${entrance}`);
 console.log('ok  login direct visit       card floats in');
 
 // Log in ↔ Create account: same page, animated in place.
@@ -251,14 +263,14 @@ await page.waitForLoadState('networkidle');
 
 await go(
   'dashboard-to-attendance',
-  () => page.locator('.lx-nav').getByRole('link', { name: 'Attendance' }).click(),
+  () => page.locator('.orbit-rail').getByRole('link', { name: 'Attendance', exact: true }).click(),
   /\/attendance$/,
   'next',
   ['old vt-slide-out-left', 'new vt-slide-in-right'],
 );
 await go(
   'attendance-to-home',
-  () => page.locator('.lx-nav .lx-brand').click(),
+  () => page.locator('.orbit-rail .lx-brand').click(),
   /:\d+\/$/,
   'zone-out',
   ['old vt-dissolve-down', 'new vt-zoom-out-in'],

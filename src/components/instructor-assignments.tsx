@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { EventTile } from './event-tile';
+import { EventTile, eventTables } from './event-tile';
 import {
   BookOpen,
   ChevronLeft,
@@ -52,123 +52,136 @@ export function InstructorEventCatalog({
   const [query, setQuery] = useState('');
   const [type, setType] = useState('All');
   const [slotFilter, setSlotFilter] = useState('All');
+  const [picked, setPicked] = useState('');
   const events = eventsForDivision(division);
-  const matches = events.filter(
+  const matches = eventTables[division].filter(
     (event) =>
       `${event.name} ${event.category}`.toLowerCase().includes(query.toLowerCase()) &&
       (type === 'All' || event.type === type) &&
       (slotFilter === 'All' || slotForEvent(event.id, division)?.color === slotFilter),
   );
+  const current = matches.find((e) => e.id === picked) ?? matches[0];
+  const slot = current && slotForEvent(current.id, division);
+  const course = current && lessonsForEvent(current.id, division);
+  const clear = () => {
+    setQuery('');
+    setType('All');
+    setSlotFilter('All');
+  };
   return (
-    <>
-      <div className="dashboard-section-title">
-        <h2>Choose an event to assign.</h2>
-        <span className="tag">
-          {division === 'A' ? 'FLORIDA 15 EVENTS + 2 SPECIAL' : '2027 SEASON 23 EVENTS'}
-        </span>
-      </div>
-      <div className="event-toolbar">
-        <label className="search-field">
-          <span className="sr-only">Search events</span>
-          <Search size={16} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find an event or subject"
-          />
-        </label>
-        <label className="division-control">
-          Division
-          <select
-            aria-label="Assignment division"
-            value={division}
-            onChange={(e) => {
-              setSlotFilter('All');
-              onDivision(e.target.value as Division);
-            }}
-          >
-            {(['A', 'B', 'C'] as const).map((value) => (
-              <option key={value} value={value}>
-                Division {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="event-type-filter">
-          Event type
-          <select aria-label="Event type" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="All">All types</option>
-            {['Study', 'Build', 'Lab', 'Skill'].map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="slot-legend" role="group" aria-label="Filter by timeslot">
-        <button
-          className="slot-chip"
-          data-slot="unassigned"
-          aria-pressed={slotFilter === 'All'}
-          onClick={() => setSlotFilter('All')}
-        >
-          All timeslots
-        </button>
-        {slotsForDivision(division).map((slot) => (
-          <button
-            className="slot-chip"
-            data-slot={slot.color}
-            key={slot.color}
-            aria-pressed={slotFilter === slot.color}
-            onClick={() => setSlotFilter(slotFilter === slot.color ? 'All' : slot.color)}
-          >
-            {eventSlotLabel(slot)}
-          </button>
-        ))}
-      </div>
-      <div className="event-grid">
-        {matches.map((event) => {
-          const slot = slotForEvent(event.id, division);
-          return (
-            <article
-              className="event-card selectable-event"
-              data-slot={slot?.color ?? 'unassigned'}
-              key={event.id}
+    <div className="element-work assign-table">
+      <section className="element-panel" aria-labelledby="assign-event-title">
+        <div className="element-row">
+          <h2 id="assign-event-title">Pick an event</h2>
+          <label className="division-control">
+            Division
+            <select
+              aria-label="Assignment division"
+              value={division}
+              onChange={(e) => {
+                setSlotFilter('All');
+                setPicked('');
+                onDivision(e.target.value as Division);
+              }}
             >
-              <button className="event-card-link" onClick={() => onSelect(event)}>
-                <EventTile division={division} id={event.id} decorative />
-                <div className="catalog-copy">
-                  <h3>{event.name}</h3>
-                  <span className="sr-only">
-                    {slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}
-                  </span>
-                  <div className="event-card-footer">
-                    <span>
-                      {event.type}
-                      {event.special ? ' (Special)' : ''}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            </article>
-          );
-        })}
-      </div>
-      {!matches.length && (
-        <div className="empty-state">
-          <h3>No matching events.</h3>
-          <button
-            className="text-link"
-            onClick={() => {
-              setQuery('');
-              setType('All');
-              setSlotFilter('All');
-            }}
-          >
-            Clear filters
-          </button>
+              {(['A', 'B', 'C'] as const).map((value) => (
+                <option key={value} value={value}>
+                  Division {value}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-      )}
-    </>
+        <div className="element-filters">
+          <label className="search-field">
+            <span className="sr-only">Search events</span>
+            <Search size={16} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Find an event or subject"
+            />
+          </label>
+          <label className="event-type-filter">
+            <select aria-label="Event type" value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="All">All types</option>
+              {['Study', 'Build', 'Lab', 'Skill'].map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <div className="slot-legend" role="group" aria-label="Filter by timeslot">
+            <button
+              className="slot-chip"
+              data-slot="unassigned"
+              aria-pressed={slotFilter === 'All'}
+              onClick={() => setSlotFilter('All')}
+            >
+              All timeslots
+            </button>
+            {slotsForDivision(division).map((item) => (
+              <button
+                className="slot-chip"
+                data-slot={item.color}
+                key={item.color}
+                aria-pressed={slotFilter === item.color}
+                onClick={() => setSlotFilter(slotFilter === item.color ? 'All' : item.color)}
+              >
+                {eventSlotLabel(item)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div
+          className="element-grid"
+          data-division={matches.length === events.length ? division : undefined}
+        >
+          {matches.map((event) => (
+            <button
+              key={event.id}
+              aria-pressed={current?.id === event.id}
+              aria-controls="assign-event-focus"
+              onClick={() => setPicked(event.id)}
+              onDoubleClick={() => onSelect(event)}
+            >
+              <EventTile division={division} id={event.id} />
+            </button>
+          ))}
+        </div>
+        {!matches.length && (
+          <div className="empty-state">
+            <h3>No matching events.</h3>
+            <button className="text-link" onClick={clear}>
+              Clear filters
+            </button>
+          </div>
+        )}
+        <p role="status">
+          Pick an event, then assign its lessons, labs or tests. Double click a tile to go straight
+          there.
+        </p>
+      </section>
+      <aside className="drift-summary">
+        {current && (
+          <section id="assign-event-focus" tabIndex={-1} className="element-focus">
+            <h3 className="slot-title" data-slot={slot?.color ?? 'unassigned'}>
+              {current.name}
+            </h3>
+            <p>
+              {current.category} · {current.type}
+              {current.special ? ' · Special' : ''}
+            </p>
+            <p>{slot ? eventSlotLabel(slot) : 'Timeslot not assigned'}</p>
+            <p>{course ? `${course.lessons.length} lessons to assign` : 'Tests and labs to assign'}</p>
+            <div className="element-row">
+              <button type="button" className="bloom-go" onClick={() => onSelect(current)}>
+                Assign work
+              </button>
+            </div>
+          </section>
+        )}
+      </aside>
+    </div>
   );
 }
 

@@ -999,6 +999,14 @@ body {
     align-content: start;
     grid-auto-rows: max-content;
   }
+  /* The instructor rail stacks sections, workspace and team events; only the events list gives way. */
+  :root .orbit-rail[data-role='instructor'] .orbit-rail-body {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  }
+  :root .orbit-rail[data-role='instructor'] .orbit-rail-events {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
   :root .orbit-rail .orbit-ako {
     margin-top: 8px;
   }

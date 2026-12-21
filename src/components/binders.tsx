@@ -28,6 +28,7 @@ import type { SheetLevel, SheetUpload } from '@/lib/cheatsheet-types';
 import './cheatsheets.css';
 import './binders.css';
 import { ReferenceLibraryTabs } from './reference-library-tabs';
+import { LoadingScreen } from './loading-screen';
 
 const fileTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
 async function uploadFile(file: File): Promise<SheetUpload> {
@@ -787,7 +788,7 @@ export function BinderLibraryPage() {
       <PageHeading title="Study binders" art="sprout" />
       {(loading || !profile) && <ReferenceLibraryTabs current="binders" />}
       {loading ? (
-        <p role="status">Loading your account…</p>
+        <LoadingScreen />
       ) : profile ? (
         <Binders key={profile.id} />
       ) : (

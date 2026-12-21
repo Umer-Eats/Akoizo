@@ -15,6 +15,9 @@ import dynamic from 'next/dynamic';
 const StudentRail = dynamic(() => import('./orbit-rail').then((m) => m.StudentRail), {
   ssr: false,
 });
+const InstructorRail = dynamic(() => import('./orbit-rail').then((m) => m.InstructorRail), {
+  ssr: false,
+});
 import './attendance-nav.css';
 
 const links = [
@@ -232,6 +235,7 @@ export function LandingNav() {
         <CommandPalette />
       </header>
       {profile?.role === 'student' && isWorkspace && <StudentRail />}
+      {profile?.role === 'instructor' && isWorkspace && <InstructorRail />}
     </>
   );
 }

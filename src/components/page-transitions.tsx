@@ -1,9 +1,10 @@
 'use client';
-import { ViewTransition, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { ViewTransition, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { navKind } from '@/lib/page-transition';
 import { useSettings } from './providers';
+import { LoadingScreen } from './loading-screen';
 
 const settleMs = 1100;
 
@@ -88,6 +89,8 @@ function NavProgress({ pathname }: { pathname: string }) {
   const bar = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
   const timers = useRef<number[]>([]);
+  // A page that takes this long to arrive gets the full loading screen over the old one.
+  const [slow, setSlow] = useState(false);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -98,6 +101,7 @@ function NavProgress({ pathname }: { pathname: string }) {
     const element = bar.current;
     pending.current = false;
     clearTimers();
+    setSlow(false);
     if (!element || element.getAnimations().length === 0) return;
     const from = getComputedStyle(element).transform;
     element.getAnimations().forEach((animation) => animation.cancel());
@@ -139,6 +143,9 @@ function NavProgress({ pathname }: { pathname: string }) {
             { duration: 9000, easing: 'cubic-bezier(0.1, 0.7, 0.2, 1)', fill: 'forwards' },
           );
         }, 120),
+        window.setTimeout(() => {
+          if (pending.current) setSlow(true);
+        }, 900),
         // A link whose navigation was cancelled must not leave the bar stuck.
         window.setTimeout(finish, 12000),
       );
@@ -157,5 +164,10 @@ function NavProgress({ pathname }: { pathname: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  return <div ref={bar} className="nav-progress" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={bar} className="nav-progress" aria-hidden="true" />
+      {slow && <LoadingScreen delay={0} />}
+    </>
+  );
 }

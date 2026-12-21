@@ -23,6 +23,7 @@ import { fitSheetDocument, sheetDocument } from '@/lib/cheatsheet-document';
 import { exportPreview, saveFile, type ExportFormat } from '@/lib/document-export';
 import type { CheatSheet, SheetCard, SheetLevel, SheetUpload } from '@/lib/cheatsheet-types';
 import './cheatsheets.css';
+import { LoadingScreen } from './loading-screen';
 
 type Library = { sheets: SheetCard[]; drafts?: SheetCard[]; nextCursor: string | null };
 
@@ -60,7 +61,7 @@ export function CheatSheetLibraryPage() {
       <PageHeading title="Cheat sheets" art="atom" />
       {(loading || (!teacher && !eligible)) && <ReferenceLibraryTabs current="cheatsheets" />}
       {loading ? (
-        <p role="status">Loading your account…</p>
+        <LoadingScreen />
       ) : teacher ? (
         <TeacherSheetLibrary />
       ) : eligible ? (

@@ -12,6 +12,7 @@ import { eventSlotLabel, slotForEvent, slotsForDivision } from '@/lib/event-slot
 import { partnerLimit, TEAM_SIZE } from '@/lib/teams';
 import './teams.css';
 import './community.css';
+import { LoadingScreen } from './loading-screen';
 
 function CommunityView() {
   const { request, profile } = useAuth();
@@ -134,6 +135,7 @@ function CommunityView() {
             </span>
           </div>
         </div>
+        {!data && !error && <LoadingScreen />}
         <div className="orbit-browse-main">
           {data && (
             <>

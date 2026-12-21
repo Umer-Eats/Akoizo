@@ -13,6 +13,7 @@ import { ReferenceLibraryTabs } from './reference-library-tabs';
 import { saveFile } from '@/lib/document-export';
 import { courseSvg } from '@/lib/build-events';
 import './cheatsheets.css';
+import { LoadingScreen } from './loading-screen';
 
 const events = (['B', 'C'] as const).flatMap((division) =>
   eventsForDivision(division)
@@ -26,7 +27,7 @@ export function CourseLibraryPage() {
       <PageHeading title="Practice courses" art="planet" />
       {(loading || !profile) && <ReferenceLibraryTabs current="courses" />}
       {loading ? (
-        <p role="status">Loading your account…</p>
+        <LoadingScreen />
       ) : profile ? (
         <Courses key={profile.id} />
       ) : (

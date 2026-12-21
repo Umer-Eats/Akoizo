@@ -10,6 +10,8 @@ import { eventsForDivision, type Division } from '@/lib/events';
 import { slotForEvent } from '@/lib/event-slots';
 import { lessonsForEvent } from '@/lib/lessons-registry';
 import type { DashboardData } from '@/lib/domain';
+import { instructorSections, openSection, sectionHref, useInstructorSection } from './instructor-home';
+import { useTeacherDivision } from './study-mode';
 
 /** Ako as he appears in the sidebar until his redesign. */
 export function AkoPixel() {
@@ -161,6 +163,102 @@ export function StudentRail() {
         >
           All {all.length} events →
         </Link>
+      </nav>
+    </RailFrame>
+  );
+}
+
+const instructorPages = [
+  ['/attendance', 'Attendance'],
+  ['/notes', 'Notes'],
+  ['/community', 'Community'],
+  ['/settings/instructor', 'Settings'],
+] as const;
+
+/** The instructor sidebar: the team dashboard's sections, the workspace pages and the team's events. */
+export function InstructorRail() {
+  const path = usePathname();
+  const { request } = useAuth();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [section] = useInstructorSection();
+  const [, setStudyDivision] = useTeacherDivision();
+  const load = useCallback(() => {
+    request<DashboardData>('/api/dashboard')
+      .then(setData)
+      .catch(() => undefined);
+  }, [request]);
+  useEffect(() => {
+    load();
+    window.addEventListener('akoizo:dashboard', load);
+    return () => window.removeEventListener('akoizo:dashboard', load);
+  }, [load]);
+  const onDashboard = path === '/dashboard/instructor';
+  const open = data?.assignments.filter((a) => !a.completedAt).length ?? 0;
+  // Events the team picked, most picked first.
+  const picks = new Map<string, { division: Division; id: string; count: number }>();
+  for (const student of data?.students ?? [])
+    for (const id of data?.selections?.[student.id] ?? []) {
+      const key = `${student.division}:${id}`;
+      const entry = picks.get(key) ?? { division: student.division, id, count: 0 };
+      entry.count++;
+      picks.set(key, entry);
+    }
+  const events = [...picks.values()]
+    .map((p) => ({ ...p, event: eventsForDivision(p.division).find((e) => e.id === p.id) }))
+    .filter((p) => p.event)
+    .sort((a, b) => b.count - a.count || a.event!.name.localeCompare(b.event!.name));
+  const eventPath = path.match(/^\/dashboard\/student\/events\/([^/]+)/)?.[1];
+  return (
+    <RailFrame search="Search events, notes">
+      <nav aria-label="Team dashboard">
+        {instructorSections.map(([id, label]) => (
+          <Link
+            key={id}
+            href={sectionHref(id)}
+            aria-current={onDashboard && section === id ? 'page' : undefined}
+            onClick={(e) => {
+              if (!onDashboard || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              openSection(id);
+            }}
+          >
+            <span>{id === 'overview' ? 'Team dashboard' : label}</span>
+            {id === 'assignments' && open > 0 && (
+              <b className="orbit-count" aria-label={`${open} open assignments`}>
+                {open}
+              </b>
+            )}
+          </Link>
+        ))}
+      </nav>
+      <p className="orbit-rail-label">Workspace</p>
+      <nav aria-label="Workspace">
+        {instructorPages.map(([href, label]) => (
+          <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <p className="orbit-rail-label">Team events {events.length}</p>
+      <nav aria-label="Team events" className="orbit-rail-events">
+        {events.slice(0, 8).map(({ division, id, count, event }) => (
+          <Link
+            key={`${division}:${id}`}
+            href={`/dashboard/student/events/${id}/lessons`}
+            aria-current={eventPath === id ? 'page' : undefined}
+            onClick={() => setStudyDivision(division)}
+            title={`Open ${event!.name} as your students see it`}
+          >
+            <span
+              className="slot-title"
+              data-slot={slotForEvent(id, division)?.color ?? 'unassigned'}
+            >
+              {event!.name}
+            </span>
+            <small>{count}</small>
+          </Link>
+        ))}
+        {!events.length && <p className="orbit-rail-empty">Events appear as students pick them.</p>}
       </nav>
     </RailFrame>
   );
